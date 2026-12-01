@@ -118,7 +118,7 @@ Durante los primeros 5 segundos del arranque el LED indica el rol:
 >
 > **CORRECCIÓN (sept 2026), superada por la de arriba:** Este documento asumía que la transmisión iba por **USB CDC nativo** y que el baud era ignorado por el driver USB. Se comprobó experimentalmente (Etapa 1a de reconstrucción, ver sección 10) que **eso es falso en este hardware**: `Serial` y `Serial0` terminan compartiendo el mismo periférico UART físico, con un reloj real. Si el baud pedido por Python no coincide EXACTAMENTE con el baud de `Serial.begin()`/`Serial0.begin()` en el firmware, se produce corrupción de bits (patrón característico: solo aparecen valores como `0x00`/`0x80`, nunca basura aleatoria completa) o, si el baud es demasiado bajo, un cuello de botella real en la tasa de datos.
 >
-> **Valor validado y usado en todo el proyecto desde sept 2026: `3,000,000` baud**, en firmware (`Serial.begin(3000000)` y `Serial0.begin(3000000)`) y en Python (`serial.Serial(puerto, 3000000, ...)`) a la vez. Ver `Avances/transport_check.py` para la prueba de integridad que lo comprobó.
+> **Valor validado y usado en todo el proyecto desde sept 2026: `3,000,000` baud**, en firmware (`Serial.begin(3000000)` y `Serial0.begin(3000000)`) y en Python (`serial.Serial(puerto, 3000000, ...)`) a la vez. Ver `Exploration/reconstruccion_sept2026/transport_check.py` para la prueba de integridad que lo comprobó.
 
 La transmisión de audio se realiza por `Serial` (USB nativo) en el firmware de Arduino. El debug del firmware (mensajes de texto) sale por `Serial0` (UART0, puerto CH343).
 
