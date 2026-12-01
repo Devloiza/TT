@@ -2,7 +2,7 @@
 
 > **Objetivo específico 3** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): recopilar una base de datos de señales de habla, ruido y habla combinada con ruido.
 
-**Estado:** diseño de la adquisición, todavía sin grabaciones. Este documento registra **cómo** se va a adquirir la base y las decisiones del autor, con su fecha. El guion de sesión y el formato de metadatos se derivan de aquí.
+**Estado:** grabación en curso: 5 participantes (P01–P05, al 2026-11-30). Este documento registra **cómo** se va a adquirir la base y las decisiones del autor, con su fecha. El guion de sesión y el formato de metadatos se derivan de aquí.
 
 **Autoría:** el diseño y todas las decisiones son de los autores. Claude propuso opciones y criterios (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 

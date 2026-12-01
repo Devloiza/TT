@@ -58,7 +58,7 @@ Cadena de bloques del protocolo (Fig. 2), con el estado de cada bloque:
             │
             ├──────────────────────────────┐
             ▼                              ▼
- Clasificación habla / ruido      Estimación de dirección (DOA)    🔴 / 🔴 pendiente
+ Clasificación habla / ruido      Estimación de dirección (DOA)    🟡 en preparación / 🔴 pendiente
             │                              │
             └──────────────┬───────────────┘
                            ▼
@@ -87,9 +87,9 @@ Además del sistema, el protocolo compromete:
 |:--:|:--|:--|:--|
 | 1 | Geometría bioinspirada no uniforme | 🟡 **Parcial**: 4 pares LR definidos; mics en **bases movibles** (la geometría se reconfigura por prueba sin reimprimir). Pendientes: las medidas reales $d_1$–$d_4$ en `geometria.json` (hoy placeholders). El collar no es compromiso. En curso: estadística de la posición de las patas en fotos dorsales (ángulos medios por par; radio a escala con $R = 17$ cm; el máximo es de 20 cm por los cables). | [`Documentation.md` §5](Avances/Documentation.md#5-archivo-geometriajson), [`Metodologia/obj1_geometria.md`](Metodologia/obj1_geometria.md) |
 | 2 | Dispositivo de adquisición | 🟢 **Cerrado**: electrónica en **PCB definitiva** (meta 5; sin cambios planeados por ahora): PCB de los ESP32-S3 + PCB acondicionada por micrófono, unidas por cables. 8 mics + SYNC estables en PC y Raspberry Pi 4/5, 0 underruns. | [`Documentation.md` §1–4, §10, §12](Avances/Documentation.md) |
-| 3 | Base de datos habla / ruido | 🔴 No iniciado (sin grabaciones). Es la meta más larga de TT1 (10 semanas). Diseño de la adquisición y programa de sesión listos. | [`CONTEXTO.md` D6, D7](CONTEXTO.md#25-compromisos-de-diseño-fáciles-de-perder-de-vista) |
-| 4 | Clasificador habla / ruido | 🔴 No iniciado (depende del Obj. 3). Propuesta del equipo, no exigida por el protocolo: explorar una arquitectura tipo GTCRN, implementada y entrenada por el equipo con su base. | [`CONTEXTO.md` §3.4](CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance) |
-| 5 | DOA + beamforming | 🔴 No iniciado. Punto de inserción identificado: `hilo_sincronizador` en `monitor_8LR.py`. Depende de la geometría medida (Obj. 1). | [`Documentation.md` §6](Avances/Documentation.md#6-punto-de-extensión-das-beamforming) |
+| 3 | Base de datos habla / ruido | 🟡 **En curso**: 5 participantes grabados (P01–P05, al 2026-11-30). Faltan el resto de participantes, los ruidos, la re-grabación con el arreglo y las mezclas. Es la meta más larga de TT1 (10 semanas). | [`Metodologia/obj3_base_de_datos.md`](Metodologia/obj3_base_de_datos.md), [`CONTEXTO.md` D6, D7](CONTEXTO.md#25-compromisos-de-diseño-fáciles-de-perder-de-vista) |
+| 4 | Clasificador habla / ruido | 🟡 **En preparación** (2026-11-30), en paralelo con el Obj. 3: un modelo que se entrena con las grabaciones que haya y se reentrena conforme crece la base; no se cierra antes que el Obj. 3. Propuesta del equipo, no exigida por el protocolo: explorar una arquitectura tipo GTCRN, implementada y entrenada por el equipo con su base. | [`Metodologia/obj4_clasificador.md`](Metodologia/obj4_clasificador.md), [`CONTEXTO.md` §3.4](CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance) |
+| 5 | DOA + beamforming | 🔴 No iniciado. Punto de inserción identificado: `hilo_sincronizador` en `monitor_8LR.py`. Su cierre depende de la geometría medida (Obj. 1); el código se puede preparar antes. | [`Documentation.md` §6](Avances/Documentation.md#6-punto-de-extensión-das-beamforming) |
 | 6 | Integración de módulos | 🔴 No iniciado (depende de 4 y 5). | — |
 | 7 | Comparación vs. arreglo lineal uniforme | 🔴 No iniciado. | [`CONTEXTO.md` §4.1](CONTEXTO.md#41-beck-et-al-2016-como-referencia-externa) |
 | 8 | Evaluación PESQ / STOI / SNR | 🔴 No iniciado (depende del Obj. 7). | — |
@@ -105,8 +105,8 @@ Además del sistema, el protocolo compromete:
 | 09/2026 | Alcance destilado del protocolo en `CONTEXTO.md`; Beck et al. (2016) verificado como referencia externa | [`CONTEXTO.md`](CONTEXTO.md) |
 ### Lo que sigue (ruta crítica)
 
-1. **Medir la geometría real** ($d_1$–$d_4$) y registrarla en `Avances/geometria.json`, verificando que sea no lineal (D1). Es lo que desbloquea el DAS ([`CONTEXTO.md` R1](CONTEXTO.md#5-riesgos-conocidos)).
-2. **Arrancar la base de datos** (Obj. 3): es la meta más larga de TT1 y bloquea al clasificador. El diseño y el programa de sesión están listos; falta grabar.
+1. **Medir la geometría real** ($d_1$–$d_4$) y registrarla en `Avances/geometria.json`, verificando que sea no lineal (D1). Sin ella, ningún resultado del DAS vale ([`CONTEXTO.md` R1](CONTEXTO.md#5-riesgos-conocidos)); el código se puede preparar antes ([`CONTEXTO.md` §3.2](CONTEXTO.md#32-dependencias)).
+2. **Avanzar la base de datos** (Obj. 3): es la meta más larga de TT1 y su cierre bloquea el del clasificador. Van 5 participantes de 50. El clasificador (Obj. 4) se prepara en paralelo.
 3. **Pregunta abierta:** ¿se mantiene la alineación temporal entre las dos ESP32-S3 a lo largo de una grabación larga? ([`CONTEXTO.md` R8](CONTEXTO.md#5-riesgos-conocidos)).
 
 ---
@@ -150,7 +150,8 @@ Cada documento responde una pregunta distinta. Si dos se contradicen, gana el de
 │   ├── reconstruccion_sept2026/  ← reconstrucción por etapas + diagnóstico de transporte
 │   ├── Primeros_intentos/        ← primeros prototipos (1–4 mics), históricos
 │   ├── Geometria_estadistica/    ← fotos de escorpiones para estadística (apoyo al Obj. 1, en curso)
-│   └── Prueba_BD/                ← listas Sharvard adaptadas y programa de sesión de voz (Obj. 3, en curso)
+│   ├── Prueba_BD/                ← listas Sharvard adaptadas y programa de sesión de voz (Obj. 3, en curso)
+│   └── Clasificador/             ← clasificador habla/ruido (Obj. 4, en preparación)
 ├── Escrito/                  ← TESINA (LaTeX)
 │   ├── tesina/                   ← el escrito real
 │   ├── pruebas/                  ← pruebas de LaTeX y del revisor (no es tesina)

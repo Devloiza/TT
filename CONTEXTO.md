@@ -30,7 +30,7 @@ Todo lo que aparece en este repositorio cae en una de dos categorías, y **nunca
 - **Sus resultados no se reportan** como experimentos del equipo.
 - **Se elimina al terminar.**
 
-El trabajo real del equipo sí respeta el orden. Las reglas completas están en `CLAUDE.md`, sección "Rol de Claude y de los agentes".
+El trabajo real del equipo sí respeta el orden de cierre de §3.2, con la preparación en paralelo que ahí se permite. Las reglas completas están en `CLAUDE.md`, sección "Rol de Claude y de los agentes".
 
 ---
 
@@ -148,9 +148,9 @@ Recopilación de la base de datos (habla, ruido, habla+ruido)
       Evaluación del sistema (PESQ, STOI, mejora de SNR)
 ```
 
-### 3.2 Dependencias duras
+### 3.2 Dependencias
 
-Lo que **bloquea** a qué. Violar este orden produce trabajo que hay que rehacer. La única excepción son los prototipos de viabilidad (§0):
+Lo que **bloquea el cierre** de qué. Ningún objetivo se cierra antes que los que lo bloquean. La única excepción son los prototipos de viabilidad (§0):
 
 ```
 Obj 1 (geometría real medida) ──┐
@@ -160,8 +160,15 @@ Obj 2 (dispositivo) [CERRADO] ───┘                                 │
 Obj 3 (base de datos) ──► Obj 4 (clasificador habla/ruido) ────────┘
 ```
 
+**Dependencias parciales (decisión del autor, 2026-11-30).** Casi ninguna dependencia bloquea al 100 %. Mientras se cierra un objetivo, el siguiente se puede **preparar** para no empezar desde cero cuando el anterior se cierre. Preparar incluye el diseño, la metodología y el código que corre con los datos o parámetros que haya. Por ejemplo, un clasificador que se entrena con las grabaciones ya hechas y se reentrena conforme crece la base, o un DAS que lee la geometría de `geometria.json`. Condiciones:
+
+- Un objetivo **no se cierra** antes que los que lo bloquean.
+- Lo calculado antes de cerrar la dependencia es **provisional**: no se reporta como resultado del TT y se rehace con los datos finales. Por ejemplo, nada calculado con la geometría placeholder.
+- Lo preparado lee sus datos, parámetros y geometría de sus archivos, para que actualizarlo sea volver a correrlo.
+- La regla de extensiones de §0 no cambia: una extensión espera a que se cierre su compromiso.
+
 > **Cuello de botella actual: `geometria.json` con medidas reales (Obj. 1).**
-> Sin coordenadas físicas verdaderas, los retardos del DAS son ficticios y **nada aguas abajo es confiable**: ni la estimación de DOA, ni el beamforming, ni las métricas del Obj. 8. Es una tarea barata (medir con calibrador y registrar $d_1$–$d_4$) que desbloquea la parte más cara del proyecto. **Debe hacerse antes que cualquier código de DAS.**
+> Sin coordenadas físicas verdaderas, los retardos del DAS son ficticios y **nada aguas abajo es confiable**: ni la estimación de DOA, ni el beamforming, ni las métricas del Obj. 8. Es una tarea barata (medir con calibrador y registrar $d_1$–$d_4$) que desbloquea la parte más cara del proyecto. El código del DAS se puede preparar antes, pero **ningún resultado del DAS vale hasta tener la geometría medida**.
 
 ### 3.3 Correspondencia con el Gantt (Tabla 2 del protocolo)
 
@@ -198,9 +205,9 @@ Obj 3 (base de datos) ──► Obj 4 (clasificador habla/ruido) ─────
 |:--:|:--|:--|
 | 1 | 🟡 **Parcial** | Estructura de 4 pares LR definida (pines, buses, nomenclatura PCB). `geometria.json` con **placeholders**; faltan las mediciones físicas reales $d_1$–$d_4$. **Verificar además que la geometría real sea no lineal (D1)**. Los mics están montados en **bases movibles**, así que la geometría se puede reconfigurar para cada prueba sin reimprimir nada. El collar **no es compromiso** del protocolo (descartado como pendiente, 2026-11-07). Estadística de la posición de las patas en fotos dorsales en curso: ángulos medios por par con IC 95 %; radio a escala con $R = 17$ cm desde el centro (máximo de 20 cm por los cables; decisión del 2026-11-07) ([`Metodologia/obj1_geometria.md`](Metodologia/obj1_geometria.md)) |
 | 2 | 🟢 **Cerrado** | Electrónica en **PCB definitiva** (meta 5 / D9 cumplida; sin cambios planeados por ahora): una PCB para los dos ESP32-S3 y una PCB acondicionada por micrófono, unidas por cables. Adquisición de 8 mics validada end-to-end en PC y Raspberry Pi 4/5, SYNC estable, 0 underruns |
-| 3 | 🔴 **No iniciado** (sin grabaciones) | Meta más larga de TT1 (10 sem) + $2,000. Requiere sonómetro (D6) y las dos estrategias (D7). **Diseño de la adquisición registrado** (2026-11-22) en [`Metodologia/obj3_base_de_datos.md`](Metodologia/obj3_base_de_datos.md): fuente con AT2020 y re-grabación con monitores, 50 participantes, listas *Sharvard* adaptadas a México, programa de sesión probado (`Exploration/Prueba_BD/`) |
-| 4 | 🔴 **No iniciado** | Bloqueado por Obj. 3. **Comprometido:** un modelo de clasificación habla/ruido entrenado con la base del Obj. 3 (Obj. 4, p. 6; "esta base se usará para entrenar un modelo de clasificación entre habla y ruido", p. 8). **Propuesta del equipo (2026-11-15), no exigida por el protocolo:** explorar una arquitectura tipo GTCRN (Rong et al., 2024; §4.2), implementada y entrenada por el equipo. GTCRN es una red de mejora de voz, así que derivar la decisión habla/ruido de su máscara es una hipótesis por validar, que se evaluaría como clasificador. Volumen de entrenamiento: R11 |
-| 5 | 🔴 **No iniciado** | Punto de inserción ya identificado: `hilo_sincronizador` en `Avances/monitor_8LR.py`, sobre el frame `(512, 8)`. Bloqueado por Obj. 1 |
+| 3 | 🟡 **En curso** | **5 participantes grabados** (P01–P05, al 2026-11-30). Faltan el resto de participantes, los ruidos, la re-grabación con el arreglo y las mezclas. Meta más larga de TT1 (10 sem) + $2,000. Requiere sonómetro (D6) y las dos estrategias (D7). **Diseño de la adquisición registrado** (2026-11-22) en [`Metodologia/obj3_base_de_datos.md`](Metodologia/obj3_base_de_datos.md): fuente con AT2020 y re-grabación con monitores, 50 participantes, listas *Sharvard* adaptadas a México, programa de sesión probado (`Exploration/Prueba_BD/`) |
+| 4 | 🟡 **En preparación** (2026-11-30) | Se prepara en paralelo con el Obj. 3 (§3.2): un modelo que se entrena con las grabaciones que haya y se reentrena conforme crece la base. No se cierra antes que el Obj. 3. La primera versión usa solo grabaciones propias; las bases públicas entran después (D7). Metodología en [`Metodologia/obj4_clasificador.md`](Metodologia/obj4_clasificador.md). **Comprometido:** un modelo de clasificación habla/ruido entrenado con la base del Obj. 3 (Obj. 4, p. 6; "esta base se usará para entrenar un modelo de clasificación entre habla y ruido", p. 8). **Propuesta del equipo (2026-11-15), no exigida por el protocolo:** explorar una arquitectura tipo GTCRN (Rong et al., 2024; §4.2), implementada y entrenada por el equipo. GTCRN es una red de mejora de voz, así que derivar la decisión habla/ruido de su máscara es una hipótesis por validar, que se evaluaría como clasificador. Volumen de entrenamiento: R11 |
+| 5 | 🔴 **No iniciado** | Punto de inserción ya identificado: `hilo_sincronizador` en `Avances/monitor_8LR.py`, sobre el frame `(512, 8)`. Su cierre depende del Obj. 1; el código se puede preparar antes (§3.2) |
 | 6 | 🔴 **No iniciado** | Bloqueado por 4 y 5 |
 | 7 | 🔴 **No iniciado** | Requiere una segunda variante de `geometria.json` (lineal uniforme) y reconfiguración física del arreglo (D3), que las bases movibles de los mics facilitan |
 | 8 | 🔴 **No iniciado** | Bloqueado por 7 |
@@ -302,10 +309,10 @@ Obj 3 (base de datos) ──► Obj 4 (clasificador habla/ruido) ─────
 
 | # | Riesgo | Mitigación |
 |:--:|:--|:--|
-| R1 | `geometria.json` sigue con placeholders y todo el DAS depende de él | Medir y registrar $d_1$–$d_4$ **antes** de escribir código de beamforming (§3.2) |
+| R1 | `geometria.json` sigue con placeholders y todo el DAS depende de él | Medir y registrar $d_1$–$d_4$ **antes** de dar por bueno cualquier resultado del beamforming. El código se puede preparar antes, leyendo la geometría de `geometria.json`; nada calculado con los placeholders se reporta (§3.2) |
 | R2 | La geometría real podría quedar colineal, contradiciendo D1 | Verificar explícitamente que el arreglo sea 2D no lineal al medirlo |
 | R3 | Obj. 7 sin tiempo asignado en el Gantt | Decidir en qué meta vive (§3.3) |
-| R4 | Base de datos (10 sem, $2,000) es la meta larga de TT1 y no ha iniciado | Es la ruta crítica de TT1 junto con el módulo de localización |
+| R4 | Base de datos (10 sem, $2,000) es la meta larga de TT1; va en 5 participantes de 50 (2026-11-30) | Es la ruta crítica de TT1 junto con el módulo de localización. El clasificador se prepara en paralelo (§3.2) |
 | R5 | PCB tratada como opcional en `Documentation.md` cuando está comprometida | ✅ Cerrado: la PCB ya está implementada (D9) y `Documentation.md` §13 lo refleja (2026-10-07) |
 | R6 | Beck et al. contradice una frase del Estado del Arte | Reformular antes de entregar (§4.1) |
 | R7 | Reportar mejora de PESQ/STOI sin la señal de referencia limpia | Diseñar el experimento con referencia disponible desde el inicio (D10) |
