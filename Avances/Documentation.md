@@ -557,9 +557,9 @@ tmux attach -t prueba   # para volver a entrar
 - [ ] Dejar corriendo el sistema completo en la Raspberry Pi por un periodo largo (varios minutos) para confirmar que el fix de falsos positivos de sincronización (sección 4.5/12) realmente elimina las cascadas de desalineamiento intermitentes.
 - [ ] Medir y registrar las distancias físicas reales entre micrófonos en el arreglo (d1–d4).
 - [ ] Editar `geometria.json` con las coordenadas reales del arreglo.
-- [ ] Pregunta abierta: ¿se mantiene la alineación temporal entre las dos ESP32-S3 a lo largo de una grabación larga? Ver `CONTEXTO.md` R8.
+- [ ] Pregunta abierta: ¿se mantiene la alineación temporal entre las dos ESP32-S3 a lo largo de una grabación larga? Ver `CONTEXTO.md` R8. **Cerrarla antes de empezar el DAS.** La continuidad del transporte ya está verificada (2026-11-07), pero no prueba la alineación entre placas: cada par que se escucha es de una sola placa.
   - Sospecha nueva (nov 2026): al abrir los puertos, cada placa puede entregar primero hasta 16 KB viejos de su búfer de envío (unos 4 frames, ~128 ms). Si una entrega más frames viejos que la otra, el sincronizador emparejaría frames de momentos distintos.
-  - Prueba propuesta: grabar un aplauso y correlacionar un mic de cada placa.
+  - Prueba (decidida por el autor, 2026-11-30): grabar con `g` unos minutos, con un aplauso al inicio y otro al final, y correlacionar un mic de cada placa. Si el retardo cambia entre los dos aplausos, hay deriva de reloj. Cubre también la prueba de `g` con los 8 mics.
 - [ ] Repetir la prueba larga en la Raspberry Pi leyendo los puertos **nativos** (`303A`), con `USB CDC On Boot = Enabled` en las dos placas (sección 2.1, corrección de nov 2026).
 - [x] ~~Decidir la tasa de muestreo~~: 16 kHz y `CHUNK = 512` (2026-11-15, sección 11). El transporte por USB nativo ya no la limita: se verificaron 256 kB/s por placa con las dos en paralelo (equivale a 32 kHz). En la PC, 32 kHz con `CHUNK = 1024` corrió unos 13 min sin errores (sección 11).
 - [ ] Implementar `calcular_retardos()` y `delay_and_sum()` en `hilo_sincronizador`.
