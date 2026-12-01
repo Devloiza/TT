@@ -236,6 +236,7 @@ Se muestrean todas las categorías:
 - [x] **Lectura continua y secuencias** (bloques d y e de §4.1): en el programa (2026-11-22).
 - [ ] **Consentimiento:** formato (adultos y menores) hecho por el autor (2026-11-22), en `Referencias/` (local, no versionado). En revisión con los asesores: 2 ya dieron el visto bueno y falta 1 (2026-11-25). Versión del 2026-11-26: ya sin voz baja ni susurros y con 20 min (adultos y adolescentes) y 10 min (niños).
 - [ ] **Guion de sesión** escrito, idéntico para los dos conductores: versión del autor en `Referencias/Guion.pdf` (2026-11-26, local, no versionado), en revisión. El boceto de Claude (2026-11-22) le sirvió de base y se eliminó el 2026-11-26.
+- [ ] **Dispositivo listo en la Pi** para grabar el ruido de dominio (§5) y la re-grabación (§6): prueba del aplauso (`CONTEXTO.md` R8) y medición de recursos de la Pi (`Avances/Documentation.md` §13), a la par de la adquisición de voz (2026-11-30).
 - [ ] **Prueba piloto completa** con P00 en el cubículo, con el equipo y la duración reales, antes del primer participante.
 - [ ] **Metadatos:** definir el formato y la convención de nombres de archivo.
 - [ ] **Etiquetado:** elegir la herramienta (habla activa, pausa y silencio largo).

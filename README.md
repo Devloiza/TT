@@ -107,7 +107,7 @@ Además del sistema, el protocolo compromete:
 
 1. **Medir la geometría real** ($d_1$–$d_4$) y registrarla en `Avances/geometria.json`, verificando que sea no lineal (D1). Sin ella, ningún resultado del DAS vale ([`CONTEXTO.md` R1](CONTEXTO.md#5-riesgos-conocidos)); el código se puede preparar antes ([`CONTEXTO.md` §3.2](CONTEXTO.md#32-dependencias)).
 2. **Avanzar la base de datos** (Obj. 3): es la meta más larga de TT1 y su cierre bloquea el del clasificador. Van 5 participantes de 50. El clasificador (Obj. 4) se prepara en paralelo.
-3. **Alineación entre las dos ESP32-S3** ([`CONTEXTO.md` R8](CONTEXTO.md#5-riesgos-conocidos)): hacer la prueba del aplauso y cerrarlo **antes de empezar el DAS**. El transporte de cada placa ya es continuo; falta saber si las dos placas siguen alineadas entre sí.
+3. **Alineación entre las dos ESP32-S3** ([`CONTEXTO.md` R8](CONTEXTO.md#5-riesgos-conocidos)): hacer la prueba del aplauso y cerrarlo **antes de empezar el DAS**. El transporte de cada placa ya es continuo; falta saber si las dos placas siguen alineadas entre sí. En la misma sesión, medir los recursos de la Pi (CPU, temperatura, bajo voltaje y underruns), y solo después el control desde el celular ([`CONTEXTO.md` §4.3](CONTEXTO.md#43-control-de-la-raspberry-pi-sin-computadora), extensión). Las pruebas van a la par de la adquisición, porque el ruido del Obj. 3 se graba también con el dispositivo.
 
 ---
 
