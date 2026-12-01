@@ -561,6 +561,8 @@ tmux attach -t prueba   # para volver a entrar
   - Sospecha nueva (nov 2026): al abrir los puertos, cada placa puede entregar primero hasta 16 KB viejos de su búfer de envío (unos 4 frames, ~128 ms). Si una entrega más frames viejos que la otra, el sincronizador emparejaría frames de momentos distintos.
   - Prueba (decidida por el autor, 2026-11-30): grabar con `g` unos minutos, con un aplauso al inicio y otro al final, y correlacionar un mic de cada placa. Si el retardo cambia entre los dos aplausos, hay deriva de reloj. Cubre también la prueba de `g` con los 8 mics.
 - [ ] Repetir la prueba larga en la Raspberry Pi leyendo los puertos **nativos** (`303A`), con `USB CDC On Boot = Enabled` en las dos placas (sección 2.1, corrección de nov 2026).
+- [ ] Medir los recursos de la Pi con el sistema corriendo, en la misma sesión que la prueba del aplauso (2026-11-30): `htop` (CPU por proceso), `vcgencmd measure_temp`, `vcgencmd get_throttled` (distinto de `0x0` = hubo bajo voltaje o calor) y los contadores `Underruns` y `Realign` del monitor. Es el margen para el control desde el celular (`CONTEXTO.md` §4.3).
+- [ ] Versionar el servicio de `systemd` y las reglas de `udev` del autoarranque de la Pi (`v0.2.0`), que hoy solo están en la Pi.
 - [x] ~~Decidir la tasa de muestreo~~: 16 kHz y `CHUNK = 512` (2026-11-15, sección 11). El transporte por USB nativo ya no la limita: se verificaron 256 kB/s por placa con las dos en paralelo (equivale a 32 kHz). En la PC, 32 kHz con `CHUNK = 1024` corrió unos 13 min sin errores (sección 11).
 - [ ] Implementar `calcular_retardos()` y `delay_and_sum()` en `hilo_sincronizador`.
 - [ ] Implementar estimación de DOA (TDOA/GCC-PHAT) sobre `q_combinada`.

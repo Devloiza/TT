@@ -303,6 +303,29 @@ Obj 3 (base de datos) ──► Obj 4 (clasificador habla/ruido) ─────
 - Usa como referencia la voz limpia conservando los primeros 100 ms de reflexiones. Sirve para definir la referencia de D10 cuando la voz se reproduce por monitor en una sala.
 - Trabaja a 16 kHz.
 
+### 4.3 Control de la Raspberry Pi sin computadora
+
+**Qué es** (idea del autor, 2026-11-30): manejar el dispositivo desde el celular, sin conectar una computadora a la Pi. Incluye arrancar y detener, elegir el par, grabar, ver las estadísticas y actualizar el repo cuando haya internet.
+
+**Relación con el compromiso:** es una extensión del Obj. 2, que ya está cerrado, así que §0 la permite. El control en sí no va antes de la ruta crítica (`README.md` §3); lo que va a la par de la adquisición son las pruebas del paso 1, que cierran R8. Sirve para grabar con el dispositivo el ruido y la re-grabación del Obj. 3 (§5 y §6 de [`Metodologia/obj3_base_de_datos.md`](Metodologia/obj3_base_de_datos.md)).
+
+**Orden (decisión del autor, 2026-11-30):**
+
+1. A la par de la adquisición: prueba del aplauso (R8) y medición de recursos de la Pi en la misma sesión: uso de CPU por proceso, temperatura, bajo voltaje o calor (`vcgencmd get_throttled`) y los contadores `Underruns` y `Realign` del monitor.
+2. Después, con ese margen medido, el control.
+
+**Opciones por decidir:**
+
+- **Red:** la Pi sola, que se conecta a las redes conocidas (casa, laboratorio) y crea su propia red donde no hay ninguna, o un ESP32 extra como punto de acceso y repetidor.
+- **Interfaz:** una página web servida por la Pi, una app de SSH en el celular o botones en los GPIO.
+
+**Condiciones:**
+
+- El control corre en un **proceso aparte** del monitor y solo le manda comandos. En el mismo proceso, el GIL de Python le quitaría turnos a los hilos que leen el puerto serie.
+- **Actualizar** es `git pull --ff-only` en `main` a petición (botón) o al encender, nunca durante una sesión. La copia de la Pi no lleva cambios locales. El firmware de los ESP32-S3 no se actualiza así: se flashea desde la computadora.
+- **Alimentación:** la Pi alimenta las dos placas y los 8 micrófonos; con la fuente oficial (5 V 3 A en la Pi 4, 5 V 5 A en la Pi 5).
+- Versionar el servicio de `systemd` y las reglas de `udev` del autoarranque (`v0.2.0`), que hoy solo están en la Pi.
+
 ---
 
 ## 5. Riesgos conocidos
