@@ -107,7 +107,7 @@ Además del sistema, el protocolo compromete:
 
 1. **Medir la geometría real** ($d_1$–$d_4$) y registrarla en `Avances/geometria.json`, verificando que sea no lineal (D1). Sin ella, ningún resultado del DAS vale ([`CONTEXTO.md` R1](CONTEXTO.md#5-riesgos-conocidos)); el código se puede preparar antes ([`CONTEXTO.md` §3.2](CONTEXTO.md#32-dependencias)).
 2. **Avanzar la base de datos** (Obj. 3): es la meta más larga de TT1 y su cierre bloquea el del clasificador. Van 5 participantes de 50. El clasificador (Obj. 4) se prepara en paralelo.
-3. **Pregunta abierta:** ¿se mantiene la alineación temporal entre las dos ESP32-S3 a lo largo de una grabación larga? ([`CONTEXTO.md` R8](CONTEXTO.md#5-riesgos-conocidos)).
+3. **Alineación entre las dos ESP32-S3** ([`CONTEXTO.md` R8](CONTEXTO.md#5-riesgos-conocidos)): hacer la prueba del aplauso y cerrarlo **antes de empezar el DAS**. El transporte de cada placa ya es continuo; falta saber si las dos placas siguen alineadas entre sí.
 
 ---
 
