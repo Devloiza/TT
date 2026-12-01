@@ -319,7 +319,7 @@ Obj 3 (base de datos) ──► Obj 4 (clasificador habla/ruido) ─────
 - **Red:** la Pi sola, que se conecta a las redes conocidas (casa, laboratorio) y crea su propia red donde no hay ninguna, o un ESP32 extra como punto de acceso y repetidor.
 - **Interfaz:** una página web servida por la Pi, una app de SSH en el celular o botones en los GPIO.
 
-**Condiciones:**
+**Condiciones (propuestas de Claude, por confirmar al decidir el control):**
 
 - El control corre en un **proceso aparte** del monitor y solo le manda comandos. En el mismo proceso, el GIL de Python le quitaría turnos a los hilos que leen el puerto serie.
 - **Actualizar** es `git pull --ff-only` en `main` a petición (botón) o al encender, nunca durante una sesión. La copia de la Pi no lleva cambios locales. El firmware de los ESP32-S3 no se actualiza así: se flashea desde la computadora.
