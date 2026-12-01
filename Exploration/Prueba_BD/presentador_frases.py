@@ -31,12 +31,14 @@ Flujo:
      secuencia se dice en las dos VOCES, primero normal y luego fuerte. Cada secuencia sale primero con una barra
      de LECTURA_SECUENCIA s para leer qué decir, y luego el recuadro dice «¡Empieza ahora!» (Espacio adelanta ese
      momento); el tramo de lectura queda aparte en frases.csv (2026-11-27).
-  6. Habla libre guiada (§4.3), cada bloque con una barra de tiempo:
+  6. Habla libre guiada (§4.3), cada bloque con su tiempo:
        - imágenes (DURACION_IMAGENES s en cada voz): de la carpeta CARPETA_IMAGENES, en orden balanceado entre
          participantes (las menos usadas primero, con semilla según el código). Con Espacio se pasa a la siguiente;
        - preguntas (DURACION_PREGUNTAS s en cada voz): de preguntas.txt, en orden balanceado igual que las imágenes.
          Cada pregunta sale primero con una barra de LECTURA_PREGUNTA s para leerla, que no cuenta en el tiempo del
-         bloque. Con Espacio se pasa a la siguiente.
+         bloque. Con Espacio se pasa a la siguiente. Ese tiempo es un mínimo (2026-11-30): al cubrirlo no se
+         corta la respuesta; sale un punto verde arriba a la izquierda y el conductor termina el bloque con Espacio
+         cuando la persona acaba de contestar. Igual en la sesión de niños.
      Desde las secuencias no hay barra de tiempo en pantalla (2026-11-27): el tiempo que queda sale solo en la línea
      del conductor.
      Antes de cada cambio de voz hay una pantalla de espera que lo explica y sirve de descanso (decisión del
@@ -58,6 +60,7 @@ Flujo:
 
 Teclas (solo el conductor; la persona no debe tener el teclado):
   Espacio  calibración, lectura y secuencias: la persona terminó. Imágenes y preguntas: la siguiente.
+           Preguntas con el punto verde (tiempo mínimo cubierto): terminar el bloque.
            Espera: continuar. Si se deja presionada cuenta una sola vez
   P        pausa de emergencia. Otra vez para reanudar; la frase interrumpida se muestra de nuevo completa.
            En habla libre, el bloque sigue con el tiempo que le quedaba
@@ -113,7 +116,7 @@ SILENCIO_LISTAS = 5.0         # s en blanco entre listas
 SILENCIO_REFERENCIA = 30.0    # s de silencio grabado al inicio (ruido de fondo de la sesión)
 VOCES = ("normal", "fuerte")  # en este orden, en las secuencias, las imágenes y las preguntas
 DURACION_IMAGENES = 60.0      # s de imágenes en cada voz (las que alcancen)
-DURACION_PREGUNTAS = 90.0     # s de preguntas en cada voz (sin contar la lectura de cada pregunta)
+DURACION_PREGUNTAS = 90.0     # s mínimos de preguntas en cada voz (sin contar la lectura de cada pregunta)
 LECTURA_PREGUNTA = 5.0        # s con barra para leer cada pregunta antes de contestarla
 LECTURA_SECUENCIA = 5.0       # s con barra para leer qué decir en cada secuencia, antes de «¡Empieza ahora!»
 DURACION_IMAGENES_NINOS = 60.0   # sesión de niños: solo voz normal
@@ -137,6 +140,8 @@ FONDO_INSTRUCCION = "#eaf3fb"  # dentro del recuadro
 COLOR_FUERTE = "#b0281c"      # el recuadro en rojo cuando se pide voz fuerte (2026-11-27)
 FONDO_FUERTE = "#fbeceb"
 COLOR_TEXTO_BARRA = "#143f5e" # texto sobre la barra de descanso o de tiempo
+COLOR_PUNTO = "#2e9e44"       # punto de tiempo mínimo cubierto en las preguntas
+TAM_PUNTO = 22                # diámetro del punto, en píxeles
 
 # Instrucciones de cada pantalla (las de las voces, las imágenes y las preguntas están en preguntas.txt)
 INSTRUCCIONES = {
@@ -559,6 +564,9 @@ class Sesion:
         self.texto.pack(expand=True, fill="both")
         self.ayuda = tk.Label(self.raiz, text="", font=("Arial", TAM_AYUDA), bg="white", fg="gray60")
         self.ayuda.pack(side="bottom", fill="x")
+        # Punto verde arriba a la izquierda: ya se cubrió el tiempo mínimo de las preguntas (2026-11-30)
+        self.punto = tk.Canvas(self.raiz, width=TAM_PUNTO + 4, height=TAM_PUNTO + 4, bg="white", highlightthickness=0)
+        self.punto.create_oval(2, 2, TAM_PUNTO + 2, TAM_PUNTO + 2, fill=COLOR_PUNTO, outline="")
         self.espacio_abajo, self.t_espacio = False, 0.0   # filtro de la repetición automática del teclado
         for tecla, accion in (("<KeyPress-space>", self.tecla_espacio), ("<KeyRelease-space>", self.soltar_espacio),
                               ("<p>", self.pausa), ("<P>", self.pausa),
@@ -667,8 +675,9 @@ class Sesion:
         return f"Falta 1 frase para {destino}" if faltan == 1 else f"Faltan {faltan} frases para {destino}"
 
     def limpiar_pantalla(self):
-        """Quita la imagen, la consigna y el recuadro (la frase se vuelve a escribir después)."""
+        """Quita la imagen, la consigna, el recuadro y el punto verde (la frase se vuelve a escribir después)."""
         self.foto = None
+        self.punto.place_forget()
         self.caja.place_forget()
         self.texto.config(image="", text="", font=("Arial", TAM_TEXTO), wraplength=1100)
         self.texto.pack(expand=True, fill="both")
@@ -899,10 +908,21 @@ class Sesion:
             self._auto_espacio(self.i)
 
     def _contar_bloque(self):
-        """Tiempo del bloque sin barra en pantalla: solo lo ve el conductor."""
+        """Tiempo del bloque sin barra en pantalla: solo lo ve el conductor. En las preguntas es un mínimo."""
         b = self.bloque
         b["fase"] = "contestar"
-        self.mostrar_barra(b["restante"], self._fin_bloque, etiqueta="Tiempo", total=b["total"], visible=False)
+        fin = self._minimo_cubierto if b["tipo"] == "pregunta" else self._fin_bloque
+        self.mostrar_barra(b["restante"], fin, etiqueta="Tiempo", total=b["total"], visible=False)
+
+    def _minimo_cubierto(self):
+        """Preguntas: al cubrir el tiempo mínimo no se corta la respuesta en curso. Sale el punto verde arriba a la
+        izquierda y el conductor termina el bloque con Espacio cuando la persona acaba (2026-11-30)."""
+        b = self.bloque
+        b["fase"], b["restante"] = "cumplido", 0.0
+        self.tarea = None   # ya no corre el tiempo: H no tiene nada que detener
+        self.punto.place(x=10, y=10)
+        tk.Misc.lift(self.punto)   # Canvas.lift sube dibujos dentro del canvas, no el canvas
+        self.estado(f"Tiempo mínimo de preguntas cubierto ({b['voz']}). Espacio = terminar cuando acabe de contestar")
 
     def _empezar_respuesta(self):
         """Termina la lectura de la pregunta: desde aquí corre el tiempo y se registra la respuesta."""
@@ -1051,6 +1071,8 @@ class Sesion:
         tipo, frase = self.pasos[self.i]
         if tipo == "espera":
             self.siguiente()
+        elif self.bloque is not None and self.bloque["fase"] == "cumplido":  # preguntas: ya acabó de contestar
+            self._fin_bloque()
         elif self.bloque is not None:
             self._siguiente_elemento()
         elif tipo == "calibracion":
