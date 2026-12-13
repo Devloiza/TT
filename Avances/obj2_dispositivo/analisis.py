@@ -6,7 +6,7 @@ import pyaudio # pip install pyaudio
 ## Parámetros iniciales
 
 SAMPLE_RATE = 16000
-SALIDAS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "SALIDAS")
+SALIDAS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS")
 ARCHIVO     = os.path.join(SALIDAS_DIR, "grabacion_ruido.npy")
 CHUNK       = 512
 MIC_ACTIVO  = 1 # Numeración natural, no empieza en 0

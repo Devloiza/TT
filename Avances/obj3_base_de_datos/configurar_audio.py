@@ -9,8 +9,8 @@ Guarda la elección en config_audio.json, junto a este archivo. Desde entonces p
 preguntar nada de audio. Busca el dispositivo por nombre y API, porque los índices cambian al conectar o
 desconectar aparatos. Si ya no aparece, avisa y hay que correr esto de nuevo.
 
-Uso:  python Exploration/Prueba_BD/configurar_audio.py   (opción: --dispositivo N, de --listar)
-Ver los dispositivos:  python Exploration/Prueba_BD/presentador_frases.py --listar
+Uso:  python Avances/obj3_base_de_datos/configurar_audio.py   (opción: --dispositivo N, de --listar)
+Ver los dispositivos:  python Avances/obj3_base_de_datos/presentador_frases.py --listar
 """
 import argparse
 import datetime

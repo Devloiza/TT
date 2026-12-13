@@ -2,7 +2,7 @@
 
 > **Objetivo específico 1** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): adaptar la distribución geométrica y el esquema de muestreo espacial inspirados en las *slit sensilla* del escorpión a un arreglo multimicrófono no uniforme.
 
-**Estado:** en curso. Este registro cubre la **estadística sobre imágenes**: dónde quedan, en promedio, las patas caminadoras respecto al cuerpo. Las medidas físicas del arreglo ($d_1$–$d_4$ en `Avances/geometria.json`) siguen pendientes. El collar no es compromiso del protocolo (2026-11-07) ([`CONTEXTO.md` §3.4](../CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance)).
+**Estado:** en curso. Este registro cubre la **estadística sobre imágenes**: dónde quedan, en promedio, las patas caminadoras respecto al cuerpo. Las medidas físicas del arreglo ($d_1$–$d_4$ en `Avances/obj2_dispositivo/geometria.json`) siguen pendientes. El collar no es compromiso del protocolo (2026-11-07) ([`CONTEXTO.md` §3.4](../CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance)).
 
 **Autoría** (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)):
 

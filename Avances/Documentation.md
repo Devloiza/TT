@@ -202,7 +202,7 @@ Python alinea los frames de los dos ESP en el **hilo sincronizador** (`hilo_sinc
 | `ESP1_MICS`     | `[True]*4`        | Habilitar/deshabilitar Mics 1-4      |
 | `ESP2_MICS`     | `[True]*4`        | Habilitar/deshabilitar Mics 5-8      |
 | `PAR_ACTIVO`    | `0`               | Par estéreo a reproducir (0–3)       |
-| `GEOMETRIA_FILE`| `"geometria.json"`| Archivo de posiciones de micrófonos  |
+| `GEOMETRIA_FILE`| `geometria.json`, junto al script | Archivo de posiciones de micrófonos  |
 | `DEBUG`         | `True`            | Imprime mensajes de diagnóstico      |
 
 ### 4.2 Pares de micrófonos disponibles para escuchar
@@ -415,7 +415,7 @@ Tras ~1 mes sin lograr sincronización estable, se decidió abandonar el debuggi
 | 1a | Transporte USB puro (sin I2S) a la tasa real objetivo (~32,000 B/s) | `esp32_stage1a_transport.txt`, `transport_check.py` | **OK** a 921,600 / 2,000,000 / 3,000,000 baud (coincidiendo firmware↔Python). Reveló la causa raíz del baud (sección 2.1). |
 | 1b | I2S real, 1 micrófono, 1 bus | `esp32_stage1b_1mic.txt`, `stage1b_record_plot.py` | **OK** — tasa correcta, señal real (aplausos visibles en la gráfica) |
 | 2 | 4 micrófonos, ambos buses I2S, 1 sola placa (sin SYNC) | `esp32_stage2_4mic.txt`, `monitor_stage2_4mic.py` | **OK** — 0 underruns, ~0.2% de frames con desalineamiento autocorregido (ver nota en sección 7) |
-| 3 | Dos placas + SYNC (el sistema completo) | **`Avances/esp32_8micLR.txt`, `Avances/monitor_8LR.py`** (nombres oficiales) | **OK** — SYNC inmediato (0 intentos) en ambas placas, 0 underruns, ~0.2% de frames con desalineamiento autocorregido, correlacionado en ambas placas a la vez (mismo patrón de la sección 7) |
+| 3 | Dos placas + SYNC (el sistema completo) | **`Avances/obj2_dispositivo/esp32_8micLR.txt`, `Avances/obj2_dispositivo/monitor_8LR.py`** (nombres oficiales) | **OK** — SYNC inmediato (0 intentos) en ambas placas, 0 underruns, ~0.2% de frames con desalineamiento autocorregido, correlacionado en ambas placas a la vez (mismo patrón de la sección 7) |
 
 > **Revisión (nov 2026):** la "causa raíz del baud" de la Etapa 1a fue un síntoma.
 >
@@ -455,6 +455,7 @@ Herramientas de diagnóstico creadas en el camino, en `Exploration/reconstruccio
 | _07/11/2026_ | _Encontrada la causa real del desalineamiento periódico (~0.2 %): una placa tenía `USB CDC On Boot` en Disabled, así que el audio salía por la UART (CH343) junto con la depuración que se imprime cada 500 frames. Con `DEBUG false` desaparecía. Leyendo los COM nativos (`303A`, COM7 y COM5) desaparece aun con `DEBUG true`. Transporte nativo verificado con `transport_check.py`: hasta 512 kB/s en una placa y 256 kB/s por placa con las dos en paralelo, sin pérdidas durante el stream. La conclusión de sept 2026 ("`Serial` y `Serial0` comparten la UART") queda corregida en la sección 2.1. Se agregaron verificaciones de la configuración de Arduino IDE (en el firmware) y del VID del puerto (en el monitor)._ | _monitor_8LR.py (puertos por defecto, `puerto_es_nativo`), esp32_8micLR.txt (`#error`), Documentation.md_ |
 | _07/11/2026_ | _Prueba a 32 kHz en PC (firmware y monitor a 32 kHz, `CHUNK = 1024`, `SKIP_AUDIO=1`) durante unos 13 min: 25 083 frames sincronizados, 0 descartados, 0 underruns, 0 errores y 0 realineamientos en las dos placas, a unos 256 kB/s por placa. Pendiente: la misma prueba en la Raspberry Pi, con y sin audio. Se versionó para probarlo en la Raspberry Pi._ | _monitor_8LR.py, esp32_8micLR.txt_ |
 | _15/11/2026_ | _**Decisión: se queda en 16 kHz y `CHUNK = 512`.** Todo el procesamiento y la evaluación trabajan a 16 kHz: PESQ en banda ancha (P.862.2), la referencia GTCRN y los modelos que se entrenarían. Grabar a 32 kHz solo obligaría a bajar la tasa. La prueba en PC queda como evidencia de que el transporte por USB nativo soporta 32 kHz si algún día hiciera falta. Se canceló la prueba en la Raspberry Pi._ | _esp32_8micLR.txt, monitor_8LR.py, Documentation.md_ |
+| _13/12/2026_ | _`Avances/` se organiza por objetivo, con los nombres de `Metodologia/`: el sistema de adquisición pasa a `obj2_dispositivo/` y el programa de sesión de voz (antes `Exploration/Prueba_BD/`) a `obj3_base_de_datos/`. `monitor_8LR.py` ahora busca `geometria.json` junto a sí mismo (antes dependía de la carpeta desde donde se corría). En la Pi: `git pull` y correr `python3 Avances/obj2_dispositivo/monitor_8LR.py`._ | _`Avances/obj2_dispositivo/`, `Avances/obj3_base_de_datos/`_ |
 <!-- | _dd/mm/aa_ | _descripción_         | _archivo_             | # FORMATO -->
 
 ---
