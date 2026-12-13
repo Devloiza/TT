@@ -59,7 +59,7 @@ Exploration/Geometria_estadistica/fotos/
 Prompts.txt
 
 # Imágenes para la descripción libre del Obj. 3 (Pexels, 66 MB): se quedan locales.
-# Se versiona su lista de fuentes, Exploration/Prueba_BD/textos_prueba/fuentes_imagenes.csv
-Exploration/Prueba_BD/image/
+# Se versiona su lista de fuentes, Avances/obj3_base_de_datos/textos_prueba/fuentes_imagenes.csv
+Avances/obj3_base_de_datos/image/
 # Configuración de audio de cada máquina (la escribe configurar_audio.py)
-Exploration/Prueba_BD/config_audio.json
+Avances/obj3_base_de_datos/config_audio.json

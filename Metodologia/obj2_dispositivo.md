@@ -30,8 +30,8 @@
 | PCB | Una para los dos ESP32-S3 y una acondicionada por micrófono, unidas por cables | [`CONTEXTO.md` D9](../CONTEXTO.md#25-compromisos-de-diseño-fáciles-de-perder-de-vista) |
 | Montaje | Bases movibles para los micrófonos; el cableado da unos 20 cm desde el centro (de ahí el radio máximo del Obj. 1) | [`obj1_geometria.md` §8](obj1_geometria.md) |
 | Computadora | PC con Windows, o Raspberry Pi 4/5 como equipo dedicado | [`Documentation.md` §12](../Avances/Documentation.md#12-despliegue-en-raspberry-pi-sept-2026) |
-| Firmware | Arduino IDE, core `esp32` de Espressif **3.3.11 o superior**, librería `Adafruit_NeoPixel`: [`Avances/esp32_8micLR.txt`](../Avances/esp32_8micLR.txt) | [`Documentation.md` §1.4](../Avances/Documentation.md#14-configuración-arduino-ide) |
-| Software | Python con `pyserial`, `numpy` y `pyaudio`: [`Avances/monitor_8LR.py`](../Avances/monitor_8LR.py) | [`Documentation.md` §4](../Avances/Documentation.md#4-arquitectura-python-monitor_8lrpy) |
+| Firmware | Arduino IDE, core `esp32` de Espressif **3.3.11 o superior**, librería `Adafruit_NeoPixel`: [`Avances/obj2_dispositivo/esp32_8micLR.txt`](../Avances/obj2_dispositivo/esp32_8micLR.txt) | [`Documentation.md` §1.4](../Avances/Documentation.md#14-configuración-arduino-ide) |
+| Software | Python con `pyserial`, `numpy` y `pyaudio`: [`Avances/obj2_dispositivo/monitor_8LR.py`](../Avances/obj2_dispositivo/monitor_8LR.py) | [`Documentation.md` §4](../Avances/Documentation.md#4-arquitectura-python-monitor_8lrpy) |
 
 _(Por completar por el autor: por qué se eligieron el ESP32-S3 y el ICS-43434, con qué herramienta se diseñaron las PCB y dónde están sus archivos, y el costo frente a los $2,000 de hardware y $1,000 de PCB de [`CONTEXTO.md` §2.6](../CONTEXTO.md#26-presupuesto-comprometido).)_
 
@@ -127,9 +127,9 @@ Ninguno reabre el Obj. 2, pero afectan a los objetivos posteriores:
 
 ## 8. Reproducir
 
-1. **Flashear cada placa** con [`Avances/esp32_8micLR.txt`](../Avances/esp32_8micLR.txt) (renombrado a `.ino`), con `IS_MASTER` en 1 para el Master y 0 para el Slave, y la configuración de [`Documentation.md` §1.4](../Avances/Documentation.md#14-configuración-arduino-ide). Revisarla después de cada cambio de Board, porque se reinicia.
+1. **Flashear cada placa** con [`Avances/obj2_dispositivo/esp32_8micLR.txt`](../Avances/obj2_dispositivo/esp32_8micLR.txt) (renombrado a `.ino`), con `IS_MASTER` en 1 para el Master y 0 para el Slave, y la configuración de [`Documentation.md` §1.4](../Avances/Documentation.md#14-configuración-arduino-ide). Revisarla después de cada cambio de Board, porque se reinicia.
 2. **Conectar las dos placas por USB** antes de correr Python.
-3. **Correr** `python Avances/monitor_8LR.py`. Los puertos se dan con `ESP1_PORT` y `ESP2_PORT` (por defecto `COM7` y `COM5`); teclas y opciones en [`Documentation.md` §4.8](../Avances/Documentation.md#48-comandos-en-tiempo-de-ejecución) y en `CLAUDE.md`.
+3. **Correr** `python Avances/obj2_dispositivo/monitor_8LR.py`. Los puertos se dan con `ESP1_PORT` y `ESP2_PORT` (por defecto `COM7` y `COM5`); teclas y opciones en [`Documentation.md` §4.8](../Avances/Documentation.md#48-comandos-en-tiempo-de-ejecución) y en `CLAUDE.md`.
 4. **Raspberry Pi:** [`Documentation.md` §12](../Avances/Documentation.md#12-despliegue-en-raspberry-pi-sept-2026).
 5. **Diagnóstico del transporte:** `transport_check.py` y `diag_raw_dump.py` en [`Exploration/reconstruccion_sept2026/`](../Exploration/reconstruccion_sept2026/).
 

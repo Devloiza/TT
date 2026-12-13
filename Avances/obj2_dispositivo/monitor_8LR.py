@@ -36,7 +36,7 @@ os.system('cls' if os.name == 'nt' else 'clear')
 # DEBUG apagado por defecto (para el autoarranque headless por systemd, sin
 # nadie viendo la consola). Al conectarte por SSH y correrlo a mano, actívalo
 # explícitamente:
-#   python Avances/monitor_8LR.py debug=true
+#   python Avances/obj2_dispositivo/monitor_8LR.py debug=true
 DEBUG = any(a.strip().lower() == "debug=true" for a in sys.argv[1:])
 
 def dbg(msg):
@@ -49,7 +49,7 @@ PARA ASIGNAR LOS PUERTOS USB DE LOS ESPS:
     - export ESP1_PORT=/dev/ttyACM2 ESP2_PORT=/dev/ttyACM3
 
 PARA CONECTAR LOS AUDIFONOS:
-    - python Avances/listar_audio.py
+    - python Avances/obj2_dispositivo/listar_audio.py
 
     SALDRA UNA LISTA COMO ESTA:
 
@@ -102,8 +102,8 @@ ESP_BAUD  = 3000000   # Sin efecto por USB nativo; solo cuenta si se lee por la 
 ESP_RATE  = 16000
 CHUNK     = 512
 
-GEOMETRIA_FILE = "geometria.json"
-SALIDAS_DIR    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "SALIDAS")
+GEOMETRIA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geometria.json")
+SALIDAS_DIR    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS")
 
 ESP1_MICS = [True, True, True, True]
 ESP2_MICS = [True, True, True, True]

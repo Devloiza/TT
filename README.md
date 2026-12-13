@@ -105,7 +105,7 @@ Además del sistema, el protocolo compromete:
 | 09/2026 | Alcance destilado del protocolo en `CONTEXTO.md`; Beck et al. (2016) verificado como referencia externa | [`CONTEXTO.md`](CONTEXTO.md) |
 ### Lo que sigue (ruta crítica)
 
-1. **Medir la geometría real** ($d_1$–$d_4$) y registrarla en `Avances/geometria.json`, verificando que sea no lineal (D1). Sin ella, ningún resultado del DAS vale ([`CONTEXTO.md` R1](CONTEXTO.md#5-riesgos-conocidos)); el código se puede preparar antes ([`CONTEXTO.md` §3.2](CONTEXTO.md#32-dependencias)).
+1. **Medir la geometría real** ($d_1$–$d_4$) y registrarla en `Avances/obj2_dispositivo/geometria.json`, verificando que sea no lineal (D1). Sin ella, ningún resultado del DAS vale ([`CONTEXTO.md` R1](CONTEXTO.md#5-riesgos-conocidos)); el código se puede preparar antes ([`CONTEXTO.md` §3.2](CONTEXTO.md#32-dependencias)).
 2. **Avanzar la base de datos** (Obj. 3): es la meta más larga de TT1 y su cierre bloquea el del clasificador. Van 5 participantes de 50. El clasificador (Obj. 4) se prepara en paralelo.
 3. **Alineación entre las dos ESP32-S3** ([`CONTEXTO.md` R8](CONTEXTO.md#5-riesgos-conocidos)): hacer la prueba del aplauso y cerrarlo **antes de empezar el DAS**. El transporte de cada placa ya es continuo; falta saber si las dos placas siguen alineadas entre sí. En la misma sesión, medir los recursos de la Pi (CPU, temperatura, bajo voltaje y underruns), y solo después el control desde el celular ([`CONTEXTO.md` §4.3](CONTEXTO.md#43-control-de-la-raspberry-pi-sin-computadora), extensión). Las pruebas van a la par de la adquisición, porque el ruido del Obj. 3 se graba también con el dispositivo.
 
@@ -138,20 +138,22 @@ Cada documento responde una pregunta distinta. Si dos se contradicen, gana el de
 ├── REGISTRO_IA.md            ← control interno de apoyo de IA (no va en la tesina)
 ├── GUIA_GIT.md               ← comandos de git para trabajar en ramas (copiar y pegar)
 ├── requirements.txt
-├── Avances/                  ← SISTEMA OFICIAL (validado)
+├── Avances/                  ← SISTEMA OFICIAL (validado o en uso), una carpeta por objetivo
 │   ├── Documentation.md      ← documentación técnica y bitácora
-│   ├── monitor_8LR.py        ← adquisición + sincronización + audio en vivo
-│   ├── esp32_8micLR.txt      ← firmware Master/Slave (Arduino, renombrar a .ino)
-│   ├── geometria.json        ← posiciones de los 8 mics (placeholders por ahora)
-│   └── analisis.py, listar_audio.py, visualizar.py
+│   ├── obj2_dispositivo/     ← Obj. 2 (cerrado)
+│   │   ├── monitor_8LR.py        ← adquisición + sincronización + audio en vivo
+│   │   ├── esp32_8micLR.txt      ← firmware Master/Slave (Arduino, renombrar a .ino)
+│   │   ├── geometria.json        ← posiciones de los 8 mics (placeholders por ahora)
+│   │   └── analisis.py, listar_audio.py
+│   └── obj3_base_de_datos/   ← Obj. 3 (en curso): programa de sesión y textos de la grabación de voz
 ├── Metodologia/              ← registro de metodología por objetivo (insumo para la tesina)
 ├── Referencias/              ← índice de artículos clave (los PDF se quedan locales)
 ├── Exploration/              ← PROTOTIPOS (no producción)
 │   ├── reconstruccion_sept2026/  ← reconstrucción por etapas + diagnóstico de transporte
 │   ├── Primeros_intentos/        ← primeros prototipos (1–4 mics), históricos
 │   ├── Geometria_estadistica/    ← fotos de escorpiones para estadística (apoyo al Obj. 1, en curso)
-│   ├── Prueba_BD/                ← listas Sharvard adaptadas y programa de sesión de voz (Obj. 3, en curso)
-│   └── Clasificador/             ← clasificador habla/ruido (Obj. 4, en preparación)
+│   ├── Clasificador/             ← clasificador habla/ruido (Obj. 4, en preparación)
+│   └── visualizar.py             ← boceto: grafica posiciones de mics de prueba
 ├── Escrito/                  ← TESINA (LaTeX)
 │   ├── tesina/                   ← el escrito real
 │   ├── pruebas/                  ← pruebas de LaTeX y del revisor (no es tesina)
@@ -185,14 +187,14 @@ En VS Code: *Python: Select Interpreter* → `~/.venvs/tt`. La elección se guar
 Conectar **ambos** ESP32-S3 por USB **antes** de arrancar:
 
 ```bash
-python Avances/monitor_8LR.py                 # teclas: 1–4 par de mics · g grabar · q salir
+python Avances/obj2_dispositivo/monitor_8LR.py                 # teclas: 1–4 par de mics · g grabar · q salir
 ```
 
 Puertos (`ESP1_PORT`, `ESP2_PORT`), audio (`AUDIO_DEVICE_INDEX`, `SKIP_AUDIO`), modo demo (`AUTO_CYCLE_SECONDS`) y despliegue en Raspberry Pi: [`Documentation.md` §4 y §12](Avances/Documentation.md#4-arquitectura-python-monitor_8lrpy).
 
 ### Análisis offline de una grabación
 
-Ajustar `ARCHIVO` y `MIC_ACTIVO` en `Avances/analisis.py` y correr `python Avances/analisis.py`.
+Ajustar `ARCHIVO` y `MIC_ACTIVO` en `Avances/obj2_dispositivo/analisis.py` y correr `python Avances/obj2_dispositivo/analisis.py`.
 
 ---
 

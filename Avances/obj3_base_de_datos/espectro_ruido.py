@@ -30,10 +30,10 @@ interfaz: solo se comparan mediciones con la misma ganancia. No es dB SPL: no ha
 resolución es de ~3 Hz, así que los tonos puros se ven unos 3 dB más bajos que en los otros modos.
 
 Uso:
-  python Exploration/Prueba_BD/espectro_ruido.py                     mide ahora (30 s)
-  python Exploration/Prueba_BD/espectro_ruido.py --vivo              monitoreo en tiempo real
-  python Exploration/Prueba_BD/espectro_ruido.py --sesion ultima     la última sesión guardada
-  python Exploration/Prueba_BD/espectro_ruido.py --sesion P00_20261123_123909
+  python Avances/obj3_base_de_datos/espectro_ruido.py                     mide ahora (30 s)
+  python Avances/obj3_base_de_datos/espectro_ruido.py --vivo              monitoreo en tiempo real
+  python Avances/obj3_base_de_datos/espectro_ruido.py --sesion ultima     la última sesión guardada
+  python Avances/obj3_base_de_datos/espectro_ruido.py --sesion P00_20261123_123909
   Opciones: --segundos N, --dispositivo N (de presentador_frases.py --listar), --sin-ventana (solo guarda la figura)
 """
 import argparse

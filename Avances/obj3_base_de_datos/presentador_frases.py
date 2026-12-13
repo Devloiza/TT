@@ -73,9 +73,9 @@ Teclas (solo el conductor; la persona no debe tener el teclado):
   F11      pantalla completa
 
 Uso:
-  python Exploration/Prueba_BD/presentador_frases.py              sesión normal
-  python Exploration/Prueba_BD/presentador_frases.py --listar     lista los dispositivos de entrada
-  python Exploration/Prueba_BD/presentador_frases.py --prueba     recorrido corto y automático, sin participante
+  python Avances/obj3_base_de_datos/presentador_frases.py              sesión normal
+  python Avances/obj3_base_de_datos/presentador_frases.py --listar     lista los dispositivos de entrada
+  python Avances/obj3_base_de_datos/presentador_frases.py --prueba     recorrido corto y automático, sin participante
   Opciones: --dispositivo N (índice de --listar), --sin-audio (no graba; para probar la pantalla),
             --ninos (sesión de prueba P00 de niños, sin preguntarlo; p. ej. con --prueba)
 """
@@ -335,7 +335,7 @@ def avisar_api(entrada):
     if sys.platform == "win32" and "WASAPI" not in (entrada.get("api") or ""):
         print(f"\n*** AVISO: «{entrada['nombre']}» usa {entrada.get('api') or 'una API desconocida'}, no WASAPI. Windows"
               " puede remuestrear o modificar el audio.\n    Elige la misma entrada en su versión «Windows WASAPI»"
-              " (python Exploration/Prueba_BD/presentador_frases.py --listar). ***\n")
+              " (python Avances/obj3_base_de_datos/presentador_frases.py --listar). ***\n")
 
 
 def localizar(pa, guardado, validos):
@@ -352,7 +352,7 @@ def cargar_config(ruta=ARCHIVO_CONFIG):
     """(entrada, fecha) desde configurar_audio.py, con el índice actualizado; None si falta o no sirve."""
     if not ruta.exists():
         print(f"No hay configuración de audio guardada. Para no repetir este paso: "
-              f"python Exploration/Prueba_BD/{ruta.with_name('configurar_audio.py').name}")
+              f"python Avances/obj3_base_de_datos/{ruta.with_name('configurar_audio.py').name}")
         return None
     import pyaudio
     config = json.loads(ruta.read_text(encoding="utf-8"))

@@ -79,7 +79,7 @@ En Windows, el venv va **fuera del repo**, uno por máquina. El repo está en On
 Ejecutar el sistema completo de adquisición (requiere ambos ESP32-S3 conectados por USB *antes* de arrancar el script):
 
 ```bash
-python Avances/monitor_8LR.py
+python Avances/obj2_dispositivo/monitor_8LR.py
 ```
 
 Puertos serie por variable de entorno (evita hardcodear por máquina; default Windows `COM7`/`COM5`, los **USB nativos**, VID `303A`; cada placa expone además un COM del CH343, VID `1A86`, que solo lleva la depuración):
@@ -89,11 +89,11 @@ export ESP1_PORT=/dev/ttyACM1   # Linux/Raspberry Pi
 export ESP2_PORT=/dev/ttyACM3
 ```
 
-Otras variables de entorno relevantes de `monitor_8LR.py`: `SKIP_AUDIO=1` (desactiva PyAudio para diagnosticar contención de CPU), `AUDIO_DEVICE_INDEX` (fuerza dispositivo de salida — usar `python Avances/listar_audio.py` para listarlos), `AUTO_CYCLE_SECONDS` (recorre los 4 pares de mics sin teclado, para demos), `debug=true` como argumento (DEBUG está apagado por defecto).
+Otras variables de entorno relevantes de `monitor_8LR.py`: `SKIP_AUDIO=1` (desactiva PyAudio para diagnosticar contención de CPU), `AUDIO_DEVICE_INDEX` (fuerza dispositivo de salida — usar `python Avances/obj2_dispositivo/listar_audio.py` para listarlos), `AUTO_CYCLE_SECONDS` (recorre los 4 pares de mics sin teclado, para demos), `debug=true` como argumento (DEBUG está apagado por defecto).
 
 Comandos en tiempo real del monitor: teclas `1`-`4` cambian el par de mics en escucha, `g` graba a `SALIDAS/`, `q` sale.
 
-Análisis offline de una grabación (`SALIDAS/*.npy`): `python Avances/analisis.py` (ajustar `ARCHIVO`/`MIC_ACTIVO` en el propio script).
+Análisis offline de una grabación (`SALIDAS/*.npy`): `python Avances/obj2_dispositivo/analisis.py` (ajustar `ARCHIVO`/`MIC_ACTIVO` en el propio script).
 
 Resultados generados (grabaciones `.npy`, gráficas) van siempre a `SALIDAS/` — no se versionan (ver `.gitignore`), solo `SALIDAS/README.md` como marcador.
 
@@ -101,7 +101,7 @@ Resultados generados (grabaciones `.npy`, gráficas) van siempre a `SALIDAS/` �
 
 ### Hardware → firmware → Python
 
-Dos ESP32-S3 (Arduino, `Avances/esp32_8micLR.txt`), Master y Slave, cada uno lee 4 micrófonos I2S ICS-43434 (2 buses × modo estéreo L/R) y transmite el audio por el **USB nativo** (`Serial`, HW CDC). Por ahí el baud no importa.
+Dos ESP32-S3 (Arduino, `Avances/obj2_dispositivo/esp32_8micLR.txt`), Master y Slave, cada uno lee 4 micrófonos I2S ICS-43434 (2 buses × modo estéreo L/R) y transmite el audio por el **USB nativo** (`Serial`, HW CDC). Por ahí el baud no importa.
 
 - La depuración sale aparte, por `Serial0` (UART0, puerto CH343, a 3,000,000 baud).
 - Esto requiere `USB CDC On Boot = Enabled` al flashear **cada** placa. La opción se reinicia, por ejemplo, al cambiar de Board.
@@ -112,7 +112,7 @@ Formato del frame por placa: 512 muestras interleaved `[Mic1_s0, Mic2_s0, Mic3_s
 
 Al arranque, el Master envía un pulso SYNC (GPIO10, 10 µs) tras 500 ms de espera; el Slave lo espera (timeout 15 s) antes de iniciar I2S, para alinear el muestreo entre ambas placas en hardware.
 
-### Pipeline Python (`Avances/monitor_8LR.py`)
+### Pipeline Python (`Avances/obj2_dispositivo/monitor_8LR.py`)
 
 Arquitectura de hilos productor/consumidor con colas `Queue` de tamaño fijo (política drop-oldest si se llenan):
 
@@ -137,14 +137,21 @@ Posiciones físicas (x, y, z en metros) de los 8 micrófonos, necesarias para ca
 
 Se evaluó y descartó (por ahora) reescribir partes en Rust. Decisión: quedarse en Python + NumPy/SciPy vectorizado; no optimizar anticipadamente. Razonamiento completo en `Avances/Documentation.md` sección 14.1 — en resumen: los problemas de rendimiento encontrados hasta ahora fueron bugs de loops no vectorizados (no un límite del lenguaje), el DAS y GCC-PHAT/TDOA son computacionalmente triviales para NumPy, hay ~32 ms de presupuesto por frame a `CHUNK=512`/16 kHz, y la evaluación de métricas (PESQ/STOI/SNR) es offline sin presión de tiempo real. No reabrir esta decisión sin evidencia de un cuello de botella medido.
 
+### `Avances/`
+
+Sistema oficial: código validado o en uso oficial, una subcarpeta por objetivo con los mismos nombres que `Metodologia/` (decisión del autor, 2026-12-13; índice en `Avances/README.md`). Entra lo de un objetivo cerrado y lo que ya produce datos del TT aunque su objetivo siga abierto. `Documentation.md` se queda en la raíz de `Avances/`.
+
+- `obj2_dispositivo/` — Obj. 2 (cerrado): `monitor_8LR.py`, `esp32_8micLR.txt`, `geometria.json` (junto al monitor, que lo lee), `analisis.py` y `listar_audio.py`.
+- `obj3_base_de_datos/` — Obj. 3 (en curso; el programa ya graba la base): textos de la sesión en `textos_prueba/`: listas *Sharvard* (`Lists_SHARVARD.txt`, con las propuestas del autor) y su adaptación a México (`Lists_SHARVARD_MX.txt`, `adaptaciones_SHARVARD_MX.csv`), `calibracion.txt`, `preguntas.txt` (habla libre, solo en pantalla), la lectura continua y `fuentes_imagenes.csv`; además, `configurar_audio.py` (prueba de micrófono una vez por máquina), `presentador_frases.py`, programa de sesión, y `espectro_ruido.py`, espectro del ruido del lugar o de una sesión; los tres programas los hizo Claude con la especificación del autor. El guion del conductor y el consentimiento son del autor y están en `Referencias/` (locales). No se versionan las imágenes (`image/`, de Pexels) ni la configuración de audio (`config_audio.json`). Las grabaciones se guardan fuera del repo y de OneDrive, en `Descargas/BD_VOZ/`. Diseño en `Metodologia/obj3_base_de_datos.md`.
+
 ### `Exploration/`
 
 Prototipos y herramientas de diagnóstico; no es código de producción del TT (índice en `Exploration/README.md`):
 
 - `reconstruccion_sept2026/` — reconstrucción incremental por etapas del sistema completo (transporte puro → 1 mic → 4 mics), referencia histórica y herramientas para depurar transporte serie.
 - `Primeros_intentos/` — prototipos históricos de 1–4 mics; usan baudios y pines viejos.
+- `visualizar.py` — boceto que grafica posiciones de micrófonos de prueba (estaba en `Avances/`).
 - `Geometria_estadistica/` — trabajo del autor, en curso: recopilación de fuentes e imágenes de escorpiones con *slit sensilla* de varios géneros, centradas en *Heterometrus*, para hacer estadística sobre imágenes, como apoyo al Obj. 1 (geometría bioinspirada). Los enlaces vacíos del índice de `Fuentes.md` son pendientes de la recopilación, no errores. `patainador.py` es una utilidad de anotación hecha por Claude con la especificación del autor (eje del cuerpo, patas P1–P4 con lado deducido, círculo por ajuste o mínimo, dos CSV en `datos/`); `estadistica_imagenes.py` y el análisis son del autor (Claude lo revisa y corrige a petición); `graficas_patas.py` es la parte visual hecha por Claude con la especificación del autor, y `exportar_error_proyeccion.py` es una utilidad de exportación para un asesor, también de Claude. `estadistica_error.py` (histogramas del error de proyección) es del autor; Claude lo reordenó a petición. Metodología completa en `Metodologia/obj1_geometria.md`. Las fotos (`fotos/`) no se versionan.
-- `Prueba_BD/` — preparación de la adquisición de voz del Obj. 3: textos de la sesión en `textos_prueba/`: listas *Sharvard* (`Lists_SHARVARD.txt`, con las propuestas del autor) y su adaptación a México (`Lists_SHARVARD_MX.txt`, `adaptaciones_SHARVARD_MX.csv`), `calibracion.txt`, `preguntas.txt` (habla libre, solo en pantalla), la lectura continua y `fuentes_imagenes.csv`; además, `configurar_audio.py` (prueba de micrófono una vez por máquina), `presentador_frases.py`, programa de sesión, y `espectro_ruido.py`, espectro del ruido del lugar o de una sesión; los tres programas los hizo Claude con la especificación del autor. El guion del conductor y el consentimiento son del autor y están en `Referencias/` (locales). No se versionan las imágenes (`image/`, de Pexels) ni la configuración de audio (`config_audio.json`). Las grabaciones se guardan fuera del repo y de OneDrive, en `Descargas/BD_VOZ/`. Diseño en `Metodologia/obj3_base_de_datos.md`.
 - `Clasificador/` — clasificador habla/ruido del Obj. 4, en preparación en paralelo con el Obj. 3 (`CONTEXTO.md` §3.2): un flujo que se entrena con las grabaciones que haya y se reentrena conforme crece la base. El código es del autor. Lee los datos de `Descargas/BD_VOZ/` y no versiona modelos (van a `SALIDAS/`). Metodología en `Metodologia/obj4_clasificador.md`.
 
 ### Mapa de documentación

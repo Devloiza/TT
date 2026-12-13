@@ -29,7 +29,7 @@
 | Interfaz | Behringer UMC202HD (hasta 192 kHz y 24 bits) | Se graba a **48 kHz y 24 bits**. Se baja a **16 kHz** al procesar y se conserva el original. Ganancia fija por sesión, con picos cerca de −12 dBFS |
 | Sonómetro | TS-501B, ponderaciones A y C | Siempre en **dB(A)**. Las lecturas son estimaciones aproximadas: no es un instrumento de clase 1 (D6) |
 | Reproducción | Dos monitores Edifier MR5 (izquierdo y derecho) | **Siempre por cable** (XLR, TRS o RCA), nunca por Bluetooth, y con la ecualización de la app desactivada |
-| Adquisición con el dispositivo | El arreglo de 8 micrófonos a 16 kHz (`Avances/monitor_8LR.py`) | Puertos nativos y `USB CDC On Boot = Enabled` (`Avances/Documentation.md` §2.1) |
+| Adquisición con el dispositivo | El arreglo de 8 micrófonos a 16 kHz (`Avances/obj2_dispositivo/monitor_8LR.py`) | Puertos nativos y `USB CDC On Boot = Enabled` (`Avances/Documentation.md` §2.1) |
 | Lugar principal | Cubículo de la escuela acondicionado | Medir largo, ancho y alto. Estimar la reverberación con un aplauso grabado |
 | Lugar alterno para la voz | Interior de un auto **estacionado en un lugar tranquilo y con el motor apagado**, para quien no pueda ir a la escuela | **Sin limpiador de ruido comercial**, porque deja artefactos en la referencia. Se anota el lugar en los metadatos |
 | Re-grabaciones con monitores | Siempre en el cubículo | El arreglo va sobre una **base giratoria** con marcas cada 22.5° |
@@ -67,8 +67,8 @@
 |:--|:--|:--|
 | a. Bienvenida y prueba de nivel | 1–2 min | Consentimiento firmado. Decir el código y una frase para ajustar la ganancia (no se usa) |
 | b. Silencio de referencia | 30 s | Ruido de fondo de la sesión. También se anota la lectura del sonómetro |
-| c. Frases *Sharvard* adaptadas a México | 6–8 min | **6 listas de 10 frases** (decisión del 2026-11-22). **3 fijas para todos**: las de mayor densidad de sonidos que se confunden con ruido (/s/, /f/, /x/ y /tʃ/). **3 al azar**, asignadas de forma balanceada entre participantes. Antes va **1 lista de calibración** que mide el ritmo de lectura de la persona. Después, un programa en Python avanza solo las frases con ese ritmo más un margen, y estandariza los silencios entre frases y entre listas. Texto adaptado: `Exploration/Prueba_BD/textos_prueba/Lists_SHARVARD_MX.txt`. Cambios documentados en `adaptaciones_SHARVARD_MX.csv` |
-| d. Lectura continua | 1 min | "El viento norte y el sol", en la versión de Coloma, por su mejor distribución fonética (`Exploration/Prueba_BD/textos_prueba/El_viento_norte_y_el_sol.txt`). Se lee a su ritmo y el conductor presiona Espacio al terminar |
+| c. Frases *Sharvard* adaptadas a México | 6–8 min | **6 listas de 10 frases** (decisión del 2026-11-22). **3 fijas para todos**: las de mayor densidad de sonidos que se confunden con ruido (/s/, /f/, /x/ y /tʃ/). **3 al azar**, asignadas de forma balanceada entre participantes. Antes va **1 lista de calibración** que mide el ritmo de lectura de la persona. Después, un programa en Python avanza solo las frases con ese ritmo más un margen, y estandariza los silencios entre frases y entre listas. Texto adaptado: `Avances/obj3_base_de_datos/textos_prueba/Lists_SHARVARD_MX.txt`. Cambios documentados en `adaptaciones_SHARVARD_MX.csv` |
+| d. Lectura continua | 1 min | "El viento norte y el sol", en la versión de Coloma, por su mejor distribución fonética (`Avances/obj3_base_de_datos/textos_prueba/El_viento_norte_y_el_sol.txt`). Se lee a su ritmo y el conductor presiona Espacio al terminar |
 | e. Secuencias | 1–2 min | Contar del 1 al 20 y decir los días de la semana, cada una primero con voz normal y luego con voz fuerte, sin texto en pantalla (solo la consigna). Cubren los números, sin un bloque aparte |
 | f. Habla libre guiada | 5–6 min | §4.3: imágenes (1 min en cada voz) y preguntas (mín. 1 min 30 s en cada voz), con la voz indicada explícitamente |
 
@@ -89,7 +89,7 @@ Decisión del 2026-11-25, que reemplaza la del 2026-11-22 (imágenes, voz fuerte
 
 | Parte | Contenido | Voz normal | Voz fuerte |
 |:--|:--|:--|:--|
-| Imágenes | "Describe en voz alta la imagen: personas, objetos, lugar y qué está pasando". Escenas con varias personas y objetos, de un conjunto de Pexels (`Exploration/Prueba_BD/image/`, no versionado; fuentes en `fuentes_imagenes.csv`). Salen en **orden balanceado** entre participantes: primero las menos mostradas. Si la persona termina rápido, el conductor pasa a otra; si describe despacio, se queda en una. La voz fuerte empieza con otra imagen | 1 min | 1 min |
+| Imágenes | "Describe en voz alta la imagen: personas, objetos, lugar y qué está pasando". Escenas con varias personas y objetos, de un conjunto de Pexels (`Avances/obj3_base_de_datos/image/`, no versionado; fuentes en `fuentes_imagenes.csv`). Salen en **orden balanceado** entre participantes: primero las menos mostradas. Si la persona termina rápido, el conductor pasa a otra; si describe despacio, se queda en una. La voz fuerte empieza con otra imagen | 1 min | 1 min |
 | Preguntas | Banco de **30 preguntas** de `preguntas.txt` (2026-11-22), de temas variados para que cada persona encuentre alguna que le guste: vida diaria, entretenimiento, viajes y cultura, naturaleza y ciencia, ingeniería y tecnología, y gustos. Salen en **orden balanceado** entre participantes, igual que las imágenes, para que se use todo el banco; ninguna es fija. El conductor se salta con Espacio la que no funcione. Por ejemplo "Cuéntame qué hiciste el fin de semana", "¿Cuál es tu comida favorita y cómo se prepara?", "Explícame cómo llegar de aquí a la entrada de la escuela" o "¿Cómo se juega tu juego favorito?" | mín. 1 min 30 s | mín. 1 min 30 s |
 
 **Voz fuerte:** "como si la persona estuviera al otro lado del salón", sin gritar ni acercarse al micrófono. Se pide igual en las secuencias, las imágenes y las preguntas. Las frases y la lectura son solo con voz normal.
@@ -113,7 +113,7 @@ Decisión del 2026-11-25, que reemplaza la del 2026-11-22 (imágenes, voz fuerte
 - **Etiquetas adicionales por segmento:** tarea (frases, lectura continua, secuencias, imagen o pregunta) y estilo (normal o fuerte). El programa ya las escribe en `frases.csv` para la parte que presenta.
 - **Volumen esperado:** 50 personas × unos 10 min de bloques de voz ≈ 8 h (antes ≈ 12 h). Los 10 min cuentan solo los tramos en que la persona habla (frases, lectura, secuencias, imágenes y preguntas), sin los silencios entre frases, los descansos ni las pantallas de espera; por eso son menos que los bloques c a f de §4.1. Es una estimación con el ritmo de la prueba del 2026-11-25; al acortar el habla libre, el volumen se apoya más en las bases públicas (D7, R11).
 
-### 4.5 Programa de presentación (`Exploration/Prueba_BD/presentador_frases.py`)
+### 4.5 Programa de presentación (`Avances/obj3_base_de_datos/presentador_frases.py`)
 
 Hecho por Claude con la especificación del autor (2026-11-22).
 
@@ -146,9 +146,9 @@ Hecho por Claude con la especificación del autor (2026-11-22).
   - `frases.csv` con el inicio y el fin de cada frase, texto, secuencia, imagen o pregunta en el reloj del audio, con su tarea (`tipo`: `silencio_referencia`, `calibracion`, `frase`, `lectura`, `secuencia`, `imagen`, `leer_secuencia` y `leer_pregunta` (los 5 s de lectura), `pregunta`, `pregunta_conductor` (niños) o `conductor` (tecla H)) y su `estilo` (normal o fuerte; vacío en los tramos donde no habla la persona). Es la segmentación automática para el etiquetado;
   - `sesion.json` con datos, tipo de sesión (`adultos` o `niños`), ritmo, listas, imágenes y preguntas mostradas, entrada de audio (`entrada`), texto de lectura y secuencias, y eventos (pausas y repeticiones).
 - **API de audio:** la UMC202HD aparece una vez por API de Windows y se usa **WASAPI**. Si la entrada es otra (MME o DirectSound, que pasan por el mezclador y pueden remuestrear), el programa avisa.
-- **Uso:** `python Exploration/Prueba_BD/presentador_frases.py`. Opciones: `--listar` (entradas), `--dispositivo N`, `--prueba` (recorrido corto automático), `--sin-audio` (no graba; para probar la pantalla) y `--ninos` (sesión de prueba P00 de niños, sin preguntarlo). La UMC202HD aparece varias veces. La que reporta 48 kHz (WASAPI) funcionó en la prueba del 2026-11-22.
+- **Uso:** `python Avances/obj3_base_de_datos/presentador_frases.py`. Opciones: `--listar` (entradas), `--dispositivo N`, `--prueba` (recorrido corto automático), `--sin-audio` (no graba; para probar la pantalla) y `--ninos` (sesión de prueba P00 de niños, sin preguntarlo). La UMC202HD aparece varias veces. La que reporta 48 kHz (WASAPI) funcionó en la prueba del 2026-11-22.
 
-### 4.6 Espectro del ruido (`Exploration/Prueba_BD/espectro_ruido.py`)
+### 4.6 Espectro del ruido (`Avances/obj3_base_de_datos/espectro_ruido.py`)
 
 Hecho por Claude con la especificación del autor (2026-11-24), para no depender solo del sonómetro. Es un diagnóstico; sus cifras no son resultados.
 
@@ -230,7 +230,7 @@ Se muestrean todas las categorías:
   - ~~elegir las 3 listas fijas~~: 15, 33 y 3, las de mayor densidad de /s/, /f/, /x/ y /tʃ/, con al menos 3 de cada uno de los últimos tres;
   - ~~especificar el programa de presentación~~: hecho (§4.5);
   - ~~redactar las frases propias~~: descartado (2026-11-22); con *Sharvard* basta.
-- [x] **Imágenes para describir:** ~~elegirlas~~: conjunto de Pexels en `Exploration/Prueba_BD/image/` (2026-11-22). ~~Llenar la URL y el fotógrafo en `fuentes_imagenes.csv`~~ (hecho por el autor, 2026-11-22). ~~Quedarse con escenas parejas~~: el autor aprobó el conjunto (2026-11-22).
+- [x] **Imágenes para describir:** ~~elegirlas~~: conjunto de Pexels en `Avances/obj3_base_de_datos/image/` (2026-11-22). ~~Llenar la URL y el fotógrafo en `fuentes_imagenes.csv`~~ (hecho por el autor, 2026-11-22). ~~Quedarse con escenas parejas~~: el autor aprobó el conjunto (2026-11-22).
 - [x] **Preguntas:** ~~completar el banco~~: 30 en `preguntas.txt` (2026-11-22), aprobadas por el autor. ~~Grabar sus audios~~: descartado (2026-11-22), solo se muestran en pantalla.
 - [x] ~~**Audífonos cerrados**~~: innecesarios sin audios (2026-11-22).
 - [x] **Lectura continua y secuencias** (bloques d y e de §4.1): en el programa (2026-11-22).
