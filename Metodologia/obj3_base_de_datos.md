@@ -2,7 +2,7 @@
 
 > **Objetivo específico 3** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): recopilar una base de datos de señales de habla, ruido y habla combinada con ruido.
 
-**Estado:** grabación en curso: 5 participantes (P01–P05, al 2026-11-30). Este documento registra **cómo** se va a adquirir la base y las decisiones del autor, con su fecha. El guion de sesión y el formato de metadatos se derivan de aquí.
+**Estado:** grabación en curso: 28 participantes (P01–P28, al 2026-12-10). Este documento registra **cómo** se va a adquirir la base y las decisiones del autor, con su fecha. El guion de sesión y el formato de metadatos se derivan de aquí.
 
 **Autoría:** el diseño y todas las decisiones son de los autores. Claude propuso opciones y criterios (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
@@ -111,6 +111,12 @@ Decisión del 2026-11-25, que reemplaza la del 2026-11-22 (imágenes, voz fuerte
 
   Así, después se puede decidir si el clasificador trabaja por ventanas cortas o por segmentos de 1–2 s sin volver a etiquetar.
 - **Etiquetas adicionales por segmento:** tarea (frases, lectura continua, secuencias, imagen o pregunta) y estilo (normal o fuerte). El programa ya las escribe en `frases.csv` para la parte que presenta.
+- **Revisión de los tramos** (decisión del 2026-12-13): después de grabar, cada sesión se escucha con una herramienta de revisión, parecida a `patainador.py` pero para audio. Sirve para encontrar lo que se oye de fondo y no se marcó durante la sesión, y para dejar el audio cortado, clasificado y ordenado.
+  - Lo que sirve se queda en la base.
+  - Los tramos muy contaminados con ruido no se descartan: se reservan como **pruebas de robustez**.
+  - Esto no cambia la regla de arriba: si el ruido de fondo de toda la sesión pasa el umbral, la grabación se repite. La revisión es para el ruido ocasional que no se detectó al grabar.
+  - Propuestas de Claude, por confirmar: anotar en cada tramo contaminado el tipo de ruido (voz de fondo, golpe, tráfico, etc.) y una intensidad aproximada (leve, media o fuerte), para poder describir esas pruebas, y guardar el código de la persona para respetar la partición (§3.3): un tramo de alguien de entrenamiento no debe usarse para evaluar.
+- **Avance mientras no haya revisión:** se reporta la **duración de tramo** (`fin_s − inicio_s` de `frases.csv`), sin revisar. Es el tiempo bruto de cada tramo, con las pausas entre palabras, no el habla neta. Figura de avance: duración por tipo de habla (leída y espontánea) y por estilo, más el silencio de referencia y el resto de la sesión (instrucciones, conductor y pausas), de modo que sume la duración total del audio.
 - **Volumen esperado:** 50 personas × unos 10 min de bloques de voz ≈ 8 h (antes ≈ 12 h). Los 10 min cuentan solo los tramos en que la persona habla (frases, lectura, secuencias, imágenes y preguntas), sin los silencios entre frases, los descansos ni las pantallas de espera; por eso son menos que los bloques c a f de §4.1. Es una estimación con el ritmo de la prueba del 2026-11-25; al acortar el habla libre, el volumen se apoya más en las bases públicas (D7, R11).
 
 ### 4.5 Programa de presentación (`Avances/obj3_base_de_datos/presentador_frases.py`)
@@ -219,6 +225,7 @@ Se muestrean todas las categorías:
 | 2026-11-25 | Habla libre más corta, porque hablar tanto tiempo cansa: 2 min de imágenes (1 normal y 1 fuerte) y 3 min de preguntas (1:30 y 1:30), en lugar de imágenes, voz fuerte y plática. La voz se indica explícitamente. Números y días, en las dos voces. Siempre normal y luego fuerte, con una pantalla de espera antes de cada cambio. Sin teclas F y N, y un solo banco balanceado de preguntas. Instrucciones más grandes, en otra letra y en un recuadro con título, y seña con la mano al terminar de leerlas |
 | 2026-11-27 | Sesión de niños automática para menores de 13 años: imágenes y preguntas que dice el conductor, todo con voz normal, sin frases ni voz fuerte. Sin edad mínima, a criterio de los padres. Pantallas de inicio solo con la voz normal. Sin barra de tiempo desde las secuencias; barra de lectura antes de cada pregunta y de cada secuencia, que luego dice «¡Empieza ahora!». Recuadros en rojo cuando se pide voz fuerte. Tecla H para marcar cuándo habla el conductor. Excepción a «sin la voz del conductor» (2026-11-22): en la sesión de niños, el conductor dice las preguntas en voz alta |
 | 2026-11-30 | El tiempo de las preguntas (1 min 30 s en cada voz) es un mínimo: al cubrirlo no se corta la respuesta en curso; un punto verde arriba a la izquierda lo indica y el conductor termina con Espacio. Las imágenes siguen con tiempo fijo |
+| 2026-12-13 | Revisión posterior de cada sesión con una herramienta tipo `patainador.py` para audio: cortar, clasificar y ordenar lo que sirve, y reservar los tramos muy contaminados como pruebas de robustez (§4.4). Mientras tanto, el avance se reporta con la duración de tramo sin revisar |
 
 ## 8. Pendientes antes de grabar
 
@@ -239,7 +246,7 @@ Se muestrean todas las categorías:
 - [ ] **Dispositivo listo en la Pi** para grabar el ruido de dominio (§5) y la re-grabación (§6): prueba del aplauso (`CONTEXTO.md` R8) y medición de recursos de la Pi (`Avances/Documentation.md` §13), a la par de la adquisición de voz (2026-11-30).
 - [ ] **Prueba piloto completa** con P00 en el cubículo, con el equipo y la duración reales, antes del primer participante.
 - [ ] **Metadatos:** definir el formato y la convención de nombres de archivo.
-- [ ] **Etiquetado:** elegir la herramienta (habla activa, pausa y silencio largo).
+- [ ] **Etiquetado y revisión:** herramienta de revisión de audio tipo `patainador.py` (decidida el 2026-12-13, §4.4), que corte, clasifique y ordene los tramos y aparte los contaminados como pruebas de robustez. Falta especificarla: qué marca (habla activa, pausa y silencio largo; ruido de fondo, con tipo e intensidad) y qué formato guarda.
 - [ ] **Cubículo:** medirlo y estimar su reverberación. Fijar el umbral de ruido de fondo para aceptar una grabación: el autor propone **≤ 35 dB(A)** (2026-11-22), por confirmar en la prueba piloto.
 - [ ] **Base giratoria:** construirla con marcas cada 22.5°.
 - [ ] **Reproducción en el cubículo:** fijar los niveles de calibración (voz a 1 m y ruidos).

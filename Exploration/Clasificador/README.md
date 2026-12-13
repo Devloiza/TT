@@ -8,7 +8,7 @@ El código es del autor, salvo las gráficas de `estadisticas_audios.py`, que hi
 
 | Archivo | Qué es |
 |:--|:--|
-| [`estadisticas_audios.py`](estadisticas_audios.py) | Avance de la base de datos: lee `sesion.json` de cada sesión (sin las P00) y dibuja dos figuras en `SALIDAS/base_de_datos/`: histograma de edad apilado por sexo y participantes por grupo de edad, por sexo. La lectura es del autor; las gráficas, de Claude |
+| [`estadisticas_audios.py`](estadisticas_audios.py) | Avance de la base de datos: lee `sesion.json`, `frases.csv` y la duración de `audio.wav` de cada sesión (sin las P00) y dibuja tres figuras en `SALIDAS/base_de_datos/`: histograma de edad apilado por sexo, participantes por grupo de edad y sexo, y duración de tramo sin revisar por tipo de habla y estilo, que suma el audio total. La lectura es del autor; las gráficas y la corrección de la lectura de tiempos, de Claude a petición del autor |
 
 No se versionan:
 

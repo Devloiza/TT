@@ -5,6 +5,7 @@ from matplotlib.ticker import MaxNLocator
 from pathlib import Path
 import os
 import json
+import soundfile as sf
 os.system('cls')
 
 ## CONFIGURACIONES INICIALES
@@ -20,6 +21,26 @@ SEXOS = {                      # código en sesion.json: (nombre en la leyenda, 
 # Mismos grupos que GRUPOS de presentador_frases.py, de menor a mayor edad
 ORDEN_GRUPOS = ['niño', 'adolescente', 'adulto joven', 'adulto', 'adulto mayor']
 ANCHO_EDAD = 5                 # años por barra del histograma de edad
+
+# Tiempos: tipo en frases.csv -> (barra en la figura, grupo). Los tipos que no están aquí (conductor, leer_pregunta,
+# leer_secuencia) caen en RESTO, que se calcula como el audio total menos estos tramos.
+CATEGORIAS = {
+    'frase': ('Frases Sharvard', 'Leída'),
+    'calibracion': ('Calibración', 'Leída'),
+    'lectura': ('Lectura continua', 'Leída'),
+    'secuencia': ('Secuencias', 'Leída'),
+    'imagen': ('Imágenes', 'Espontánea'),
+    'pregunta': ('Preguntas', 'Espontánea'),
+    'pregunta_conductor': ('Preguntas', 'Espontánea'),  # niños: el conductor dice la pregunta y el niño contesta
+    'silencio_referencia': ('Silencio de referencia', 'Sin voz'),
+}
+RESTO = 'Resto de la sesión'
+ESTILOS = {                    # estilo en frases.csv: (nombre en la leyenda, color)
+    'normal': ('Voz normal', '#2a9d8f'),
+    'fuerte': ('Voz fuerte', '#e9a23b'),
+    'sin estilo': (None, '#9e9e9e'),
+}
+COLOR_SIN_VOZ = {'Silencio de referencia': '#7f7f7f', RESTO: '#c7c7c7'}
 
 ## FUNCIONES AUXILIARES
 
@@ -53,9 +74,8 @@ def encontrar_muestras():
 def rutinador(carpeta:str, archivo:str):
     return CARPETA_AUDIOS / f'{carpeta}' / f'{archivo}'
 
-def stats_json():
-    muestras = encontrar_muestras()
-    pro = "leer_json"
+def stats_json(muestras:list):
+    pro = "stats_json"
 
     conteos = {
         'edad': [],
@@ -78,7 +98,55 @@ def stats_json():
     df = pd.DataFrame(conteos)
     graficar_edad(df)
     graficar_grupos(df)
-    plt.show()
+
+def stats_csv(muestras:list):
+    '''
+    Duración de tramo (sin revisar) por tipo de habla y estilo, a partir de frases.csv y de la duración de cada audio.
+
+    Args:
+        muestras (list): Nombres de las carpetas de sesión.
+    '''
+    pro = "stats_csv"
+
+    totales = {}   # sesión: duración total del audio, en s
+    tramos = []    # un DataFrame de frases.csv por sesión
+
+    for m in muestras:
+        totales[m] = sf.info(rutinador(m, 'audio.wav')).duration  # solo el encabezado, sin cargar el audio
+        df = pd.read_csv(rutinador(m, 'frases.csv'))
+        df['sesion'] = m
+        tramos.append(df)
+
+    tramos = pd.concat(tramos, ignore_index=True)
+    tramos = tramos[tramos['repetida'] == 0]                       # las tomas repetidas no cuentan
+    tramos['duracion'] = tramos['fin_s'] - tramos['inicio_s']
+    totales = pd.Series(totales)
+
+    if DBG:
+        debug(pro, f'{totales.sum() / 3600:.2f} h de audio en {len(totales)} sesiones')
+        debug(pro, tramos.groupby(['tipo', 'estilo'], dropna=False)['duracion'].sum().div(60).round(1))
+
+    graficar_tiempos(tramos, totales)
+
+def leer_tramos(carpeta:str, tramos:pd.DataFrame):
+    '''
+    Lee del audio de una sesión los tramos indicados. No hace falta para las estadísticas de duración;
+    queda para la revisión de audio y el clasificador.
+
+    Args:
+        carpeta (str): Carpeta de la sesión.
+        tramos (pd.DataFrame): Filas de frases.csv de esa sesión, con inicio_s y fin_s.
+
+    Returns:
+        list: Un arreglo de numpy por tramo.
+    '''
+    audios = []
+    with sf.SoundFile(rutinador(carpeta, 'audio.wav')) as f:
+        fs = f.samplerate
+        for ini, fin in zip(tramos['inicio_s'], tramos['fin_s']):  # un par (inicio, fin) por tramo
+            f.seek(round(ini * fs))
+            audios.append(f.read(round(fin * fs) - round(ini * fs)))
+    return audios
 
 ## GRÁFICAS
 
@@ -140,10 +208,64 @@ def graficar_grupos(df:pd.DataFrame):
     ax.set(xlabel='Grupo de edad', ylabel='Participantes')
     _leyenda_y_guardar(fig, ax, barras, df, 'participantes_grupo_edad.png')
 
-def stats_csv():
-    muestras = encontrar_muestras()
+
+def graficar_tiempos(tramos:pd.DataFrame, totales:pd.Series):
+    '''
+    Duración de tramo por tipo de habla, apilada por estilo, más el silencio de referencia y el resto de la sesión,
+    de modo que las barras sumen la duración total del audio.
+
+    Args:
+        tramos (pd.DataFrame): Filas de frases.csv de todas las sesiones, con las columnas tipo, estilo y duracion.
+        totales (pd.Series): Duración total del audio de cada sesión, en s.
+    '''
+    voz = tramos[tramos['tipo'].isin(CATEGORIAS)].copy()
+    voz['categoria'] = voz['tipo'].map(lambda t: CATEGORIAS[t][0])
+    voz['estilo'] = voz['estilo'].fillna('sin estilo')
+
+    tabla = voz.groupby(['categoria', 'estilo'])['duracion'].sum().unstack(fill_value=0) / 60  # minutos
+    tabla.loc[RESTO, 'sin estilo'] = totales.sum() / 60 - tabla.values.sum()  # lo que no es un tramo de arriba
+    orden = list(dict.fromkeys(c for c, _ in CATEGORIAS.values())) + [RESTO]
+    tabla = tabla.reindex(index=orden, columns=list(ESTILOS), fill_value=0).fillna(0)
+
+    fig, ax = plt.subplots(figsize=(8, 4.8), constrained_layout=True)
+    y = np.arange(len(orden))
+    izquierda = np.zeros(len(orden))
+    for estilo, (nombre, color) in ESTILOS.items():
+        ancho = tabla[estilo].values
+        colores = [COLOR_SIN_VOZ.get(c, color) for c in orden]  # sin voz: gris, aunque no tengan estilo
+        ax.barh(y, ancho, left=izquierda, color=colores, edgecolor='white', linewidth=1,
+                label=nombre if estilo != 'sin estilo' else None)
+        izquierda += ancho
+
+    total_min = totales.sum() / 60
+    for yi, valor in zip(y, izquierda):  # total y porcentaje del audio al final de cada barra
+        ax.text(valor + total_min * 0.01, yi, f'{valor:.0f} min ({valor / total_min:.0%})', va='center', fontsize=8)
+
+    # Grupos de tramos: línea entre grupos y nombre a la derecha
+    grupos = [dict(CATEGORIAS.values()).get(c, 'Sin voz') for c in orden]
+    for i in range(len(orden) - 1):
+        if grupos[i] != grupos[i + 1]:
+            ax.axhline(i + 0.5, color='0.8', linewidth=1)
+    for grupo in dict.fromkeys(grupos):  # nombre arriba a la derecha de cada grupo
+        ax.text(1.0, grupos.index(grupo) - 0.45, grupo, transform=ax.get_yaxis_transform(),
+                ha='right', va='top', fontsize=9, color='0.4', style='italic')
+
+    ax.set_yticks(y, orden)
+    ax.invert_yaxis()
+    ax.set_xlim(0, izquierda.max() * 1.18)
+    ax.set_xlabel(f'Duración de tramo, sin revisar (min). Audio total: {total_min / 60:.1f} h en {len(totales)} sesiones')
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.grid(axis='x', color='0.9')
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc='lower right', bbox_to_anchor=(1, 1), ncols=2)  # arriba, fuera de las barras
+
+    CARPETA_SALIDAS.mkdir(parents=True, exist_ok=True)
+    fig.savefig(CARPETA_SALIDAS / 'tiempos_por_tipo.png', dpi=200)
 
 
 ## MAIN
 if __name__ == '__main__':
-    stats_json()
+    muestras = encontrar_muestras()  # una sola búsqueda para las dos estadísticas
+    stats_json(muestras)
+    stats_csv(muestras)
+    plt.show()
