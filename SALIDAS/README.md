@@ -10,3 +10,13 @@ todos los scripts tengan un destino consistente.
 
 Si agregas un script nuevo que genere resultados, que los guarde aquí en
 vez de la raíz del proyecto o de `Avances/`.
+
+**Una subcarpeta por tema** (regla del autor, 2026-12-13): cada script guarda
+en `SALIDAS/<tema>/`, nunca suelto en la raíz de `SALIDAS/`. Subcarpetas actuales:
+
+| Subcarpeta | Qué guarda | Script |
+|:--|:--|:--|
+| `base_de_datos/` | Figuras de avance de la base de voz (participantes por edad y grupo de edad) | `Exploration/Clasificador/estadisticas_audios.py` |
+| `Escorpiones_estadistica/` | Error de proyección y figuras para el asesor (Obj. 1) | `Exploration/Geometria_estadistica/exportar_error_proyeccion.py` |
+| `geometria/` | Figuras de las patas por modo (pares y espejo), y por especie si se filtra (Obj. 1) | `Exploration/Geometria_estadistica/estadistica_imagenes.py` |
+| `grabaciones_monitor/` | Grabaciones `.npy` del monitor (tecla `g`); `analisis.py` las lee de aquí (Obj. 2) | `Avances/obj2_dispositivo/monitor_8LR.py` |

@@ -91,11 +91,11 @@ export ESP2_PORT=/dev/ttyACM3
 
 Otras variables de entorno relevantes de `monitor_8LR.py`: `SKIP_AUDIO=1` (desactiva PyAudio para diagnosticar contención de CPU), `AUDIO_DEVICE_INDEX` (fuerza dispositivo de salida — usar `python Avances/obj2_dispositivo/listar_audio.py` para listarlos), `AUTO_CYCLE_SECONDS` (recorre los 4 pares de mics sin teclado, para demos), `debug=true` como argumento (DEBUG está apagado por defecto).
 
-Comandos en tiempo real del monitor: teclas `1`-`4` cambian el par de mics en escucha, `g` graba a `SALIDAS/`, `q` sale.
+Comandos en tiempo real del monitor: teclas `1`-`4` cambian el par de mics en escucha, `g` graba a `SALIDAS/grabaciones_monitor/`, `q` sale.
 
-Análisis offline de una grabación (`SALIDAS/*.npy`): `python Avances/obj2_dispositivo/analisis.py` (ajustar `ARCHIVO`/`MIC_ACTIVO` en el propio script).
+Análisis offline de una grabación (`SALIDAS/grabaciones_monitor/*.npy`): `python Avances/obj2_dispositivo/analisis.py` (ajustar `ARCHIVO`/`MIC_ACTIVO` en el propio script).
 
-Resultados generados (grabaciones `.npy`, gráficas) van siempre a `SALIDAS/` — no se versionan (ver `.gitignore`), solo `SALIDAS/README.md` como marcador.
+Resultados generados (grabaciones `.npy`, gráficas) van siempre a `SALIDAS/`, **en una subcarpeta por tema** (`SALIDAS/<tema>/`, p. ej. `base_de_datos/`; regla del autor, 2026-12-13), nunca sueltos en su raíz. No se versionan (ver `.gitignore`), solo `SALIDAS/README.md` como marcador, que lista las subcarpetas.
 
 ## Arquitectura
 
@@ -152,7 +152,7 @@ Prototipos y herramientas de diagnóstico; no es código de producción del TT (
 - `Primeros_intentos/` — prototipos históricos de 1–4 mics; usan baudios y pines viejos.
 - `visualizar.py` — boceto que grafica posiciones de micrófonos de prueba (estaba en `Avances/`).
 - `Geometria_estadistica/` — trabajo del autor, en curso: recopilación de fuentes e imágenes de escorpiones con *slit sensilla* de varios géneros, centradas en *Heterometrus*, para hacer estadística sobre imágenes, como apoyo al Obj. 1 (geometría bioinspirada). Los enlaces vacíos del índice de `Fuentes.md` son pendientes de la recopilación, no errores. `patainador.py` es una utilidad de anotación hecha por Claude con la especificación del autor (eje del cuerpo, patas P1–P4 con lado deducido, círculo por ajuste o mínimo, dos CSV en `datos/`); `estadistica_imagenes.py` y el análisis son del autor (Claude lo revisa y corrige a petición); `graficas_patas.py` es la parte visual hecha por Claude con la especificación del autor, y `exportar_error_proyeccion.py` es una utilidad de exportación para un asesor, también de Claude. `estadistica_error.py` (histogramas del error de proyección) es del autor; Claude lo reordenó a petición. Metodología completa en `Metodologia/obj1_geometria.md`. Las fotos (`fotos/`) no se versionan.
-- `Clasificador/` — clasificador habla/ruido del Obj. 4, en preparación en paralelo con el Obj. 3 (`CONTEXTO.md` §3.2): un flujo que se entrena con las grabaciones que haya y se reentrena conforme crece la base. El código es del autor. Lee los datos de `Descargas/BD_VOZ/` y no versiona modelos (van a `SALIDAS/`). Metodología en `Metodologia/obj4_clasificador.md`.
+- `Clasificador/` — clasificador habla/ruido del Obj. 4, en preparación en paralelo con el Obj. 3 (`CONTEXTO.md` §3.2): un flujo que se entrena con las grabaciones que haya y se reentrena conforme crece la base. El código es del autor, salvo las gráficas de `estadisticas_audios.py` (avance de la base: edad y grupo de edad por sexo, en `SALIDAS/base_de_datos/`), que hizo Claude con la especificación del autor. Lee los datos de `Descargas/BD_VOZ/` y no versiona modelos (van a `SALIDAS/<tema>/`). Metodología en `Metodologia/obj4_clasificador.md`.
 
 ### Mapa de documentación
 

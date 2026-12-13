@@ -43,7 +43,8 @@ nombres_imagenes = validas['imagen'].unique()
 print(f"Especie: {ESPECIE or 'todas'} ({len(nombres_imagenes)} fotos)")
 
 sufijo = f"_{ESPECIE.strip().lower().replace(' ', '_')}" if ESPECIE else ""
-SALIDA = os.path.join("SALIDAS", "geometria_patas_{}" + sufijo + ".png")  # una figura por modo (y por especie)
+CARPETA_SALIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS", "geometria")
+SALIDA = os.path.join(CARPETA_SALIDA, "geometria_patas_{}" + sufijo + ".png")  # una figura por modo (y por especie)
 
 def orientainador(ORIGEN:np.ndarray, FRENTE:np.ndarray, ATRAS:np.ndarray, X:np.ndarray, Y:np.ndarray, ABS:bool = False, DBG:bool = False) -> np.ndarray:
     '''
@@ -176,6 +177,7 @@ if DEBUG:
 
 ## Gráficas
 figuras = graficas_patas.figuras(resultados, graficas_patas.posicion_frente(imagenes, nombres_imagenes), COLORES)
+os.makedirs(CARPETA_SALIDA, exist_ok=True)
 for modo, fig in figuras.items():
     fig.savefig(SALIDA.format(modo.lower()), dpi=200)
 plt.close()

@@ -111,7 +111,7 @@ Por decidir. Con clases desbalanceadas (hay mucha más voz que silencio en una s
 
 - **Carpeta:** [`Exploration/Clasificador/`](../Exploration/Clasificador/README.md).
 - **Librería de aprendizaje** (p. ej. scikit-learn o PyTorch): por decidir; depende de §4.4. Al decidirse, se agrega a `requirements.txt`.
-- **Salidas** (modelos entrenados, gráficas): en `SALIDAS/`, que no se versiona.
+- **Salidas** (modelos entrenados, gráficas): en `SALIDAS/<tema>/`, que no se versiona; las figuras de avance de la base, en `SALIDAS/base_de_datos/`.
 
 ## 5. Procedimiento
 

@@ -214,7 +214,7 @@ $$
 
 ## 6. Visualización (`graficas_patas.py`)
 
-Se genera **una figura por modo**, con una fila y dos columnas. Se guardan en `SALIDAS/geometria_patas_pares.png` y `SALIDAS/geometria_patas_espejo.png`, y no se versionan. Las dos figuras comparten escala.
+Se genera **una figura por modo**, con una fila y dos columnas. Se guardan en `SALIDAS/geometria/geometria_patas_pares.png` y `SALIDAS/geometria/geometria_patas_espejo.png`, y no se versionan. Las dos figuras comparten escala.
 
 **Columna izquierda: mapa de calor y sectores del IC**
 
@@ -366,7 +366,7 @@ Desde la raíz del repositorio:
 
 ```bash
 python Exploration/Geometria_estadistica/patainador.py              # anotar o corregir fotos
-python Exploration/Geometria_estadistica/estadistica_imagenes.py    # estadística y figuras → SALIDAS/
+python Exploration/Geometria_estadistica/estadistica_imagenes.py    # estadística y figuras → SALIDAS/geometria/
 python Exploration/Geometria_estadistica/exportar_error_proyeccion.py  # CSV y figuras para el asesor → SALIDAS/Escorpiones_estadistica/
 python Exploration/Geometria_estadistica/estadistica_error.py       # histogramas del error de proyección (usa el CSV anterior)
 ```
