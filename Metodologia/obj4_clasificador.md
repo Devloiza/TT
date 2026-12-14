@@ -37,7 +37,7 @@ Las sesiones están en `Descargas/BD_VOZ/<código>_<fecha>/`, fuera del repo y d
 | `frases.csv` | Inicio y fin de cada tramo (s, en el reloj del audio), con su `tipo`, su `estilo` y las marcas `marcada`, `interrumpida` y `repetida` ([`obj3_base_de_datos.md` §4.5](obj3_base_de_datos.md#45-programa-de-presentación-explorationprueba_bdpresentador_frasespy)) |
 | `sesion.json` | Datos de la persona (código, edad, `grupo_edad`, sexo), lugar, ritmo y eventos |
 
-**Al 2026-11-30:** 5 participantes (P01–P05). Las sesiones P00 son de prueba y no cuentan.
+**Al 2026-12-10:** 28 participantes (P01–P28). Las sesiones P00 son de prueba y no cuentan.
 
 Qué aporta cada parte de la sesión:
 
@@ -111,7 +111,7 @@ Por decidir. Con clases desbalanceadas (hay mucha más voz que silencio en una s
 
 - **Carpeta:** [`Exploration/Clasificador/`](../Exploration/Clasificador/README.md).
 - **Librería de aprendizaje** (p. ej. scikit-learn o PyTorch): por decidir; depende de §4.4. Al decidirse, se agrega a `requirements.txt`.
-- **Salidas** (modelos entrenados, gráficas): en `SALIDAS/`, que no se versiona.
+- **Salidas** (modelos entrenados, gráficas): en `SALIDAS/<tema>/`, que no se versiona; las figuras de avance de la base, en `SALIDAS/base_de_datos/`.
 
 ## 5. Procedimiento
 

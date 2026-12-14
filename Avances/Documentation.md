@@ -363,7 +363,7 @@ donde `d_n` es la distancia del micrófono al origen del arreglo proyectada en l
   1. que Python abra el COM **nativo** (`303A`) y que `USB CDC On Boot` esté en `Enabled`;
   2. solo si se lee por la UART, que el baud coincida entre firmware y Python;
   3. después, sospechar de pérdida de bytes.
-- **Carpeta `SALIDAS/`:** todo resultado generado (grabaciones `.npy`, gráficas, etc.) debe guardarse en `SALIDAS/` (raíz del repo), no en `Avances/` ni en la raíz del proyecto. No se versiona su contenido (ver `.gitignore`) — solo `SALIDAS/README.md` como marcador. `monitor_8LR.py` (comando `g`) y `analisis.py` ya apuntan ahí.
+- **Carpeta `SALIDAS/`:** todo resultado generado (grabaciones `.npy`, gráficas, etc.) debe guardarse en `SALIDAS/` (raíz del repo), no en `Avances/` ni en la raíz del proyecto, y dentro de ella en una subcarpeta por tema (`SALIDAS/<tema>/`, desde el 2026-12-13; lista en `SALIDAS/README.md`). No se versiona su contenido (ver `.gitignore`) — solo `SALIDAS/README.md` como marcador. `monitor_8LR.py` (comando `g`) y `analisis.py` usan `SALIDAS/grabaciones_monitor/`.
 
 ---
 

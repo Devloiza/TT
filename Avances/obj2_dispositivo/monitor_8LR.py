@@ -103,7 +103,7 @@ ESP_RATE  = 16000
 CHUNK     = 512
 
 GEOMETRIA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geometria.json")
-SALIDAS_DIR    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS")
+SALIDAS_DIR    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS", "grabaciones_monitor")
 
 ESP1_MICS = [True, True, True, True]
 ESP2_MICS = [True, True, True, True]

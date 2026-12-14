@@ -15,10 +15,10 @@ Lo que corre en la PC y en la Raspberry Pi.
 
 | Archivo | Qué es | Detalle |
 |:--|:--|:--|
-| [`monitor_8LR.py`](obj2_dispositivo/monitor_8LR.py) | Programa principal: lee ambas ESP32-S3, sincroniza y produce frames `(512, 8)` a 16 kHz; reproduce un par de mics y graba a `SALIDAS/`. | [`Documentation.md` §4](Documentation.md#4-arquitectura-python-monitor_8lrpy) |
+| [`monitor_8LR.py`](obj2_dispositivo/monitor_8LR.py) | Programa principal: lee ambas ESP32-S3, sincroniza y produce frames `(512, 8)` a 16 kHz; reproduce un par de mics y graba a `SALIDAS/grabaciones_monitor/`. | [`Documentation.md` §4](Documentation.md#4-arquitectura-python-monitor_8lrpy) |
 | [`esp32_8micLR.txt`](obj2_dispositivo/esp32_8micLR.txt) | Firmware Arduino Master/Slave (renombrar a `.ino`): 4 mics I2S por placa, ID de canal en los bits [1:0], pulso SYNC. Audio por USB nativo (requiere `USB CDC On Boot = Enabled`) y depuración por la UART a 3 000 000 baud. | [`Documentation.md` §1–3](Documentation.md#1-hardware) |
 | [`geometria.json`](obj2_dispositivo/geometria.json) | Posiciones $(x, y, z)$ de los 8 mics. Está junto al monitor porque él lo lee. **Contiene placeholders**: faltan las medidas reales $d_1$–$d_4$ (Obj. 1). | [`Documentation.md` §5](Documentation.md#5-archivo-geometriajson) |
-| [`analisis.py`](obj2_dispositivo/analisis.py) | Análisis offline de una grabación `.npy` de `SALIDAS/` (ajustar `ARCHIVO` y `MIC_ACTIVO` en el script). | — |
+| [`analisis.py`](obj2_dispositivo/analisis.py) | Análisis offline de una grabación `.npy` de `SALIDAS/grabaciones_monitor/` (ajustar `ARCHIVO` y `MIC_ACTIVO` en el script). | — |
 | [`listar_audio.py`](obj2_dispositivo/listar_audio.py) | Lista los dispositivos de salida de PyAudio con su índice, para `AUDIO_DEVICE_INDEX`. | [`Documentation.md` §12.7](Documentation.md#127-audio-de-salida-jack-35mm) |
 
 **Punto de extensión pendiente:** el DAS se insertará en `hilo_sincronizador` de `monitor_8LR.py` ([`Documentation.md` §6](Documentation.md#6-punto-de-extensión-das-beamforming)).
