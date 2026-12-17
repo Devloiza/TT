@@ -56,7 +56,7 @@ Una fila por cada evaluación del agente `evaluador`, para ver el avance. La pun
 
 **Corregible ya:**
 - Resumen (`preliminares/resumen.tex`): sin siglas (el Anexo 3 lo exige), cursivas en *beamforming* y *slit sensilla*, "Palabras clave" en minúscula. Falta mencionar la base de datos y la clasificación habla/ruido, nombrar las *slit sensilla* en el texto y decir "no lineal" (`CONTEXTO.md` §2.5, D1 y D4). Al final, reescribirlo en pasado y con resultados.
-- Texto de ejemplo visible en el PDF: dedicatoria, *keywords* del abstract, apéndices en alemán, nomenclatura de otras tesis, cita de prueba `\cite{AR17}`.
+- Texto de ejemplo visible en el PDF: dedicatoria, *keywords* del abstract, apéndices en alemán, nomenclatura de otras tesis. La cita de prueba `\cite{AR17}` y las entradas de ejemplo del `.bib` se quitaron el 2026-12-16 (P33).
 - Hipótesis: copiar la del protocolo (`CONTEXTO.md` §2.1).
 
 **Para planear antes de escribir:**
