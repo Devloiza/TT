@@ -68,6 +68,9 @@ freely copied and distributed.}
 }
 \DefineBibliographyExtras{spanish}{%
   \protected\def\bibrangedash{\textendash\penalty\hyphenpenalty}}% raya corta en rangos de páginas (320–327)
+\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\clearlist{language}}% IEEE no imprime ISSN, ISBN ni idioma
+\setcounter{biburlnumpenalty}{100}\setcounter{biburlucpenalty}{100}\setcounter{biburllcpenalty}{100}% DOI y URL se cortan en cualquier carácter, sin estirarse
+\renewcommand*{\mkonepagegrouped}[1]{#1}% páginas sin agrupar cifras (14549, no 14 549)
 \usepackage{pdflscape}
 \usepackage{pdfpages}
 \usepackage{makeidx}
