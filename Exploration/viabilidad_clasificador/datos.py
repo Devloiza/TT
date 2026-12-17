@@ -119,11 +119,11 @@ class FuentesPropias:
     """Voz limpia propia (AT2020, remuestreada a 16 kHz) desde la caché de preparar_voz_propia()."""
 
     def __init__(self, codigos):
-        idx = pd.read_csv(C.SALIDA / "cache" / "voz_propia.csv")
+        idx = pd.read_csv(C.CACHE / "voz_propia.csv")
         self.idx = idx[idx["codigo"].isin(codigos)].reset_index(drop=True)
         if self.idx.empty:
             raise ValueError(f"Sin tramos propios para {codigos}")
-        self.audio = np.load(C.SALIDA / "cache" / "voz_propia.npy", mmap_mode="r")
+        self.audio = np.load(C.CACHE / "voz_propia.npy", mmap_mode="r")
 
     def voz_recorte(self, n, rng):
         fila = self.idx.iloc[rng.integers(len(self.idx))]
@@ -220,8 +220,8 @@ def etiquetas_sesion(n_cuadros, tramos):
 
 
 def preparar_voz_propia():
-    """Extrae una vez la voz limpia de cada participante a 16 kHz (caché local en SALIDA/cache)."""
-    destino = C.SALIDA / "cache"
+    """Extrae una vez la voz limpia de cada participante a 16 kHz (caché en C.CACHE, fuera de OneDrive)."""
+    destino = C.CACHE
     destino.mkdir(parents=True, exist_ok=True)
     trozos, filas, pos = [], [], 0
     for codigo, carpeta in listar_sesiones().items():

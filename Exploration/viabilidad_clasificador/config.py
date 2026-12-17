@@ -7,7 +7,9 @@ Sus cifras no son resultados del TT.
 Rutas por variable de entorno, para no depender de la máquina:
   TT_DATOS   carpeta con LibriSpeech/ y musan/         (default C:\\Datos\\publicas)
   TT_BD_VOZ  carpeta con las sesiones del Obj. 3       (default ~/Downloads/BD_VOZ)
-  TT_SALIDA  carpeta de salidas                        (default SALIDAS/viabilidad_clasificador)
+  TT_SALIDA  tablas, figuras y modelos (sin voz)      (default SALIDAS/viabilidad_clasificador)
+  TT_CACHE   copia de la voz propia a 16 kHz          (default ~/Downloads/viabilidad_clasificador_voz)
+La voz de participantes nunca va a OneDrive ni a la nube: por eso la caché va en Descargas, no en SALIDAS.
 """
 import os
 from pathlib import Path
@@ -16,6 +18,7 @@ RAIZ_REPO = Path(__file__).resolve().parents[2]
 DATOS = Path(os.environ.get("TT_DATOS", r"C:\Datos\publicas"))
 BD_VOZ = Path(os.environ.get("TT_BD_VOZ", Path.home() / "Downloads" / "BD_VOZ"))
 SALIDA = Path(os.environ.get("TT_SALIDA", RAIZ_REPO / "SALIDAS" / "viabilidad_clasificador"))
+CACHE = Path(os.environ.get("TT_CACHE", Path.home() / "Downloads" / "viabilidad_clasificador_voz"))
 
 LIBRI = DATOS / "LibriSpeech"
 MUSAN = DATOS / "musan"

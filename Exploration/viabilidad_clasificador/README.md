@@ -25,9 +25,10 @@ Etiqueta por cuadro (16 ms): habla si la energía de la voz limpia está a menos
 | MUSAN (OpenSLR 17, CC BY 4.0) | `C:\Datos\publicas\musan\` | `TT_DATOS` |
 | Pesos de GTCRN | `C:\Datos\publicas\gtcrn\` (se bajan solos) | `TT_DATOS` |
 | Sesiones del Obj. 3 | `~\Downloads\BD_VOZ\` | `TT_BD_VOZ` |
-| Salidas | `SALIDAS\viabilidad_clasificador\` | `TT_SALIDA` |
+| Salidas (tablas, figuras, modelos; sin voz) | `SALIDAS\viabilidad_clasificador\` | `TT_SALIDA` |
+| Copia de la voz propia a 16 kHz | `~\Downloads\viabilidad_clasificador_voz\` | `TT_CACHE` |
 
-`preparar` extrae la voz propia a 16 kHz en `SALIDAS\viabilidad_clasificador\cache\`. Esa carpeta tiene voz de participantes: no se sube a ningún lado y se borra con el prototipo.
+`preparar` extrae la voz propia a 16 kHz en `~\Downloads\viabilidad_clasificador_voz\`, fuera del repo y de OneDrive, porque la voz de participantes nunca va a la nube. Esa carpeta no se sube a ningún lado y se borra con el prototipo.
 
 ## Cómo correrlo (laptop con la RTX 5070)
 
