@@ -16,10 +16,10 @@
 %
 %       preliminares/*.tex : documentos preliminares del documento
 %       dedicatoria.tex, agradecimientos.tex, resumen.tex, abstract.tex,
-%       introducción.tex, nomenclatura.tex
+%       introducción.tex, nomenclatura.tex, glosario.tex, hipotesis.tex
 %       capitulos/*.tex : capítulos del documento
-%       marcoreferencia.tex, diseconceptual.tex, disedetallado.tex
-%       implementacón.tex, discusion.tex, conclusiones.tex
+%       marcoreferencia.tex, metodologia.tex, resultados.tex,
+%       conclusiones.tex, recomendaciones.tex
 %       apendices/*.tex: apéndices y anexos del documento
 %       Principal.tex: Archivo maestro del documento desde el cual se realiza
 %       la compilación
@@ -116,11 +116,12 @@
 %%creacion de carátula y hoja de actas
 \portada                  %% Portada s
 \acta                     %% Portada con firmas
-\dedicatoria              %%%modificar archivo dedica.tex
+%% Orden de los preliminares y capítulos: Anexo 3 de la Academia de Ingeniería Biónica
+%% (decisión del autor, 2026-12-16; Escrito/PLANTILLA.md, P32). Agradecimientos antes
+%% que la dedicatoria; índices, nomenclatura y glosario antes del resumen.
 \agradecimientos          %%%modificar archivo agradece.tex
+\dedicatoria              %%%modificar archivo dedica.tex
 \tabladecontenido
-\include{preliminares/resumen}               %%%modificar archivo preliminares/resumen.tex
-\include{preliminares/abstract}               %%%modificar archivo preliminares/abstract.tex
 \listadefiguras
 \listadetablas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -132,47 +133,29 @@
 %%            B = GRUPO Símbolos
 %%            C = GRUPO Variables físicas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\Introduccion                                 %%%modificar archivo preliminares/introduccion.tex
-%%%% Contiene los siguientes elementos
-%% Definición del problema
-%% Justificación
-%% Objetivo
-%%      %%General
-%%      %%Específico
-%% enfoque mecatrónico
-%% Antecedentes
-%% Capitulado descripción general del documento mencionando contenidos de cada
-%%              capitulo ;Descripción de los capítulos
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%% Inicia Capítulos del trabajo%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%  capitulo 1 %%%%%%%%%%%%%%%%%%%%%%%%%%%
+\include{preliminares/glosario}
+\include{preliminares/resumen}               %%%modificar archivo preliminares/resumen.tex
+\include{preliminares/abstract}               %%%modificar archivo preliminares/abstract.tex
+\include{preliminares/hipotesis}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Capítulo 1. Introducción: numerada, como en el Anexo 3. Antes era \Introduccion
+%% (\mainmatter sin numerar); \media activa la numeración desde aquí.
+\mainmatter
+\media
+\include{preliminares/introduccion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%  capítulo 2 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \MarcodeReferencia
-%%% modificar archivo capitulos/marcoreferencia.tex
-%%%%%%%%%%%%%%%%%%%%%%%%%%capitulo1111111111%%%%%%%%%%%%%%%%\media
-%\media  %%ajuste de contador de TOC %no eliminar
-%\include{capitulos/marcoreferencia}
-%%%modificar archivo capitulos/marcoreferencia.tex
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\include{capitulos/diseconceptual}
-%%%modificar archivo capitulos/diseconceptual.tex
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\include{capitulos/disedetallado}
-%%%modificar archivo capitulos/disedetallado.tex
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\include{capitulos/implementacion}
-%%%modificar archivo capitulos/implementacion.tex
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%  \final
-\include{capitulos/discusion}
-%%%modificar archivo capitulos/discusion.tex
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%Ajusta el contador de secciones y subsecciones para ete capítulo
-\setcounter{secnumdepth}{-1}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% capítulo 2, Marco teórico: archivo capitulos/marcoreferencia.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%  capítulo 3 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\include{capitulos/metodologia}
+%%%%%%%%%%%%%%%%%%%%%%%%%%  capítulo 4 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\include{capitulos/resultados}
+%%%%%%%%%%%%%%%%%%%%%%%%%%  capítulo 5 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Antes: \setcounter{secnumdepth}{-1} dejaba las conclusiones sin numerar;
+%% en el Anexo 3 son el capítulo 5.
 \include{capitulos/conclusiones}
-%%%modificar archivo capitulos/conclusiones.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%  capítulo 6 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\include{capitulos/recomendaciones}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

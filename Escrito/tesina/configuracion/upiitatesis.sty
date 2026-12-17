@@ -347,7 +347,7 @@ freely copied and distributed.}
 \newgeometry{twoside, bindingoffset=1cm,hmargin={2cm,3cm},head=1.5cm, foot=1.5cm,%
 tmargin=1.5cm,marginparsep=0.1cm,marginparwidth=0.1cm, headsep=1cm,footskip=1.5cm,includeheadfoot,textheight=20cm,%
 voffset=0cm}
-	\begin{titlepage}\cleartoevenpage\pagestyle{empty}
+	\begin{titlepage}\cleardoublepage\pagestyle{empty}% P32: era \cleartoevenpage; tras los agradecimientos dejaba dos hojas en blanco
 \ifx\marcadorDedicatorias\undefined \ifpdf
    \pdfbookmark{Dedicatoria}{dedicatoria}
 \fi \def\marcadorDedicatorias{1}\fi
@@ -357,7 +357,13 @@ voffset=0cm}
  \newpage \thispagestyle{plain}%\pagestyle{empty}
 \end{titlepage}\cleardoublepage}
 %%%%%%%%pagina de agradecimientos
-\def\agradecimientos{\begin{titlepage}\cleartoevenpage\pagestyle{empty}
+\def\agradecimientos{%
+% P32: los agradecimientos van antes que la dedicatoria (Anexo 3); toman los mismos
+% márgenes del cuerpo que fija \dedicatoria. Sin esto heredaban los de la portada y se salían a la derecha.
+\newgeometry{twoside, bindingoffset=1cm,hmargin={2cm,3cm},head=1.5cm, foot=1.5cm,%
+tmargin=1.5cm,marginparsep=0.1cm,marginparwidth=0.1cm, headsep=1cm,footskip=1.5cm,includeheadfoot,textheight=20cm,%
+voffset=0cm}
+\begin{titlepage}\cleartoevenpage\pagestyle{empty}
 \ifx\marcadorAgradecimients\undefined \ifpdf
    \pdfbookmark{Agradecimientos}{agradecimientos}
 \fi \def\marcadorAgradecimientos{1} \fi

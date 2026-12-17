@@ -123,7 +123,7 @@ Cada documento responde una pregunta distinta. Si dos se contradicen, gana el de
 | 3 | [`Metodologia/`](Metodologia/README.md) | **Cómo** se hizo cada objetivo: material, procedimiento, ecuaciones, decisiones y resultados de cada corrida (un archivo por objetivo) | Se redacta la tesina o se retoma un análisis |
 | 3 | READMEs de carpeta ([`Avances/`](Avances/README.md), [`Exploration/`](Exploration/README.md), [`Escrito/`](Escrito/README.md), [`SALIDAS/`](SALIDAS/README.md)) | Qué hay en cada carpeta y para qué sirve | Se busca un archivo |
 | — | [`CHANGELOG.md`](CHANGELOG.md) | Qué cambió entre versiones | Se corta una versión o se busca cuándo cambió algo |
-| — | [`CLAUDE.md`](CLAUDE.md) y [`.claude/agents/`](.claude/agents/) | Guía del repo para Claude Code y agentes del proyecto (`buscador`, `programador`, `redactor`, `verificador`) | Se trabaja con Claude Code |
+| — | [`CLAUDE.md`](CLAUDE.md) y [`.claude/agents/`](.claude/agents/) | Guía del repo para Claude Code y agentes del proyecto (`buscador`, `evaluador`, `programador`, `redactor`, `verificador`) | Se trabaja con Claude Code |
 
 ---
 
@@ -158,6 +158,7 @@ Cada documento responde una pregunta distinta. Si dos se contradicen, gana el de
 │   ├── tesina/                   ← el escrito real
 │   ├── pruebas/                  ← pruebas de LaTeX y del revisor (no es tesina)
 │   ├── revision.sty, CODIGOS_REVISION.md  ← marcas de revisión y su referencia
+│   ├── RUBRICA_CONCURSO.md       ← rúbrica del concurso (167 pts) y mapa aspecto → archivo
 │   └── PLANTILLA.md              ← mapa de la plantilla y registro de sus problemas
 ├── SALIDAS/                  ← resultados generados (.npy, .png), no versionados
 └── .claude/                  ← agentes y configuración compartida de Claude Code
