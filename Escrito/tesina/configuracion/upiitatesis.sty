@@ -65,11 +65,13 @@ freely copied and distributed.}
 \DefineBibliographyStrings{spanish}{%
   url     = {[En línea]\adddot\addspace Disponible en},% en vez de "dirección"
   urlseen = {Consultado\addcolon},% en vez de "visitado"
+  presentedat = {presentado en\addspace}, artno = {art\adddot\addspace n\adddot º}, standard = {Norma}, patentjp = {Patente japonesa},% textos propios del estilo ieee, que solo trae en inglés
 }
 \DefineBibliographyExtras{spanish}{%
   \protected\def\bibrangedash{\textendash\penalty\hyphenpenalty}}% raya corta en rangos de páginas (320–327)
-\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\clearlist{language}}% IEEE no imprime ISSN, ISBN ni idioma
-\setcounter{biburlnumpenalty}{100}\setcounter{biburlucpenalty}{100}\setcounter{biburllcpenalty}{100}% DOI y URL se cortan en cualquier carácter, sin estirarse
+\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\clearlist{language}\clearfield{shortjournal}\ifboolexpr{test{\ifentrytype{article}} or test{\ifentrytype{inproceedings}} or test{\ifentrytype{incollection}}}{\clearfield{day}}{}}% sin ISSN, ISBN ni idioma; revista con su nombre completo; artículos, congresos y capítulos solo con mes y año
+\DeclareFieldFormat{sentencecase}{\ifboolexpr{test{\iffieldundef{langid}} or test{\iffieldequalstr{langid}{english}}}{\bbx@colon@search{\MakeSentenceCase}{#1}}{#1}}% títulos entre comillas en minúscula salvo la primera palabra (como IEEE), también sin idioma en Zotero; deshace las mayúsculas que pone Better BibTeX y respeta las protegidas con llaves
+\setcounter{biburlnumpenalty}{100}\setcounter{biburlucpenalty}{100}\setcounter{biburllcpenalty}{100}\biburlbigskip=0mu\relax% DOI y URL se cortan en cualquier carácter, sin estirarse
 \renewcommand*{\mkonepagegrouped}[1]{#1}% páginas sin agrupar cifras (14549, no 14 549)
 \usepackage{pdflscape}
 \usepackage{pdfpages}
