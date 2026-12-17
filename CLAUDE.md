@@ -37,9 +37,11 @@ El TT es trabajo académico del autor. Claude y todos los agentes **corrigen, gu
   - Después, el autor lo implementa y lo entiende por su cuenta. Claude vuelve a guiar y revisar, sin reutilizar el código del prototipo.
 - **No decidir el diseño** (geometría, algoritmo, parámetros): dar opciones con ventajas y desventajas, y que el autor decida. No generar resultados ni cifras que puedan presentarse como experimentos del autor.
 - **Tesina:** revisar y marcar con `\sobra`, `\falta`, `\sugerencia` y `\duda` (`Escrito/CODIGOS_REVISION.md`); no redactar contenido por el autor. El escrito real está en `Escrito/tesina/`, sobre la plantilla oficial UPIITA; `Escrito/pruebas/` son pruebas de LaTeX y del revisor, no contenido de la tesina (ver `Escrito/README.md`).
+- **Concurso al mejor trabajo escrito:** el agente `evaluador` califica la tesina contra `Escrito/RUBRICA_CONCURSO.md` (167 puntos). Solo lee y reporta; se invoca por aspectos o archivos para no gastar de más, y completo solo como simulacro. Sus correcciones de texto las marca el `redactor`, y lo estructural lo decide el autor.
 - **Plantilla UPIITA: contenido sí, forma no.**
   - El texto normal se puede modificar.
-  - No se tocan los estilos (`upiita.cls`, `configuracion/`), los títulos y divisiones preestablecidos, ni los datos de la universidad.
+  - No se tocan los estilos (`upiita.cls`, `configuracion/`) ni los datos de la universidad.
+  - Los títulos y el orden de capítulos siguen el **Anexo 3** de la academia (formato oficial, en `Referencias/`), que coincide con la rúbrica del concurso (decisión del autor, 2026-12-16; `Escrito/PLANTILLA.md`, P32). Cambiarlos es decisión del autor.
   - **Nada se borra sin preguntar.** Lo dudoso se deja marcado con `\duda{...}`, o con `% [DUDA] motivo` en `.sty`, `.cls` y `.bib`.
   - `Escrito/PLANTILLA.md` es el mapa de la plantilla y el registro de sus problemas (P01…). Cada decisión o corrección actualiza ahí el estado del problema.
 - La documentación del proyecto (`README.md`, `CONTEXTO.md`, bitácora de `Documentation.md`) sí la puede mantener Claude, reflejando avances que hizo el autor.

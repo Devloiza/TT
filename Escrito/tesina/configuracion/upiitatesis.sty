@@ -57,6 +57,22 @@ freely copied and distributed.}
 \usepackage{geometry}
 \usepackage[pdftex,colorlinks=true,linkcolor=black,pdfpagelayout=TwoPageRight]{hyperref}% P08: sin pdfstartpage=3, el PDF abre en la portada
 \usepackage{bookmark}
+%% P33: bibliografía IEEE en español con biblatex (compila con biber; latexmk lo corre solo)
+\hypersetup{urlcolor=black,citecolor=black}% citas y enlaces de DOI y URL en negro, como los demás
+\usepackage[spanish=mexican]{csquotes}% comillas inglesas (" ") en los títulos
+\usepackage[backend=biber,style=ieee]{biblatex}
+\addbibresource{XBiblioteca.bib}
+\DefineBibliographyStrings{spanish}{%
+  url     = {[En línea]\adddot\addspace Disponible en},% en vez de "dirección"
+  urlseen = {Consultado\addcolon},% en vez de "visitado"
+  presentedat = {presentado en\addspace}, artno = {art\adddot\addspace n\adddot º}, standard = {Norma}, patentjp = {Patente japonesa},% textos propios del estilo ieee, que solo trae en inglés
+}
+\DefineBibliographyExtras{spanish}{%
+  \protected\def\bibrangedash{\textendash\penalty\hyphenpenalty}}% raya corta en rangos de páginas (320–327)
+\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\clearlist{language}\clearfield{shortjournal}\ifboolexpr{test{\ifentrytype{article}} or test{\ifentrytype{inproceedings}} or test{\ifentrytype{incollection}}}{\clearfield{day}}{}}% sin ISSN, ISBN ni idioma; revista con su nombre completo; artículos, congresos y capítulos solo con mes y año
+\DeclareFieldFormat{sentencecase}{\ifboolexpr{test{\iffieldundef{langid}} or test{\iffieldequalstr{langid}{english}}}{\bbx@colon@search{\MakeSentenceCase}{#1}}{#1}}% títulos entre comillas en minúscula salvo la primera palabra (como IEEE), también sin idioma en Zotero; deshace las mayúsculas que pone Better BibTeX y respeta las protegidas con llaves
+\setcounter{biburlnumpenalty}{100}\setcounter{biburlucpenalty}{100}\setcounter{biburllcpenalty}{100}\biburlbigskip=0mu\relax% DOI y URL se cortan en cualquier carácter, sin estirarse
+\renewcommand*{\mkonepagegrouped}[1]{#1}% páginas sin agrupar cifras (14549, no 14 549)
 \usepackage{pdflscape}
 \usepackage{pdfpages}
 \usepackage{makeidx}
@@ -347,7 +363,7 @@ freely copied and distributed.}
 \newgeometry{twoside, bindingoffset=1cm,hmargin={2cm,3cm},head=1.5cm, foot=1.5cm,%
 tmargin=1.5cm,marginparsep=0.1cm,marginparwidth=0.1cm, headsep=1cm,footskip=1.5cm,includeheadfoot,textheight=20cm,%
 voffset=0cm}
-	\begin{titlepage}\cleartoevenpage\pagestyle{empty}
+	\begin{titlepage}\cleardoublepage\pagestyle{empty}% P32: era \cleartoevenpage; tras los agradecimientos dejaba dos hojas en blanco
 \ifx\marcadorDedicatorias\undefined \ifpdf
    \pdfbookmark{Dedicatoria}{dedicatoria}
 \fi \def\marcadorDedicatorias{1}\fi
@@ -357,7 +373,13 @@ voffset=0cm}
  \newpage \thispagestyle{plain}%\pagestyle{empty}
 \end{titlepage}\cleardoublepage}
 %%%%%%%%pagina de agradecimientos
-\def\agradecimientos{\begin{titlepage}\cleartoevenpage\pagestyle{empty}
+\def\agradecimientos{%
+% P32: los agradecimientos van antes que la dedicatoria (Anexo 3); toman los mismos
+% márgenes del cuerpo que fija \dedicatoria. Sin esto heredaban los de la portada y se salían a la derecha.
+\newgeometry{twoside, bindingoffset=1cm,hmargin={2cm,3cm},head=1.5cm, foot=1.5cm,%
+tmargin=1.5cm,marginparsep=0.1cm,marginparwidth=0.1cm, headsep=1cm,footskip=1.5cm,includeheadfoot,textheight=20cm,%
+voffset=0cm}
+\begin{titlepage}\cleartoevenpage\pagestyle{empty}
 \ifx\marcadorAgradecimients\undefined \ifpdf
    \pdfbookmark{Agradecimientos}{agradecimientos}
 \fi \def\marcadorAgradecimientos{1} \fi
@@ -470,8 +492,7 @@ voffset=0cm}
 %%%%%%%%%%%%%%%%%%Referencias%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
  \newcommand{\referencias}{\cleardoublepage
 \phantomsection
- \bibliographystyle{ieeetr}  %estilo ieee; sin \nocite{*}: solo se listan las obras citadas con \cite (P03)
- \bibliography{XBiblioteca} }
+ \printbibliography[heading=bibintoc,title=Referencias]}  %estilo ieee de biblatex (P33); sin \nocite{*}: solo se listan las obras citadas con \cite (P03)
 %%%%%%%%márgene para papel
 \newcommand{\cambiamargen}{%%%%%%%%%%%%% Medidas de los margenes
 %	\pagestyle{fancy}
