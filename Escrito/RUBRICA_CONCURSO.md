@@ -42,7 +42,7 @@ La tesina sigue la estructura del **Anexo 3** de la Academia de Ingeniería Bió
 | 9 | `capitulos/resultados.tex` (capítulo 4) |
 | 10 | `capitulos/conclusiones.tex` y `recomendaciones.tex` (capítulos 5 y 6) |
 | 11 | `apendices/` |
-| 12a, 12b | `XBiblioteca.bib` y los `\cite` de todo el documento. Estilo: `ieeetr` (IEEE, el que pide el Anexo 3), en `configuracion/upiitatesis.sty` |
+| 12a, 12b | `XBiblioteca.bib` y los `\cite` de todo el documento. Estilo: IEEE en español (el Anexo 3 pide IEEE), con `biblatex` y estilo `ieee`, en `configuracion/upiitatesis.sty` ([P33](PLANTILLA.md#4-registro-de-problemas)) |
 
 ## Historial de evaluaciones
 
@@ -56,7 +56,7 @@ Una fila por cada evaluación del agente `evaluador`, para ver el avance. La pun
 
 **Corregible ya:**
 - Resumen (`preliminares/resumen.tex`): sin siglas (el Anexo 3 lo exige), cursivas en *beamforming* y *slit sensilla*, "Palabras clave" en minúscula. Falta mencionar la base de datos y la clasificación habla/ruido, nombrar las *slit sensilla* en el texto y decir "no lineal" (`CONTEXTO.md` §2.5, D1 y D4). Al final, reescribirlo en pasado y con resultados.
-- Texto de ejemplo visible en el PDF: dedicatoria, *keywords* del abstract, apéndices en alemán, nomenclatura de otras tesis, cita de prueba `\cite{AR17}`.
+- Texto de ejemplo visible en el PDF: dedicatoria, *keywords* del abstract, apéndices en alemán, nomenclatura de otras tesis. La cita de prueba `\cite{AR17}` y las entradas de ejemplo del `.bib` se quitaron el 2026-12-16 (P33).
 - Hipótesis: copiar la del protocolo (`CONTEXTO.md` §2.1).
 
 **Para planear antes de escribir:**

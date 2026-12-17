@@ -41,7 +41,7 @@ Criterios que un jurado de ingeniería aplica aunque la rúbrica no los nombre, 
 - **Aspectos 6, 9 y 10:** la cadena título → preguntas → objetivos → resultados → conclusiones debe cerrar: cada objetivo específico tiene su resultado y su conclusión. Las conclusiones responden a la hipótesis con las cifras del protocolo (`CONTEXTO.md` §2.4), sin presentar una extensión como compromiso ni resultados provisionales como finales.
 - **Aspecto 7:** notación y símbolos consistentes con la nomenclatura (`preliminares/nomenclatura.tex`) y propios del área (acústica, procesamiento de señales, bioinspiración).
 - **Aspectos 8 y 9:** que la metodología sea reproducible (etapas, equipo, parámetros, datos) y que los resultados se interpreten, no solo se muestren.
-- **Aspecto 12a:** cada entrada del `.bib` citada en el texto y cada `\cite` con su entrada; proporción de referencias de los últimos cinco años. Las entradas de ejemplo de la plantilla cuentan en contra.
+- **Aspecto 12a:** cada entrada del `.bib` citada en el texto y cada `\cite` con su entrada; proporción de referencias de los últimos cinco años. Si vuelven a aparecer entradas de ejemplo de la plantilla, cuentan en contra.
 - **Aspecto 12b:** un solo estilo en todo el documento, también en pies de figura y tablas.
 
 ## Límites
