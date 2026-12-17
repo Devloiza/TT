@@ -42,7 +42,7 @@ La tesina sigue la estructura del **Anexo 3** de la Academia de Ingeniería Bió
 | 9 | `capitulos/resultados.tex` (capítulo 4) |
 | 10 | `capitulos/conclusiones.tex` y `recomendaciones.tex` (capítulos 5 y 6) |
 | 11 | `apendices/` |
-| 12a, 12b | `XBiblioteca.bib` y los `\cite` de todo el documento. Estilo: `ieeetr` (IEEE, el que pide el Anexo 3), en `configuracion/upiitatesis.sty` |
+| 12a, 12b | `XBiblioteca.bib` y los `\cite` de todo el documento. Estilo: IEEE en español (el Anexo 3 pide IEEE), con `biblatex` y estilo `ieee`, en `configuracion/upiitatesis.sty` ([P33](PLANTILLA.md#4-registro-de-problemas)) |
 
 ## Historial de evaluaciones
 
