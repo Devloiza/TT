@@ -110,7 +110,7 @@ Por decidir. Con clases desbalanceadas (hay mucha más voz que silencio en una s
 ### 4.7 Entorno y lugar del código
 
 - **Carpeta:** [`Exploration/Clasificador/`](../Exploration/Clasificador/README.md).
-- **Librería de aprendizaje** (p. ej. scikit-learn o PyTorch): por decidir; depende de §4.4. Al decidirse, se agrega a `requirements.txt`.
+- **Librería de aprendizaje:** PyTorch (decisión del autor, 2026-12-16, por recomendación de Claude). Se instala aparte, no desde `requirements.txt`: la versión para la GPU de la laptop (RTX serie 50) necesita CUDA 12.8 y su propio índice (`pip install torch --index-url https://download.pytorch.org/whl/cu128`). En una máquina sin GPU basta `pip install torch`.
 - **Salidas** (modelos entrenados, gráficas): en `SALIDAS/<tema>/`, que no se versiona; las figuras de avance de la base, en `SALIDAS/base_de_datos/`.
 
 ## 5. Procedimiento
@@ -131,11 +131,13 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 |:--|:--|
 | 2026-11-15 | Explorar una arquitectura tipo GTCRN, implementada y entrenada por el equipo ([`CONTEXTO.md` §3.4](../CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance)). Trabajo a 16 kHz y partición híbrida, decididas para la base ([`obj3` §7](obj3_base_de_datos.md#7-decisiones-del-autor)) |
 | 2026-11-30 | Preparar el Obj. 4 en paralelo con el Obj. 3: un flujo que se entrena con lo que haya y se reentrena conforme crece la base. La primera versión, solo con grabaciones propias |
+| 2026-12-16 | Librería de aprendizaje: PyTorch (§4.7). Pedir un prototipo de viabilidad del clasificador (§8), con bases públicas en inglés primero |
 
 ## 8. Pendientes y limitaciones
 
 - [ ] Las decisiones de §4.
 - [ ] Agregar las bases públicas (D7) y las grabaciones con el arreglo, cuando existan.
+- [ ] Conclusión del prototipo de viabilidad (Claude, a petición del autor, 2026-12-16). Vive en la rama `claude/viabilidad-clasificador`, que no se fusiona a `main` y se borra al terminar; sus cifras no son del TT. Prueba una red pequeña entrenada con LibriSpeech y MUSAN, su transferencia a la voz propia, la máscara de GTCRN preentrenada como detector y cuánta voz propia hace falta para ajustarla. Falta la corrida completa en la laptop con GPU.
 - **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio.
 - **Limitación de la primera versión:** el único ruido es el del lugar de grabación (§3).
 
