@@ -145,7 +145,7 @@ Cada documento responde una pregunta distinta. Si dos se contradicen, gana el de
 │   │   ├── esp32_8micLR.txt      ← firmware Master/Slave (Arduino, renombrar a .ino)
 │   │   ├── geometria.json        ← posiciones de los 8 mics (placeholders por ahora)
 │   │   └── analisis.py, listar_audio.py
-│   └── obj3_base_de_datos/   ← Obj. 3 (en curso): programa de sesión y textos de la grabación de voz
+│   └── obj3_base_de_datos/   ← Obj. 3 (en curso): programa de sesión, textos de la grabación de voz y herramienta de revisión
 ├── Metodologia/              ← registro de metodología por objetivo (insumo para la tesina)
 ├── Referencias/              ← índice de artículos clave (los PDF se quedan locales)
 ├── Exploration/              ← PROTOTIPOS (no producción)
