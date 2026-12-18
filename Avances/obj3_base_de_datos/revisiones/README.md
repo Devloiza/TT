@@ -11,5 +11,6 @@ Etiquetas de la revisión de cada sesión (Obj. 3; diseño en [`Metodologia/obj3
 | `tramos.csv` | A | Tramos de `frases.csv` (`fila_frases`) y los que se agregan (`habla_fuera_de_tarea`, `fila_frases` vacía): límites, `estado` (`valido`, `contaminado`, `descartado`), `revisado` y nota |
 | `eventos.csv` | B | Eventos de ruido: categoría (`estacionario`, `fluctuante`, `impulsivo`, `babble_competidor`, `tonal_musica`) e intensidad medida en dB sobre el piso del silencio de referencia |
 | `clases.csv` | C | Intervalos continuos que cubren todo el audio: `habla`, `pausa`, `silencio_largo` u `otra_persona`, con marca opcional (`risa`, `respiracion`) y su origen (`manual`, `frases.csv` o `duracion`) |
+| `avisos.csv` | — | Veredicto sobre cada aviso de `detectores.py`: detector, intervalo, corte con que se vio, `veredicto` (`correcto`, `no_es_asi`) y `que_es` (`confirmado`, una categoría de ruido, `nada`, `habla`, `otra_persona`, `risa`, `respiracion` u `otro` con nota) |
 
 Cada fila lleva su autor y su fecha. La herramienta no hace commits: quien revisa los hace en su rama (p. ej. `arturo/revisiones`) y los integra con Pull Requests periódicos.

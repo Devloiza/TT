@@ -12,6 +12,8 @@ segundos del audio.wav original):
   eventos.csv   nivel B: eventos de ruido con su categoría y su intensidad medida (dB sobre el piso).
   clases.csv    nivel C: intervalos continuos que cubren todo el audio: habla, pausa, silencio_largo u otra_persona,
                 con una marca opcional (risa, respiracion).
+  avisos.csv    veredicto de quien revisa sobre cada aviso de detectores.py: correcto o no_es_asi, y qué es en
+                realidad (que_es). Los avisos de la bienvenida y la plática final no exigen veredicto (2026-12-18).
 
 Nivel C: quien revisa solo marca dónde habla el sujeto y dónde habla otra persona, y las marcas. Lo demás se llena
 por duración (criterio de §4.4, Campione y Véronis, 2002): un hueco de menos de PAUSA_MIN_S se une al habla vecina;
@@ -43,7 +45,11 @@ CATEGORIAS_RUIDO = ("estacionario", "fluctuante", "impulsivo", "babble_competido
 ESTADOS_SESION = ("sin_revisar", "en_revision", "revisada", "aprobada")
 TIPO_FUERA_DE_TAREA = "habla_fuera_de_tarea"
 TIPOS_OTRA_PERSONA = ("conductor", "pregunta_conductor")   # se cargan de frases.csv como habla de otra persona
-VERSION = 1
+VEREDICTOS = ("correcto", "no_es_asi")
+QUE_ES = ("nada", "habla", "otra_persona", "risa", "respiracion") + CATEGORIAS_RUIDO + ("otro", "confirmado")
+ZONAS_SIN_VEREDICTO = ("inicio", "final")   # bienvenida y plática final: visibles, sin veredicto obligatorio
+EMPAREJAR_S = 0.10   # un veredicto vale para un aviso del mismo detector que se cruce con él o quede a menos de esto
+VERSION = 2
 
 CONFIG_INICIAL = {"corte_hz": 80, "normalizacion": "sesion", "nivel_objetivo_dbfs": -26.0,
                   "nota": "corte_hz y nivel_objetivo_dbfs son provisionales hasta que el autor los decida (§4.4)"}
@@ -90,6 +96,7 @@ class Revision:
     habla: list = field(default_factory=list)    # Intervalo con clase en HABLANTES
     marcas: list = field(default_factory=list)   # Intervalo con clase en MARCAS
     estado: dict = field(default_factory=dict)
+    veredictos: pd.DataFrame = None              # avisos.csv
 
     # ------------------------------------------------------------- crear y leer
     @classmethod
@@ -106,11 +113,17 @@ class Revision:
                  for t in frases.itertuples() if t.tipo in TIPOS_OTRA_PERSONA]
         estado = {"sesion": Path(carpeta_sesion).name, "estado": "sin_revisar", "historial": [],
                   "corte_hz": None, "normalizacion": None, "version": VERSION}
-        return cls(Path(carpeta_sesion).name, float(duracion_s), tramos, cls._eventos_vacios(), habla, [], estado)
+        return cls(Path(carpeta_sesion).name, float(duracion_s), tramos, cls._eventos_vacios(), habla, [], estado,
+                   cls._veredictos_vacios())
 
     @staticmethod
     def _eventos_vacios():
         return pd.DataFrame(columns=["inicio_s", "fin_s", "categoria", "intensidad_db", "nota", "autor", "fecha"])
+
+    @staticmethod
+    def _veredictos_vacios():
+        return pd.DataFrame(columns=["detector", "inicio_s", "fin_s", "corte_hz", "veredicto", "que_es", "nota",
+                                     "autor", "fecha"])
 
     @classmethod
     def abrir(cls, carpeta_sesion, duracion_s, autor):
@@ -130,7 +143,14 @@ class Revision:
         habla, marcas = cls._de_clases(pd.read_csv(carpeta / "clases.csv", keep_default_na=False,
                                                    dtype={"clase": str, "marca": str, "origen": str,
                                                           "autor": str, "fecha": str}))
-        return cls(Path(carpeta_sesion).name, float(duracion_s), tramos, eventos, habla, marcas, estado)
+        veredictos = cls._veredictos_vacios()
+        if (carpeta / "avisos.csv").exists():
+            leidos = pd.read_csv(carpeta / "avisos.csv", keep_default_na=False,
+                                 dtype={"detector": str, "veredicto": str, "que_es": str, "nota": str, "autor": str,
+                                        "fecha": str})
+            if len(leidos):
+                veredictos = leidos
+        return cls(Path(carpeta_sesion).name, float(duracion_s), tramos, eventos, habla, marcas, estado, veredictos)
 
     @staticmethod
     def _de_clases(tabla):
@@ -272,6 +292,34 @@ class Revision:
             self.estado["estado"] = nuevo
             self.estado.setdefault("historial", []).append({"estado": nuevo, "quien": quien, "fecha": ahora()})
 
+    # ------------------------------------------------------------- veredictos de los avisos
+    def buscar_veredicto(self, detector, inicio, fin):
+        """Índice del veredicto que corresponde a un aviso, o None. Se empareja por detector y cruce de tiempo, porque
+        los avisos cambian un poco con el corte."""
+        v = self.veredictos
+        if not len(v):
+            return None
+        a, b = v.inicio_s.astype(float).to_numpy(), v.fin_s.astype(float).to_numpy()
+        m = (v.detector.to_numpy() == detector) & (a <= fin + EMPAREJAR_S) & (b >= inicio - EMPAREJAR_S)
+        if not m.any():
+            return None
+        centro = (inicio + fin) / 2
+        candidatos = v.index[m]
+        return candidatos[abs((a[m] + b[m]) / 2 - centro).argmin()]
+
+    def dar_veredicto(self, detector, inicio, fin, corte_hz, veredicto, que_es, autor, nota=""):
+        if veredicto not in VEREDICTOS or que_es not in QUE_ES:
+            raise ValueError((veredicto, que_es))
+        fila = {"detector": detector, "inicio_s": round(float(inicio), 3), "fin_s": round(float(fin), 3),
+                "corte_hz": corte_hz, "veredicto": veredicto, "que_es": que_es, "nota": nota, "autor": autor,
+                "fecha": ahora()}
+        i = self.buscar_veredicto(detector, inicio, fin)
+        if i is None:
+            self.veredictos = pd.concat([self.veredictos, pd.DataFrame([fila])], ignore_index=True)
+        else:
+            for k, x in fila.items():
+                self.veredictos.at[i, k] = x
+
     def avance(self):
         """Fracción de tramos marcados como revisados."""
         return float(self.tramos.revisado.astype(int).mean()) if len(self.tramos) else 0.0
@@ -290,12 +338,14 @@ class Revision:
         _escribir_texto(carpeta / "tramos.csv", tramos.to_csv(index=False, lineterminator="\n"))
         _escribir_texto(carpeta / "eventos.csv", self.eventos.to_csv(index=False, lineterminator="\n"))
         _escribir_texto(carpeta / "clases.csv", self.clases().to_csv(index=False, lineterminator="\n"))
+        veredictos = self.veredictos.sort_values("inicio_s", kind="stable") if len(self.veredictos) else self.veredictos
+        _escribir_texto(carpeta / "avisos.csv", veredictos.to_csv(index=False, lineterminator="\n"))
 
     def copia(self):
         """Copia independiente, para deshacer."""
         return Revision(self.sesion, self.duracion_s, self.tramos.copy(), self.eventos.copy(),
                         [Intervalo(**asdict(iv)) for iv in self.habla], [Intervalo(**asdict(iv)) for iv in self.marcas],
-                        json.loads(json.dumps(self.estado)))
+                        json.loads(json.dumps(self.estado)), self.veredictos.copy())
 
 
 def _recortar(lista, inicio, fin, clase):
