@@ -22,6 +22,17 @@ CACHE = Path(os.environ.get("TT_CACHE", Path.home() / "Downloads" / "viabilidad_
 
 LIBRI = DATOS / "LibriSpeech"
 MUSAN = DATOS / "musan"
+if (MUSAN / "musan" / "noise").is_dir():   # así queda al descomprimir musan.tar.gz dentro de musan/
+    MUSAN = MUSAN / "musan"
+
+
+def libri(subconjunto):
+    """Carpeta de un subconjunto de LibriSpeech, en cualquiera de los dos acomodos:
+    DATOS/LibriSpeech/<sub>/ (todos juntos) o DATOS/<sub>/LibriSpeech/<sub>/ (cada .tar.gz en su carpeta)."""
+    for p in (LIBRI / subconjunto, DATOS / subconjunto / "LibriSpeech" / subconjunto):
+        if p.is_dir():
+            return p
+    return LIBRI / subconjunto
 GTCRN_CKPT = DATOS / "gtcrn" / "model_trained_on_dns3.tar"
 GTCRN_URL = "https://raw.githubusercontent.com/Xiaobin-Rong/gtcrn/main/checkpoints/model_trained_on_dns3.tar"
 

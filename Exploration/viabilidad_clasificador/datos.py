@@ -25,9 +25,9 @@ def _particion(path, frac=(0.8, 0.1)):
 
 def listar_voz_publica(particion):
     carpeta = {"entrenamiento": "train-clean-100", "validacion": "dev-clean", "prueba": "test-clean"}[particion]
-    archivos = sorted((C.LIBRI / carpeta).rglob("*.flac"))
+    archivos = sorted((C.libri(carpeta)).rglob("*.flac"))
     if not archivos:
-        raise FileNotFoundError(f"No hay .flac en {C.LIBRI / carpeta}")
+        raise FileNotFoundError(f"No hay .flac en {C.libri(carpeta)}")
     return archivos
 
 

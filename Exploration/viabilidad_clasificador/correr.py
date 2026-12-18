@@ -41,7 +41,7 @@ def dispositivo():
 
 
 def preparar(rapido):
-    for p in (C.LIBRI / "train-clean-100", C.LIBRI / "dev-clean", C.LIBRI / "test-clean", C.MUSAN / "noise"):
+    for p in (C.libri("train-clean-100"), C.libri("dev-clean"), C.libri("test-clean"), C.MUSAN / "noise"):
         print(f"  {'ok ' if p.exists() else 'FALTA'} {p}")
     print(f"Sesiones propias en {C.BD_VOZ}: {len(datos.listar_sesiones())}")
     datos.preparar_voz_propia()
