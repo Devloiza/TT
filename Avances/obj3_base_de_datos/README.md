@@ -16,6 +16,7 @@ Diseño completo en [`Metodologia/obj3_base_de_datos.md`](../../Metodologia/obj3
 | `configurar_audio.py` | Prueba de habla (micrófono) una vez por máquina; guarda la elección en `config_audio.json`. Hecho por Claude con la especificación del autor |
 | `presentador_frases.py` | Programa de sesión: hecho por Claude con la especificación del autor. Uso y teclas en su encabezado |
 | `espectro_ruido.py` | Espectro del ruido: del lugar (30 s antes de una sesión), en tiempo real con mapa de calor (`--vivo`) o de una sesión guardada, comparado con cada estilo de voz. Diagnóstico, hecho por Claude con la especificación del autor |
+| `detectores.py` | Avisos para la revisión de las sesiones: actividad donde la persona no habla, tonos, golpes, saturación, duraciones anormales, voz cerca del corte, SNR y códigos (Metodología §4.8). Guarda los avisos en la carpeta de cada sesión (fuera del repo) y un resumen en `SALIDAS/revision_detectores/`. Hecho por Claude con la especificación del autor |
 | `f0_participantes.py` | Frecuencia fundamental (F0) de cada participante con pYIN, para elegir con datos el corte del pasa-altas (Metodología §4.7). Guarda la F0 por ventana en `<sesión>/f0_16k.npz` (fuera del repo) y la tabla y la figura en `SALIDAS/filtro_pasa_altas/`. Diagnóstico, hecho por Claude con la especificación del autor |
 
 No se versionan:
