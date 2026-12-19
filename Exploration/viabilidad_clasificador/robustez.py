@@ -230,7 +230,7 @@ def entrenar_todo(device):
     for nombre, (clave, crear, tasa) in ARQ.items():
         for s in SEMILLAS:
             destino = ckpt(clave, s)
-            if destino.exists():
+            if (RES / f"historia_{clave}_s{s}.csv").exists():   # el .pt se escribe a medio entrenamiento; la historia, al final
                 continue
             print(f"== {nombre}, semilla {s}")
             h = entrenar(publica, PASOS, destino, device, tasa=tasa, crear=crear, semilla=s, estable=True)
@@ -241,7 +241,7 @@ def entrenar_todo(device):
             ajuste, val = particion_ajuste(s, banco)
             for modo in MODOS:
                 destino = ckpt(clave, s, modo)
-                if destino.exists():
+                if (RES / f"historia_{clave}_s{s}_ajuste_{modo}.csv").exists():
                     continue
                 print(f"== Ajuste {nombre}, semilla {s}, etiqueta {modo}: {ajuste} (validación {val})")
                 mixta = [(partial(datos.FuentesPublicas, "entrenamiento"), 0.5),
