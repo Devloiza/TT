@@ -78,12 +78,15 @@ def energia_cuadros(x):
     return 10 * np.log10(np.mean(marcos ** 2, axis=1) + 1e-12)
 
 
-def etiquetas_desde_limpia(limpia):
-    """1 = habla: cuadros de la voz limpia a menos de UMBRAL_ACTIVIDAD_DB del cuadro más fuerte."""
+def etiquetas_desde_limpia(limpia, piso_db=None):
+    """1 = habla: cuadros de la voz limpia a menos de UMBRAL_ACTIVIDAD_DB del cuadro más fuerte y, si se da
+    piso_db (piso de ruido en la escala de limpia), a más de MARGEN_PISO_DB sobre él."""
     e = energia_cuadros(limpia)
     if limpia.max() == 0:
         return np.zeros(len(e), np.int8)
     activo = e > e.max() - C.UMBRAL_ACTIVIDAD_DB
+    if piso_db is not None:
+        activo &= e > piso_db + C.MARGEN_PISO_DB
     activo[1:] |= activo[:-1]          # un cuadro de holgura a cada lado
     activo[:-1] |= activo[1:].copy()
     return activo.astype(np.int8)
@@ -125,13 +128,24 @@ class FuentesPropias:
         if self.idx.empty:
             raise ValueError(f"Sin tramos propios para {codigos}")
         self.audio = np.load(C.CACHE / "voz_propia.npy", mmap_mode="r")
+        self.pisos = pisos_sesiones()
+        self.piso_ultimo = None     # piso (dB, escala original) de la sesión del último recorte
 
     def voz_recorte(self, n, rng):
         fila = self.idx.iloc[rng.integers(len(self.idx))]
+        self.piso_ultimo = self.pisos.get(fila["codigo"])
         ini, fin = int(fila["ini"]), int(fila["fin"])
         if fin - ini > n:
             ini = int(rng.integers(ini, fin - n + 1))
         return np.array(self.audio[ini:min(fin, ini + n)], dtype=np.float32)
+
+
+def piso_escalado(voz, v):
+    """Piso de ruido de la sesión del recorte v, llevado a la escala de v / rms(v) * 0.05 (None si no aplica)."""
+    piso = getattr(voz, "piso_ultimo", None)
+    if piso is None or v is None or rms(v) == 0:
+        return None
+    return piso + 20 * np.log10(0.05 / rms(v))
 
 
 def ruido_recorte(ruidos, tipo, n, rng):
@@ -147,14 +161,14 @@ def generar_ejemplo(rng, voz, ruidos, snr_db=None, tipo=None):
     sobre ruido. Devuelve (mezcla, etiquetas por cuadro, limpia)."""
     n = int(C.SEG_S * C.FS)
     limpia = np.zeros(n, np.float32)
-    tramo = None
+    tramo, v = None, None
     if rng.random() > 0.1:            # 10 % de los ejemplos sin voz
         largo = int(rng.uniform(0.25, 1.0) * n)
         v = voz.voz_recorte(largo, rng)
         ini = int(rng.integers(0, n - len(v) + 1))
         limpia[ini:ini + len(v)] = v / rms(v) * 0.05
         tramo = (ini, ini + len(v))
-    etiquetas = etiquetas_desde_limpia(limpia)
+    etiquetas = etiquetas_desde_limpia(limpia, piso_escalado(voz, v))
     if tipo is None:
         tipo = rng.choice(list(C.TIPOS_RUIDO), p=list(C.TIPOS_RUIDO.values()))
     if snr_db is None:
@@ -243,6 +257,24 @@ def etiquetas_sesion(n_cuadros, tramos):
     for a, b in zip(conductor["inicio_s"], conductor["fin_s"]):
         y[(t >= a) & (t < b)] = -1
     return y
+
+
+def pisos_sesiones():
+    """Mediana de la energía por cuadro (dB) de los silencios de referencia de cada sesión, sin sus bordes
+    de 0.5 s. Se calcula una vez y se guarda en C.CACHE/pisos.json."""
+    f = C.CACHE / "pisos.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    pisos = {}
+    for codigo, carpeta in listar_sesiones().items():
+        x, tramos = leer_sesion(carpeta)
+        s = tramos[tramos["tipo"] == "silencio_referencia"]
+        e = [energia_cuadros(x[int(a * C.FS) + C.FS // 2:int(b * C.FS) - C.FS // 2]) for a, b in s[["inicio_s", "fin_s"]].values
+             if (b - a) > 2]
+        if e:
+            pisos[codigo] = float(np.median(np.concatenate(e)))
+    f.write_text(json.dumps(pisos, indent=1))
+    return pisos
 
 
 def preparar_voz_propia():

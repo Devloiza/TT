@@ -49,6 +49,8 @@ SNR_ENTRENAMIENTO = (-10.0, 15.0)  # un poco más ancho que el rango del protoco
 SNR_EVALUACION = [-5, 0, 5, 10]    # C4: SNR de entrada de -5 a 10 dB
 TIPOS_RUIDO = {"ruido": 0.5, "musica": 0.2, "babble": 0.3}  # probabilidades al entrenar
 UMBRAL_ACTIVIDAD_DB = 40.0       # un cuadro es habla si su energía (voz limpia) está a menos de 40 dB del máximo
+MARGEN_PISO_DB = 6.0             # voz propia: y además a más de 6 dB sobre la mediana del piso de ruido de su sesión
+                                 # (la voz propia trae el ruido del cuarto ~36 dB bajo el pico; sin esto, las pausas quedan como habla)
 NIVEL_DBFS = (-55, -15)          # nivel RMS de la mezcla; las sesiones propias tienen el habla entre -50 y -38 dBFS
 
 # Entrenamiento (prueba 1)

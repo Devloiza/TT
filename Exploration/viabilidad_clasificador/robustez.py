@@ -63,6 +63,8 @@ ARQ = {   # nombre: (clave de archivo, cómo crearla para entrenar, tasa de apre
     "GTCRN-GRU DNS3": ("gdns3", partial(GTCRNClasificador, True), 3e-4),
 }
 CLASE = {"crnn": CRNN, "gcero": GTCRNClasificador, "gdns3": GTCRNClasificador}
+TASA_AJUSTE = {"crnn": 1e-4, "gcero": 1e-4, "gdns3": 3e-5}   # la décima parte de la tasa inicial de cada una
+# (v1 usó 1e-4 en las tres; con DNS3 eso borraba lo preentrenado: bajaba también en voz pública)
 RAPIDO = os.environ.get("TT_RAPIDO") == "1"     # solo para comprobar que todo corre: sus cifras no valen
 SEMILLAS = [1, 2] if RAPIDO else [1, 2, 3, 4, 5]
 SEMILLAS_AJUSTE = [1] if RAPIDO else [1, 2, 3]
@@ -158,7 +160,9 @@ class Generador:
             v = voz.voz_recorte(int(rng.uniform(0.25, 1.0) * n), rng)
             ini = int(rng.integers(0, n - len(v) + 1))
             limpia[ini:ini + len(v)] = v / datos.rms(v) * 0.05
-        y = datos.etiquetas_desde_limpia(limpia)            # verdad: etiqueta fina de la voz seca
+        else:
+            v = None
+        y = datos.etiquetas_desde_limpia(limpia, datos.piso_escalado(voz, v))   # verdad: etiqueta fina de la voz seca
         voz_m = limpia
         if rt60 > 0 and limpia.any():
             voz_m = fftconvolve(limpia, rir(rt60, rng))[:n].astype(np.float32)
@@ -246,7 +250,7 @@ def entrenar_todo(device):
                 print(f"== Ajuste {nombre}, semilla {s}, etiqueta {modo}: {ajuste} (validación {val})")
                 mixta = [(partial(datos.FuentesPublicas, "entrenamiento"), 0.5),
                          (partial(datos.FuentesPropias, ajuste, modo_etiqueta=modo), 0.5)]
-                h = entrenar(mixta, PASOS_AJUSTE, destino, device, inicial=ckpt(clave, s), tasa=1e-4,
+                h = entrenar(mixta, PASOS_AJUSTE, destino, device, inicial=ckpt(clave, s), tasa=TASA_AJUSTE[clave],
                              crear=CLASE[clave], semilla=1000 + s, estable=True, n_val=15,
                              voz_val=datos.FuentesPropias(val, modo_etiqueta=modo))
                 pd.DataFrame(h).to_csv(RES / f"historia_{clave}_s{s}_ajuste_{modo}.csv", index=False)
