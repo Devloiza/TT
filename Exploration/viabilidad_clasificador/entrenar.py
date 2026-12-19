@@ -56,11 +56,11 @@ def predecir(modelo, X, device, lote=128):
     return np.concatenate(out)
 
 
-def entrenar(fuentes_voz, pasos, destino, device, inicial=None, tasa=C.TASA_APRENDIZAJE, n_val=40):
-    modelo = CRNN().to(device)
+def entrenar(fuentes_voz, pasos, destino, device, inicial=None, tasa=C.TASA_APRENDIZAJE, n_val=40, crear=CRNN):
+    modelo = crear().to(device)
     if inicial is not None:
         modelo.load_state_dict(torch.load(inicial, map_location=device, weights_only=True))
-    print(f"CRNN: {parametros(modelo):,} parámetros; {pasos} pasos en {device}")
+    print(f"{type(modelo).__name__}: {parametros(modelo):,} parámetros; {pasos} pasos en {device}")
     cargador = DataLoader(Mezclas(fuentes_voz), batch_size=C.LOTE, num_workers=C.TRABAJADORES,
                           persistent_workers=C.TRABAJADORES > 0)
     Xv, Yv, _ = conjunto_fijo(datos.FuentesPublicas("validacion"), "validacion", n_val, C.SEMILLA + 1)

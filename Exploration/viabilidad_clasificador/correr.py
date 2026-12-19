@@ -8,6 +8,8 @@ Uso (con el venv tt-viab):
     python correr.py entrenar     # prueba 1: CRNN con LibriSpeech + MUSAN
     python correr.py evaluar      # pruebas 1, 2 y 3 (CRNN y GTCRN)
     python correr.py curva        # prueba 4: ajuste con 5, 10 y 20 participantes propios
+    python correr.py gru          # prueba 5: clasificador con la estructura de GTCRN (DPGRNN), desde cero
+                                  # y desde los pesos de DNS3, contra la CRNN (necesita `entrenar` antes)
     python correr.py todo         # todo lo anterior, en orden
 Opcional: --rapido (pocos pasos y pocos ejemplos, para comprobar que todo corre).
 """
@@ -26,7 +28,7 @@ import config as C
 import datos
 from entrenar import entrenar
 from evaluar import evaluar_sesiones, evaluar_sintetico, umbral_gtcrn
-from modelo import CRNN, cargar_gtcrn
+from modelo import CRNN, GTCRNClasificador, cargar_gtcrn
 
 MODELOS = C.SALIDA / "modelos"
 RES = C.SALIDA / "resultados"
@@ -49,8 +51,8 @@ def preparar(rapido):
     print("Pesos de GTCRN listos")
 
 
-def cargar_crnn(ruta, device):
-    m = CRNN().to(device)
+def cargar_crnn(ruta, device, crear=CRNN):
+    m = crear().to(device)
     m.load_state_dict(torch.load(ruta, map_location=device, weights_only=True))
     return m.eval()
 
@@ -113,6 +115,47 @@ def prueba_curva(rapido, device):
     df = pd.DataFrame(filas)
     df.to_csv(RES / "curva.csv", index=False)
     figura_curva(df)
+
+
+GRU = {   # nombre: (archivo, cómo crearla para entrenar, tasa de aprendizaje)
+    "GTCRN-GRU desde cero": ("gtcrn_gru_cero", GTCRNClasificador, C.TASA_APRENDIZAJE),
+    "GTCRN-GRU desde DNS3": ("gtcrn_gru_dns3", partial(GTCRNClasificador, True), 3e-4),
+}
+
+
+def prueba_gru(rapido, device):
+    """Prueba 5: ¿una red con la estructura de GTCRN (GRU agrupado de doble vía) clasifica mejor que la CRNN?
+    Mismos datos, pasos, ejemplos de evaluación y umbral (0.5) que la CRNN de las pruebas 1, 2 y 4."""
+    MODELOS.mkdir(parents=True, exist_ok=True); RES.mkdir(parents=True, exist_ok=True)
+    prueba, banco = datos.particion_propia()
+    publica = [(partial(datos.FuentesPublicas, "entrenamiento"), 1.0)]
+    mixta = [(partial(datos.FuentesPublicas, "entrenamiento"), 0.5), (partial(datos.FuentesPropias, banco[:5]), 0.5)]
+    historias = []
+    for nombre, (archivo, crear, tasa) in GRU.items():
+        print(f"Entrenando {nombre}")
+        h = entrenar(publica, 60 if rapido else C.PASOS, MODELOS / f"{archivo}.pt", device,
+                     tasa=tasa, n_val=4 if rapido else 40, crear=crear)
+        historias += [{"modelo": nombre, **f} for f in h]
+        print(f"Ajustando {nombre} con 5 participantes: {banco[:5]}")
+        entrenar(mixta, 30 if rapido else C.PASOS_AJUSTE, MODELOS / f"{archivo}_ajuste_5.pt", device,
+                 inicial=MODELOS / f"{archivo}.pt", tasa=3e-4, n_val=4 if rapido else 40, crear=GTCRNClasificador)
+    pd.DataFrame(historias).to_csv(RES / "gru_historia.csv", index=False)
+
+    modelos = {"CRNN pública": (cargar_crnn(MODELOS / "crnn_publico.pt", device), "crnn", 0.5)}
+    if (MODELOS / "crnn_ajuste_5.pt").exists():
+        modelos["CRNN pública + 5 propios"] = (cargar_crnn(MODELOS / "crnn_ajuste_5.pt", device), "crnn", 0.5)
+    for nombre, (archivo, _, _) in GRU.items():
+        modelos[nombre] = (cargar_crnn(MODELOS / f"{archivo}.pt", device, GTCRNClasificador), "crnn", 0.5)
+        modelos[nombre + " + 5 propios"] = (cargar_crnn(MODELOS / f"{archivo}_ajuste_5.pt", device, GTCRNClasificador), "crnn", 0.5)
+    n = 3 if rapido else 100
+    print("Prueba 5: voz pública y voz propia + ruido público")
+    d = pd.concat([evaluar_sintetico(modelos, device, datos.FuentesPublicas("prueba"), n, etiqueta="publica"),
+                   evaluar_sintetico(modelos, device, datos.FuentesPropias(prueba), n, etiqueta="propia")])
+    d.to_csv(RES / "gru_sintetico.csv", index=False)
+    print("Prueba 5: sesiones completas de los participantes de prueba")
+    s = evaluar_sesiones(modelos, device, prueba[:1] if rapido else prueba)
+    s.to_csv(RES / "gru_sesiones.csv", index=False)
+    figura_gru(d)
 
 
 # ---------------------------------------------------------------- figuras
@@ -178,6 +221,29 @@ def figura_curva(df):
     plt.close(fig)
 
 
+def figura_gru(d):
+    FIG.mkdir(parents=True, exist_ok=True)
+    colores = {"CRNN pública": "#1f77b4", "GTCRN-GRU desde cero": "#2ca02c", "GTCRN-GRU desde DNS3": "#d62728"}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    for ax, (datos_, titulo) in zip(axes, (("publica", "Voz pública (LibriSpeech)"), ("propia", "Voz propia (AT2020)"))):
+        g0 = d[(d.datos == datos_) & (d.ruido == "todos")]
+        for modelo, color in colores.items():
+            for sufijo, estilo in (("", "-"), (" + 5 propios", "--")):
+                g = g0[g0.modelo == modelo + sufijo]
+                if len(g) and (datos_ == "propia" or not sufijo):
+                    ax.plot(g.snr_db, g.exactitud_balanceada, estilo, marker="o", lw=2, color=color, label=modelo + sufijo)
+        ax.set_title(titulo, fontsize=11)
+        ax.set_xlabel("SNR de entrada (dB)")
+        ax.set_xticks(C.SNR_EVALUACION)
+        _limpiar(ax)
+    axes[0].set_ylabel("Exactitud balanceada por cuadro")
+    axes[0].set_ylim(0.7, 1.0)
+    axes[1].legend(frameon=False, loc="lower right", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "gru_exactitud_vs_snr.png", dpi=150)
+    plt.close(fig)
+
+
 def escribir_resumen():
     """Tablas principales en un solo archivo de texto, con lo que ya exista."""
     partes = ["# Resumen del prototipo de viabilidad (no son resultados del TT)\n"]
@@ -199,12 +265,24 @@ def escribir_resumen():
         t["sesiones"] = c.groupby("k").sesiones_seg_exactitud_balanceada.first()
         partes += ["## Prueba 4: exactitud balanceada vs. participantes propios (k) y SNR; "
                    "'sesiones' = prueba 2a por segmento\n", tabla(t.reset_index())]
+    if (RES / "gru_sintetico.csv").exists():
+        g = pd.read_csv(RES / "gru_sintetico.csv")
+        t = g[g.ruido == "todos"].pivot_table(index=["datos", "modelo"], columns="snr_db", values="exactitud_balanceada")
+        partes += ["## Prueba 5: estructura de GTCRN (DPGRNN) contra la CRNN; exactitud balanceada vs. SNR (dB)\n",
+                   tabla(t.reset_index())]
+        t = g[g.ruido != "todos"].pivot_table(index=["datos", "modelo"], columns="ruido", values="exactitud_balanceada")
+        partes += ["## Prueba 5 por tipo de ruido (promedio de -5 a 10 dB)\n", tabla(t.reset_index())]
+    if (RES / "gru_sesiones.csv").exists():
+        d = pd.read_csv(RES / "gru_sesiones.csv")
+        cols = ["cuadros_habla_en_voz", "cuadros_habla_en_sin_voz", "seg_exactitud_balanceada", "seg_auc"]
+        partes += ["## Prueba 5 en sesiones completas (participantes de prueba)\n",
+                   tabla(d.groupby("modelo")[cols].mean().reset_index())]
     (C.SALIDA / "resumen.md").write_text("\n".join(partes), encoding="utf-8")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("paso", choices=["preparar", "entrenar", "evaluar", "curva", "todo"])
+    ap.add_argument("paso", choices=["preparar", "entrenar", "evaluar", "curva", "gru", "todo"])
     ap.add_argument("--rapido", action="store_true", help="pocos pasos y ejemplos, solo para comprobar que corre")
     a = ap.parse_args()
     t0 = time.time()
@@ -218,5 +296,7 @@ if __name__ == "__main__":
             prueba_evaluar(a.rapido, dev)
         if a.paso in ("curva", "todo"):
             prueba_curva(a.rapido, dev)
+        if a.paso in ("gru", "todo"):
+            prueba_gru(a.rapido, dev)
         escribir_resumen()
     print(f"Listo en {(time.time() - t0) / 60:.1f} min. Salidas en {C.SALIDA}")

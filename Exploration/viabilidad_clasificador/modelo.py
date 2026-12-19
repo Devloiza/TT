@@ -63,6 +63,40 @@ class CRNN(nn.Module):
         return self.salida(h).squeeze(-1)
 
 
+class GTCRNClasificador(nn.Module):
+    """Clasificador con la estructura de GTCRN (Rong et al., 2024): bandas ERB, SFE, codificador con GT-Conv
+    y atención temporal (TRA) y dos DPGRNN (GRU agrupado de doble vía: intra-cuadro bidireccional sobre las
+    33 bandas, inter-cuadro unidireccional en el tiempo). En lugar del decodificador y la máscara, una salida
+    por cuadro (16 canales x 33 bandas -> 64 -> 1). Causal, como GTCRN: solo ve el pasado.
+    preentrenado=True copia los pesos de DNS3 en todo lo que comparte con GTCRN."""
+
+    def __init__(self, preentrenado=False):
+        super().__init__()
+        from gtcrn import DPGRNN, ERB, SFE, Encoder
+        self.erb = ERB(65, 64)
+        self.sfe = SFE(3, 1)
+        self.encoder = Encoder()
+        self.dpgrnn1 = DPGRNN(16, 33, 16)
+        self.dpgrnn2 = DPGRNN(16, 33, 16)
+        self.salida = nn.Sequential(nn.Linear(16 * 33, 64), nn.ReLU(), nn.Linear(64, 1))
+        if preentrenado:
+            estado = cargar_gtcrn("cpu").state_dict()
+            propio = {k: v for k, v in estado.items() if k.split(".")[0] in ("erb", "sfe", "encoder", "dpgrnn1", "dpgrnn2")}
+            faltan = self.load_state_dict(propio, strict=False).missing_keys
+            assert all(k.startswith("salida") for k in faltan), faltan
+
+    def forward(self, x):
+        """x: (B, N) audio a 16 kHz -> logits (B, T), mismo encuadre que la CRNN."""
+        X = stft(x)                                                   # (B, F, T)
+        mag = (X.real ** 2 + X.imag ** 2 + 1e-12).sqrt()
+        f = torch.stack([mag, X.real, X.imag], dim=1).transpose(2, 3)  # (B, 3, T, 257)
+        f = self.sfe(self.erb.bm(f))                                  # (B, 9, T, 129)
+        f, _ = self.encoder(f)                                        # (B, 16, T, 33)
+        f = self.dpgrnn2(self.dpgrnn1(f))                             # (B, 16, T, 33)
+        f = f.permute(0, 2, 1, 3).flatten(2)                          # (B, T, 528)
+        return self.salida(f).squeeze(-1)
+
+
 def parametros(m):
     return sum(p.numel() for p in m.parameters() if p.requires_grad)
 

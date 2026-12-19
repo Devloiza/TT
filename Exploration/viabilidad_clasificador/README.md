@@ -14,6 +14,7 @@
 | 2a | ¿Y en las sesiones reales completas? | Etiquetas gruesas de `frases.csv` (voz de la persona contra silencios y lecturas en silencio); sin conductor ni tramos marcados, interrumpidos o repetidos |
 | 3 | ¿Sirve un modelo ya entrenado sin entrenar nada? | Ganancia de la máscara de GTCRN (Rong et al., 2024; MIT, `gtcrn.py` y `LICENSE_gtcrn`) como detector; umbral elegido en validación |
 | 4 | ¿Cuánta voz propia hace falta para ajustar? | Ajuste fino con 5, 10 y 20 participantes del banco; se evalúa en los 8 de prueba |
+| 5 | ¿Una red con la estructura de GTCRN (GRU agrupado de doble vía) clasifica mejor que la CRNN? | `GTCRNClasificador`: ERB, SFE, codificador con GT-Conv y TRA y dos DPGRNN de GTCRN, con una salida por cuadro en lugar del decodificador y la máscara. Desde cero y desde los pesos de DNS3, cada una con ajuste de 5 participantes; mismos datos, pasos y ejemplos que la CRNN (`correr.py gru`, después de `entrenar` y `curva`) |
 
 Etiqueta por cuadro (16 ms): habla si la energía de la voz limpia está a menos de 40 dB de su máximo. Métrica principal: exactitud balanceada (promedio de los aciertos en habla y en ruido), más F1 por clase y AUC.
 
