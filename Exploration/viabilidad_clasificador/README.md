@@ -15,6 +15,7 @@
 | 3 | ¿Sirve un modelo ya entrenado sin entrenar nada? | Ganancia de la máscara de GTCRN (Rong et al., 2024; MIT, `gtcrn.py` y `LICENSE_gtcrn`) como detector; umbral elegido en validación |
 | 4 | ¿Cuánta voz propia hace falta para ajustar? | Ajuste fino con 5, 10 y 20 participantes del banco; se evalúa en los 8 de prueba |
 | 5 | ¿Una red con la estructura de GTCRN (GRU agrupado de doble vía) clasifica mejor que la CRNN? | `GTCRNClasificador`: ERB, SFE, codificador con GT-Conv y TRA y dos DPGRNN de GTCRN, con una salida por cuadro en lugar del decodificador y la máscara. Desde cero y desde los pesos de DNS3, cada una con ajuste de 5 participantes; mismos datos, pasos y ejemplos que la CRNN (`correr.py gru`, después de `entrenar` y `curva`) |
+| Robustez | ¿Funciona, es robusto y la ventaja no es azar? ¿Cuánto importa la calidad de la etiqueta? | `robustez.py todo` (unas 4 h en la RTX 5070). Las 3 redes con 5 semillas cada una y una referencia de energía. Pruebas fijas con la voz de los 28 participantes: SNR de -15 a 20 dB con 5 ruidos (dos no vistos: voces en español de otros participantes y el ruido real del lugar), nivel de -70 a -10 dBFS, reverberación sintética (RT60 de 0 a 0.9 s) y canal (pasa-altas de 100 Hz, banda telefónica). Además, las sesiones completas. Diferencias con IC 95 % por bootstrap jerárquico (semillas y participantes), Wilcoxon por participante y fracción de parejas de semillas ganadas. Ajuste con 5 participantes y 4 calidades de etiqueta (fina, tramo entero, límites ±0.3 s, 10 % con errores), con 3 subconjuntos |
 
 Etiqueta por cuadro (16 ms): habla si la energía de la voz limpia está a menos de 40 dB de su máximo. Métrica principal: exactitud balanceada (promedio de los aciertos en habla y en ruido), más F1 por clase y AUC.
 
@@ -54,6 +55,7 @@ Los pasos también se pueden correr por separado: `preparar`, `entrenar`, `evalu
 - `resultados\*.csv`: detalle por SNR, tipo de ruido, participante y modelo.
 - `figuras\`: exactitud contra SNR, por tipo de ruido y curva de participantes.
 - `modelos\*.pt`: pesos de la CRNN.
+- `robustez\resumen_robustez.md`, `robustez\resultados\` y `robustez\figuras\` (7 figuras): el estudio de robustez. Las copias de voz y ruido a 16 kHz que usa van a `~\Downloads\viabilidad_clasificador_voz\robustez\`.
 
 ## Observaciones de la prueba de humo (CPU, datos falsos)
 

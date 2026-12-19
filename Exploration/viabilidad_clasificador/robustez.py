@@ -540,7 +540,7 @@ def figuras(ev, comps):
     axes[2].set_xticks(range(3), ["Original", "Pasa-altas\n100 Hz", "Banda\ntelefónica"])
     for ax, t in zip(axes, ("Nivel de entrada (SNR 5 dB)", "Reverberación (SNR 5 dB)", "Canal (SNR 5 dB)")):
         ax.set_title(t, loc="left"); ax.set_ylim(0.5, 1.0); _estilo(ax)
-    axes[0].set_ylabel("Exactitud balanceada"); axes[1].legend(frameon=False, loc="lower left", fontsize=9)
+    axes[0].set_ylabel("Exactitud balanceada"); axes[1].legend(frameon=False, loc="lower center", ncol=2, fontsize=9)
     fig.tight_layout(); _guardar(fig, "3_estres.png")
 
     # 4. Por participante: GTCRN-GRU contra CRNN (media de semillas)
