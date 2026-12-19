@@ -2,7 +2,7 @@
 
 > **Objetivo específico 4** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): elaborar un modelo de clasificación entre señales de habla y ruido a partir de la base de datos propuesta.
 
-**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Todavía sin código del autor; hubo un prototipo de viabilidad de Claude, en una rama que no se fusiona (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
+**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Todavía sin código del autor; hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
 
 **Autoría:** el diseño, las decisiones y el código son de los autores. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
@@ -168,7 +168,7 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 
 - [ ] Las decisiones de §4.
 - [ ] Agregar las bases públicas (D7) y las grabaciones con el arreglo, cuando existan.
-- [x] Conclusión del prototipo de viabilidad (Claude, a petición del autor; 2026-12-16 a 2026-12-19). Vive en la rama `claude/viabilidad-clasificador`, que no se fusiona a `main` y se borra al terminar; sus cifras no son del TT. **Conclusión: viable.**
+- [x] Conclusión del prototipo de viabilidad (Claude, a petición del autor; 2026-12-16 a 2026-12-19). Vivió en la rama `claude/viabilidad-clasificador`, que no se fusionó a `main` (eliminada el 2026-12-19, ver abajo); sus cifras no son del TT. **Conclusión: viable.**
   - Una red pequeña entrenada con LibriSpeech y MUSAN separa habla de ruido de −5 a 10 dB, se transfiere a la voz propia y funciona en las sesiones reales. Supera con claridad a un detector de energía con los 28 participantes y con 5 semillas de entrenamiento (no es azar).
   - La máscara de GTCRN preentrenada no sirve como detector: en las sesiones marca casi todo como habla.
   - La arquitectura de GTCRN con salida de clasificación iguala a una red convolucional-recurrente de −5 a 10 dB y la supera con SNR muy baja (−15 y −10 dB) y en las sesiones reales. Inicializada con DNS3 es más estable que desde cero.
@@ -179,7 +179,7 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 - [ ] Medir la sombra acústica con el arreglo (§4.8) y decidir cómo se usa la salida.
 - [ ] Regla para el hablante objetivo cuando el ruido son voces (§4.8).
 - [ ] Medir el costo en la Raspberry Pi, si el clasificador corre ahí.
-- [ ] Eliminar el prototipo (rama, copia de la voz en Descargas) y registrar la eliminación en [`REGISTRO_IA.md`](../REGISTRO_IA.md).
+- [x] Prototipo eliminado el 2026-12-19: rama `claude/viabilidad-clasificador` (local y remota), su copia de trabajo, la copia de la voz en Descargas y los modelos entrenados ([`REGISTRO_IA.md`](../REGISTRO_IA.md)). Quedan, sin versionar, sus tablas y figuras en `SALIDAS/viabilidad_clasificador/` (sin voz).
 - **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio.
 - **Limitación de la primera versión:** el único ruido es el del lugar de grabación (§3).
 
