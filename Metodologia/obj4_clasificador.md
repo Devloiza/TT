@@ -120,6 +120,7 @@ Por decidir. Con clases desbalanceadas (hay mucha más voz que silencio en una s
 ### 4.7 Entorno y lugar del código
 
 - **Carpeta:** [`Exploration/Clasificador/`](../Exploration/Clasificador/README.md).
+- **Entorno:** solo el venv `tt` del proyecto, sin entornos aparte (decisión del autor, 2026-12-19). Al terminar, se reportan todas las librerías que usa el clasificador.
 - **Librería de aprendizaje:** PyTorch (decisión del autor, 2026-12-16, por recomendación de Claude). Se instala aparte, no desde `requirements.txt`: la versión para la GPU de la laptop (RTX serie 50) necesita CUDA 12.8 y su propio índice (`pip install torch --index-url https://download.pytorch.org/whl/cu128`). En una máquina sin GPU basta `pip install torch`.
 - **Salidas** (modelos entrenados, gráficas): en `SALIDAS/<tema>/`, que no se versiona; las figuras de avance de la base, en `SALIDAS/base_de_datos/`.
 
@@ -162,6 +163,7 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 | 2026-11-15 | Explorar una arquitectura tipo GTCRN, implementada y entrenada por el equipo ([`CONTEXTO.md` §3.4](../CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance)). Trabajo a 16 kHz y partición híbrida, decididas para la base ([`obj3` §7](obj3_base_de_datos.md#7-decisiones-del-autor)) |
 | 2026-11-30 | Preparar el Obj. 4 en paralelo con el Obj. 3: un flujo que se entrena con lo que haya y se reentrena conforme crece la base. La primera versión, solo con grabaciones propias |
 | 2026-12-16 | Librería de aprendizaje: PyTorch (§4.7). Pedir un prototipo de viabilidad del clasificador (§8), con bases públicas en inglés primero |
+| 2026-12-19 | Entorno: solo el venv `tt`; al terminar, reportar todas las librerías usadas (§4.7) |
 | 2026-12-19 | Tipo de modelo: tipo GTCRN con salida de clasificación, con sus GRU agrupados (§4.4), por su robustez con SNR muy baja. Uso de la salida: idea de clasificar por micrófono apoyada en la sombra acústica de un cuerpo (§4.8), por medir |
 
 ## 8. Pendientes y limitaciones
@@ -179,7 +181,8 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 - [ ] Medir la sombra acústica con el arreglo (§4.8) y decidir cómo se usa la salida.
 - [ ] Regla para el hablante objetivo cuando el ruido son voces (§4.8).
 - [ ] Medir el costo en la Raspberry Pi, si el clasificador corre ahí.
-- [x] Prototipo eliminado el 2026-12-19: rama `claude/viabilidad-clasificador` (local y remota), su copia de trabajo, la copia de la voz en Descargas y los modelos entrenados ([`REGISTRO_IA.md`](../REGISTRO_IA.md)). Quedan, sin versionar, sus tablas y figuras en `SALIDAS/viabilidad_clasificador/` (sin voz).
+- [ ] Al terminar, reportar todas las librerías que usa el clasificador (§4.7), incluido PyTorch, que hoy se instala fuera de `requirements.txt`.
+- [x] Prototipo eliminado el 2026-12-19: rama `claude/viabilidad-clasificador` (local y remota), su copia de trabajo, la copia de la voz en Descargas, los modelos entrenados y el entorno `~/.venvs/tt-viab` ([`REGISTRO_IA.md`](../REGISTRO_IA.md)). Quedan, sin versionar, sus tablas y figuras en `SALIDAS/viabilidad_clasificador/` (sin voz).
 - **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio.
 - **Limitación de la primera versión:** el único ruido es el del lugar de grabación (§3).
 
