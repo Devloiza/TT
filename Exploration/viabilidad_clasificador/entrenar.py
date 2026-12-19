@@ -17,14 +17,15 @@ from modelo import CRNN, parametros
 class Mezclas(IterableDataset):
     """Ejemplos infinitos. fuentes_voz: lista de (fuente, peso) para mezclar voz pública y propia."""
 
-    def __init__(self, fuentes_voz, particion_ruido="entrenamiento", semilla=C.SEMILLA):
+    def __init__(self, fuentes_voz, particion_ruido="entrenamiento", semilla=None):
         self.fuentes_voz = fuentes_voz
         self.particion_ruido = particion_ruido
-        self.semilla = semilla
+        self.semilla = semilla      # None: distinta en cada corrida; un número: corrida reproducible
 
     def __iter__(self):
         info = torch.utils.data.get_worker_info()
-        rng = np.random.default_rng([self.semilla, info.id if info else 0, int(time.time())])
+        extra = [int(time.time())] if self.semilla is None else []
+        rng = np.random.default_rng([C.SEMILLA if self.semilla is None else self.semilla, info.id if info else 0] + extra)
         voces = [f() for f, _ in self.fuentes_voz]     # se crean dentro de cada proceso
         pesos = np.array([p for _, p in self.fuentes_voz], float)
         ruidos = datos.listar_ruido_publico(self.particion_ruido)
@@ -56,22 +57,34 @@ def predecir(modelo, X, device, lote=128):
     return np.concatenate(out)
 
 
-def entrenar(fuentes_voz, pasos, destino, device, inicial=None, tasa=C.TASA_APRENDIZAJE, n_val=40, crear=CRNN):
+def entrenar(fuentes_voz, pasos, destino, device, inicial=None, tasa=C.TASA_APRENDIZAJE, n_val=40, crear=CRNN,
+             semilla=None, estable=False, voz_val=None):
+    """estable=True (estudio de robustez): tasa de aprendizaje con decaimiento coseno y gradiente acotado.
+    semilla fija la inicialización y el orden de las mezclas. voz_val: fuente de voz para validar
+    (por defecto, LibriSpeech dev-clean)."""
+    if semilla is not None:
+        torch.manual_seed(semilla)
     modelo = crear().to(device)
     if inicial is not None:
         modelo.load_state_dict(torch.load(inicial, map_location=device, weights_only=True))
     print(f"{type(modelo).__name__}: {parametros(modelo):,} parámetros; {pasos} pasos en {device}")
-    cargador = DataLoader(Mezclas(fuentes_voz), batch_size=C.LOTE, num_workers=C.TRABAJADORES,
+    cargador = DataLoader(Mezclas(fuentes_voz, semilla=semilla), batch_size=C.LOTE, num_workers=C.TRABAJADORES,
                           persistent_workers=C.TRABAJADORES > 0)
-    Xv, Yv, _ = conjunto_fijo(datos.FuentesPublicas("validacion"), "validacion", n_val, C.SEMILLA + 1)
+    Xv, Yv, _ = conjunto_fijo(voz_val or datos.FuentesPublicas("validacion"), "validacion", n_val, C.SEMILLA + 1)
     opt = torch.optim.Adam(modelo.parameters(), lr=tasa)
+    plan = torch.optim.lr_scheduler.CosineAnnealingLR(opt, pasos, eta_min=tasa * 0.05) if estable else None
     perdida = torch.nn.BCEWithLogitsLoss()
     mejor, historia, t0 = -1.0, [], time.time()
     for paso, (x, y) in enumerate(cargador, start=1):
         modelo.train()
         x, y = x.to(device), y.to(device)
         l = perdida(modelo(x), y)
-        opt.zero_grad(); l.backward(); opt.step()
+        opt.zero_grad(); l.backward()
+        if estable:
+            torch.nn.utils.clip_grad_norm_(modelo.parameters(), 5.0)
+        opt.step()
+        if plan is not None:
+            plan.step()
         if paso % C.PASOS_VALIDACION == 0 or paso == pasos:
             m = metricas_binarias(Yv.ravel(), predecir(modelo, Xv, device).ravel())
             historia.append({"paso": paso, "perdida": l.item(), **m})

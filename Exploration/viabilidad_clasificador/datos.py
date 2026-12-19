@@ -118,7 +118,8 @@ class FuentesPublicas:
 class FuentesPropias:
     """Voz limpia propia (AT2020, remuestreada a 16 kHz) desde la caché de preparar_voz_propia()."""
 
-    def __init__(self, codigos):
+    def __init__(self, codigos, modo_etiqueta="fina"):
+        self.modo_etiqueta = modo_etiqueta     # ver etiquetas_de_trabajo()
         idx = pd.read_csv(C.CACHE / "voz_propia.csv")
         self.idx = idx[idx["codigo"].isin(codigos)].reset_index(drop=True)
         if self.idx.empty:
@@ -146,11 +147,13 @@ def generar_ejemplo(rng, voz, ruidos, snr_db=None, tipo=None):
     sobre ruido. Devuelve (mezcla, etiquetas por cuadro, limpia)."""
     n = int(C.SEG_S * C.FS)
     limpia = np.zeros(n, np.float32)
+    tramo = None
     if rng.random() > 0.1:            # 10 % de los ejemplos sin voz
         largo = int(rng.uniform(0.25, 1.0) * n)
         v = voz.voz_recorte(largo, rng)
         ini = int(rng.integers(0, n - len(v) + 1))
         limpia[ini:ini + len(v)] = v / rms(v) * 0.05
+        tramo = (ini, ini + len(v))
     etiquetas = etiquetas_desde_limpia(limpia)
     if tipo is None:
         tipo = rng.choice(list(C.TIPOS_RUIDO), p=list(C.TIPOS_RUIDO.values()))
@@ -164,7 +167,30 @@ def generar_ejemplo(rng, voz, ruidos, snr_db=None, tipo=None):
     pico = np.abs(mezcla).max()
     if pico > 0.99:
         mezcla = mezcla / pico * 0.99
+    modo = getattr(voz, "modo_etiqueta", "fina")
+    if modo != "fina":    # el SNR se fijó con la etiqueta fina (la verdadera); solo cambia lo que ve el modelo
+        etiquetas = etiquetas_de_trabajo(modo, len(etiquetas), tramo, rng, etiquetas)
     return mezcla.astype(np.float32), etiquetas, limpia
+
+
+def etiquetas_de_trabajo(modo, n_cuadros, tramo, rng, fina):
+    """Etiquetas de menor calidad, para medir cuánto importa etiquetar con minucia (estudio de robustez).
+    gruesa:  todo el tramo de voz es habla, con sus pausas (como frases.csv sin revisar).
+    desfase: gruesa, con el inicio y el fin del tramo corridos al azar hasta 0.3 s.
+    errores: gruesa, y en el 10 % de los ejemplos un pedazo de 0.5 a 2 s con la etiqueta invertida."""
+    t = np.arange(n_cuadros) * C.HOP / C.FS
+    y = np.zeros(n_cuadros, np.int8)
+    if tramo is not None:
+        a, b = tramo[0] / C.FS, tramo[1] / C.FS
+        if modo == "desfase":
+            a, b = a + rng.uniform(-0.3, 0.3), b + rng.uniform(-0.3, 0.3)
+        y[(t >= a) & (t < b)] = 1
+    if modo == "errores" and rng.random() < 0.1:
+        largo = rng.uniform(0.5, 2.0)
+        a = rng.uniform(0, max(t[-1] - largo, 0))
+        sel = (t >= a) & (t < a + largo)
+        y[sel] = 1 - y[sel]
+    return y
 
 # ---------------------------------------------------------------- sesiones propias
 
