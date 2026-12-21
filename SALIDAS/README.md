@@ -17,6 +17,8 @@ en `SALIDAS/<tema>/`, nunca suelto en la raíz de `SALIDAS/`. Subcarpetas actual
 | Subcarpeta | Qué guarda | Script |
 |:--|:--|:--|
 | `base_de_datos/` | Figuras de avance de la base de voz (participantes por edad y grupo de edad, y duración de tramo por tipo de habla) | `Exploration/Clasificador/estadisticas_audios.py` |
+| `filtro_pasa_altas/` | F0 de cada participante frente a los cortes candidatos del pasa-altas: tabla, figura y tramos con voz grave para escuchar (Obj. 3, diagnóstico) | `Avances/obj3_base_de_datos/f0_participantes.py` |
+| `revision_detectores/` | Resumen de los avisos de los detectores por sesión y por corte del pasa-altas (Obj. 3, diagnóstico para la revisión) | `Avances/obj3_base_de_datos/detectores.py` |
 | `Escorpiones_estadistica/` | Error de proyección y figuras para el asesor (Obj. 1) | `Exploration/Geometria_estadistica/exportar_error_proyeccion.py` |
 | `geometria/` | Figuras de las patas por modo (pares y espejo), y por especie si se filtra (Obj. 1) | `Exploration/Geometria_estadistica/estadistica_imagenes.py` |
 | `tesina_word/` | Versión `.docx` de la tesina para revisión (Turnitin), generada con pandoc; prueba del 2026-12-16, todavía sin script en el repo | Pandoc, a mano (`Escrito/PLANTILLA.md`, P32) |

@@ -1,0 +1,14 @@
+{
+  "sesion": "P01_20261128_151552",
+  "estado": "en_revision",
+  "historial": [
+    {
+      "estado": "en_revision",
+      "quien": "arturo",
+      "fecha": "2026-12-18T16:00:55"
+    }
+  ],
+  "corte_hz": 100,
+  "normalizacion": "sesion",
+  "version": 2
+}

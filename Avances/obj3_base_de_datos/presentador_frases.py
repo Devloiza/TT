@@ -76,7 +76,7 @@ Uso:
   python Avances/obj3_base_de_datos/presentador_frases.py              sesión normal
   python Avances/obj3_base_de_datos/presentador_frases.py --listar     lista los dispositivos de entrada
   python Avances/obj3_base_de_datos/presentador_frases.py --prueba     recorrido corto y automático, sin participante
-  Opciones: --dispositivo N (índice de --listar), --sin-audio (no graba; para probar la pantalla),
+  Opciones: --dispositivo N (índice de --listar), --sin-audio (no graba; para probar la pantalla; se guarda como P00),
             --ninos (sesión de prueba P00 de niños, sin preguntarlo; p. ej. con --prueba)
 """
 import argparse
@@ -1267,7 +1267,7 @@ def main():
     p.add_argument("--dispositivo", type=int, default=None,
                    help="índice del dispositivo de entrada (si no se da, se elige en la consola)")
     p.add_argument("--prueba", action="store_true", help="recorrido corto y automático")
-    p.add_argument("--sin-audio", action="store_true", help="no graba (solo prueba la pantalla)")
+    p.add_argument("--sin-audio", action="store_true", help="no graba (solo prueba la pantalla); se guarda como P00")
     p.add_argument("--ninos", action="store_true", help="en una sesión de prueba (P00), usar la sesión de niños")
     a = p.parse_args()
     if a.listar:
@@ -1304,6 +1304,11 @@ def main():
     print(f"Las sesiones se guardan en {CARPETA_SALIDA}")
     if a.prueba:
         datos = dict(datos_prueba(a.ninos), notas="recorrido de prueba")
+    elif a.sin_audio:
+        # Sin grabación no hay sesión real: se guarda como P00 para no gastar un código. Una prueba de pantalla con
+        # código real se quedó con un P02 y obligó a renumerar las carpetas a mano (2026-11-28; detectado el 2026-12-18)
+        print(f"Sin audio: se guarda como sesión de prueba ({CODIGO_PRUEBA}) y no gasta un código.")
+        datos = dict(datos_prueba(a.ninos), notas="prueba de pantalla, sin audio")
     else:
         datos = pedir_datos(True if a.ninos else None)
     if entrada:

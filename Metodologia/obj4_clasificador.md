@@ -34,7 +34,7 @@ Las sesiones están en `Descargas/BD_VOZ/<código>_<fecha>/`, fuera del repo y d
 | Archivo | Contenido |
 |:--|:--|
 | `audio.wav` | Una sola toma continua, 48 kHz y 24 bits, del AT2020 |
-| `frases.csv` | Inicio y fin de cada tramo (s, en el reloj del audio), con su `tipo`, su `estilo` y las marcas `marcada`, `interrumpida` y `repetida` ([`obj3_base_de_datos.md` §4.5](obj3_base_de_datos.md#45-programa-de-presentación-explorationprueba_bdpresentador_frasespy)) |
+| `frases.csv` | Inicio y fin de cada tramo (s, en el reloj del audio), con su `tipo`, su `estilo` y las marcas `marcada`, `interrumpida` y `repetida` ([`obj3_base_de_datos.md` §4.5](obj3_base_de_datos.md#45-programa-de-presentación-avancesobj3_base_de_datospresentador_frasespy)) |
 | `sesion.json` | Datos de la persona (código, edad, `grupo_edad`, sexo), lugar, ritmo y eventos |
 
 **Al 2026-12-10:** 28 participantes (P01–P28). Las sesiones P00 son de prueba y no cuentan.
@@ -50,7 +50,7 @@ Lo que **todavía no hay:**
 
 - los ruidos por categoría (estacionario, fluctuante, impulsivo, babble, tonal), con el AT2020 y con el arreglo ([`obj3_base_de_datos.md` §5](obj3_base_de_datos.md#5-ruido));
 - la re-grabación con el arreglo y las mezclas a SNR controlado ([`obj3_base_de_datos.md` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo));
-- el etiquetado fino en tres clases (habla activa, pausa dentro del habla y silencio largo; [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)), cuya herramienta está pendiente.
+- el etiquetado fino en tres clases (habla activa, pausa dentro del habla y silencio largo; [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)), con herramienta programada (2026-12-18, [`obj3` §4.9](obj3_base_de_datos.md#49-herramienta-de-revisión-avancesobj3_base_de_datosrevisor_sesionespy)), pero sin sesiones revisadas todavía.
 
 Por eso, con solo grabaciones propias, la clase "ruido" de la primera versión sale únicamente del ruido del cubículo o del auto durante las sesiones.
 
@@ -79,7 +79,7 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 | Opción | A favor | En contra |
 |:--|:--|:--|
 | Automáticas, de `frases.csv` | Ya existen; crecen solas con cada sesión | Gruesas: las pausas dentro de un tramo quedan como habla |
-| Manuales, en tres clases | Finas; son las que pide [`obj3` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) | Lentas; falta elegir la herramienta |
+| Manuales, en tres clases | Finas; son las que pide [`obj3` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) | Lentas; la herramienta ya está programada (2026-12-18), pero no hay sesiones revisadas |
 | Automáticas ahora, manuales después | El flujo se prueba ya y mejora sin cambiar de estructura | Los resultados con etiquetas gruesas no se comparan directamente con los de etiquetas finas |
 
 También falta decidir qué hacer con la voz del conductor y con los tramos marcados, interrumpidos o repetidos: descartarlos, o usarlos en alguna clase.
