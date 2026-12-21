@@ -19,7 +19,7 @@
   - `XBiblioteca.bib`: la bibliografía.
 - **Formato:** `upiita.cls` y `configuracion/upiitatesis.sty`.
 - **Compilar:** con LaTeX Workshop (latexmk). [`tesina/latexmkrc`](tesina/latexmkrc) agrega la regla que genera la nomenclatura; sin ella esa página sale vacía. En cada máquina hace falta MiKTeX y Strawberry Perl, que `latexmk` necesita (detalle en [`PLANTILLA.md`](PLANTILLA.md) §5).
-- **Versión Word (Turnitin):** en prueba con pandoc; la decisión entre LaTeX y Word está pendiente ([`PLANTILLA.md`](PLANTILLA.md) §5).
+- **Versión Word (Turnitin):** la tesina sigue en LaTeX; se envía el PDF y se ofrece un `.docx` sin formato, generado con pandoc al entregar, solo para Turnitin (decisión del autor, 2026-12-18; [`PLANTILLA.md`](PLANTILLA.md) §5).
 
 **Qué se puede modificar** (decisión del autor, 2026-10-27):
 - **Contenido sí:** todo el texto normal.
