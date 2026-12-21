@@ -2,7 +2,7 @@
 
 > **Objetivo específico 4** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): elaborar un modelo de clasificación entre señales de habla y ruido a partir de la base de datos propuesta.
 
-**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Todavía sin código. El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
+**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Todavía sin código del autor; hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
 
 **Autoría:** el diseño, las decisiones y el código son de los autores. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
@@ -19,7 +19,7 @@
 | C4 | El sistema se evalúa con SNR de entrada de −5 a 10 dB | Al integrarse (Obj. 6), el clasificador tendrá que funcionar en ese rango |
 | Gantt, meta 10 | "Clasificación de voz y ruido", 3 semanas, en TT2 ([`CONTEXTO.md` §3.3](../CONTEXTO.md#33-correspondencia-con-el-gantt-tabla-2-del-protocolo)) | La preparación adelanta trabajo de esa meta |
 
-**Propuesta del equipo (2026-11-15), no exigida por el protocolo:** explorar una arquitectura tipo GTCRN ([`CONTEXTO.md` §4.2](../CONTEXTO.md#42-post-filtro-neuronal-de-un-canal-tipo-gtcrn-después-del-beamforming)), implementada y entrenada por el equipo. GTCRN es una red de **mejora** de voz. Derivar de su máscara la decisión habla/ruido es una hipótesis por validar.
+**Arquitectura (decisión del autor, 2026-12-19), no exigida por el protocolo:** tipo GTCRN ([`CONTEXTO.md` §4.2](../CONTEXTO.md#42-post-filtro-neuronal-de-un-canal-tipo-gtcrn-después-del-beamforming)) con una salida de clasificación por cuadro, implementada y entrenada por el equipo (§4.4). GTCRN es una red de **mejora** de voz; usar su máscara como detector se descartó en el prototipo de viabilidad (§8).
 
 ## 2. Idea de trabajo (decisión del autor, 2026-11-30)
 
@@ -34,7 +34,7 @@ Las sesiones están en `Descargas/BD_VOZ/<código>_<fecha>/`, fuera del repo y d
 | Archivo | Contenido |
 |:--|:--|
 | `audio.wav` | Una sola toma continua, 48 kHz y 24 bits, del AT2020 |
-| `frases.csv` | Inicio y fin de cada tramo (s, en el reloj del audio), con su `tipo`, su `estilo` y las marcas `marcada`, `interrumpida` y `repetida` ([`obj3_base_de_datos.md` §4.5](obj3_base_de_datos.md#45-programa-de-presentación-explorationprueba_bdpresentador_frasespy)) |
+| `frases.csv` | Inicio y fin de cada tramo (s, en el reloj del audio), con su `tipo`, su `estilo` y las marcas `marcada`, `interrumpida` y `repetida` ([`obj3_base_de_datos.md` §4.5](obj3_base_de_datos.md#45-programa-de-presentación-avancesobj3_base_de_datospresentador_frasespy)) |
 | `sesion.json` | Datos de la persona (código, edad, `grupo_edad`, sexo), lugar, ritmo y eventos |
 
 **Al 2026-12-10:** 28 participantes (P01–P28). Las sesiones P00 son de prueba y no cuentan.
@@ -50,7 +50,7 @@ Lo que **todavía no hay:**
 
 - los ruidos por categoría (estacionario, fluctuante, impulsivo, babble, tonal), con el AT2020 y con el arreglo ([`obj3_base_de_datos.md` §5](obj3_base_de_datos.md#5-ruido));
 - la re-grabación con el arreglo y las mezclas a SNR controlado ([`obj3_base_de_datos.md` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo));
-- el etiquetado fino en tres clases (habla activa, pausa dentro del habla y silencio largo; [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)), cuya herramienta está pendiente.
+- el etiquetado fino en tres clases (habla activa, pausa dentro del habla y silencio largo; [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)), con herramienta programada (2026-12-18, [`obj3` §4.9](obj3_base_de_datos.md#49-herramienta-de-revisión-avancesobj3_base_de_datosrevisor_sesionespy)), pero sin sesiones revisadas todavía.
 
 Por eso, con solo grabaciones propias, la clase "ruido" de la primera versión sale únicamente del ruido del cubículo o del auto durante las sesiones.
 
@@ -79,20 +79,30 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 | Opción | A favor | En contra |
 |:--|:--|:--|
 | Automáticas, de `frases.csv` | Ya existen; crecen solas con cada sesión | Gruesas: las pausas dentro de un tramo quedan como habla |
-| Manuales, en tres clases | Finas; son las que pide [`obj3` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) | Lentas; falta elegir la herramienta |
+| Manuales, en tres clases | Finas; son las que pide [`obj3` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) | Lentas; la herramienta ya está programada (2026-12-18), pero no hay sesiones revisadas |
 | Automáticas ahora, manuales después | El flujo se prueba ya y mejora sin cambiar de estructura | Los resultados con etiquetas gruesas no se comparan directamente con los de etiquetas finas |
 
 También falta decidir qué hacer con la voz del conductor y con los tramos marcados, interrumpidos o repetidos: descartarlos, o usarlos en alguna clase.
 
+**Lo que mostró el prototipo de viabilidad (2026-12-19; sus cifras no son del TT):**
+
+- Dentro de un tramo de voz de `frases.csv`, solo cerca de la mitad de los cuadros tiene habla: el resto son pausas y el silencio antes y después de leer.
+- Ajustar con la voz propia usando el tramo entero como habla **empeoró** al modelo base, sobre todo con el ruido del lugar: aprende que el silencio del cuarto es habla. Correr los límites o meter errores encima de eso añadió poco daño.
+- Ajustar con una etiqueta fina **mejoró** al modelo base. Esa etiqueta fina fue automática: un cuadro es habla si la energía de la voz (grabada de cerca) está a menos de 40 dB de su máximo y a más de 6 dB sobre la mediana del piso de ruido de su sesión, medido en el `silencio_referencia`. Es una opción más para decidir aquí; elegirla es decisión del autor.
+- Para cualquier etiqueta automática hace falta que cada tramo de voz sea de la persona (sin conductor ni otras voces) y que cada sesión tenga un silencio de referencia limpio. Eso es lo que revisa el revisor de sesiones del Obj. 3.
+
 ### 4.4 Tipo de modelo
+
+**Decidido el 2026-12-19 (§7):** tipo GTCRN con salida de clasificación por cuadro. Se conservan sus bandas ERB, su codificador (convoluciones agrupadas con atención temporal) y sus dos GRU agrupados de doble vía (DPGRNN); en lugar del decodificador y la máscara, una capa de salida da la probabilidad de habla por cuadro. Razón del autor: es más robusta con SNR muy baja.
+
+Queda pendiente la inicialización:
 
 | Opción | A favor | En contra |
 |:--|:--|:--|
-| Derivado de GTCRN (propuesta del 2026-11-15) | Es la propuesta del equipo; la misma red podría servir después como post-filtro ([`CONTEXTO.md` §4.2](../CONTEXTO.md#42-post-filtro-neuronal-de-un-canal-tipo-gtcrn-después-del-beamforming), extensión) | Es una red de mejora, no un clasificador: que su máscara sirva para decidir habla/ruido está por validar. Necesita mucho volumen (R11) |
-| Clasificador clásico sobre características (p. ej. coeficientes cepstrales o energías por banda, con un modelo lineal, de árboles o una máquina de vectores de soporte) | Entrena con pocos datos; fácil de interpretar y de explicar en la tesina | Se queda corto con ruidos parecidos a la voz (babble, hablante competidor) |
-| Red pequeña sobre el espectrograma (convolucional o recurrente) | Punto medio en capacidad | Necesita más datos que el clásico; más decisiones de entrenamiento |
+| Con los pesos publicados de GTCRN (DNS3) | En el prototipo fue la versión estable entre semillas y la que mejor resistió el ruido del lugar y el nivel bajo | Son pesos entrenados por terceros: se declara como tal ([`CONTEXTO.md` §4.2](../CONTEXTO.md#42-post-filtro-neuronal-de-un-canal-tipo-gtcrn-después-del-beamforming)). Es la más sensible a etiquetas gruesas (§4.3) |
+| Preentrenamiento propio (desde cero, con bases públicas) | Todo el entrenamiento es del equipo, que es lo preferido | En el prototipo, desde cero no superó a la red convolucional-recurrente de referencia y dependió más de la semilla. Necesita volumen (R11) |
 
-Las opciones no se excluyen: uno simple puede servir de referencia para el otro.
+Sugerencia de Claude, por decidir: conservar una red convolucional-recurrente pequeña como referencia con la misma interfaz, para comparar las dos por STOI en el sistema integrado y no solo por la exactitud del clasificador.
 
 ### 4.5 Partición mientras hay pocas personas
 
@@ -110,8 +120,29 @@ Por decidir. Con clases desbalanceadas (hay mucha más voz que silencio en una s
 ### 4.7 Entorno y lugar del código
 
 - **Carpeta:** [`Exploration/Clasificador/`](../Exploration/Clasificador/README.md).
-- **Librería de aprendizaje** (p. ej. scikit-learn o PyTorch): por decidir; depende de §4.4. Al decidirse, se agrega a `requirements.txt`.
+- **Entorno:** solo el venv `tt` del proyecto, sin entornos aparte (decisión del autor, 2026-12-19). Al terminar, se reportan todas las librerías que usa el clasificador.
+- **Librería de aprendizaje:** PyTorch (decisión del autor, 2026-12-16, por recomendación de Claude). Se instala aparte, no desde `requirements.txt`: la versión para la GPU de la laptop (RTX serie 50) necesita CUDA 12.8 y su propio índice (`pip install torch --index-url https://download.pytorch.org/whl/cu128`). En una máquina sin GPU basta `pip install torch`.
 - **Salidas** (modelos entrenados, gráficas): en `SALIDAS/<tema>/`, que no se versiona; las figuras de avance de la base, en `SALIDAS/base_de_datos/`.
+
+### 4.8 Uso de la salida en el sistema
+
+**Idea del autor (2026-12-19):** clasificar la señal de cada micrófono para saber cuál o cuáles reciben el habla principal y, de ahí, la posición de la persona y la orientación del arreglo. Todos los micrófonos captan voz; quedarse con el más fuerte podría apuntar al ruido. La idea cuenta con la **sombra acústica**: un cuerpo entre micrófonos bloquea el camino directo del sonido hacia los del lado opuesto a la fuente.
+
+Lo que hay que tener en cuenta:
+
+- **Sin sombra, los micrófonos casi no se distinguen por nivel** ([`CONTEXTO.md` R10](../CONTEXTO.md#5-riesgos-conocidos)): con $R = 17$ cm, la diferencia es de ~1 a 3 dB, del orden de la tolerancia entre micrófonos MEMS. En el prototipo, la exactitud del clasificador cambió entre 0.2 y 1 punto por cada dB de SNR, así que sin sombra los canales darían casi la misma salida.
+- **La sombra depende de la frecuencia.** Un cuerpo atenúa sobre todo las longitudes de onda comparables o menores que él; las más largas lo rodean por difracción. Por ejemplo, 17 cm es la longitud de onda de unos 2 kHz: un cuerpo de ese tamaño da sombra clara en las frecuencias altas de la voz y poca en las bajas. El tamaño real lo fija la geometría del Obj. 1.
+- **Voces como ruido:** si el ruido son otras personas hablando, el clasificador también las marca como habla (fue su falla en el prototipo). Hace falta una regla para el hablante objetivo.
+
+| Opción | Cómo | A favor | En contra |
+|:--|:--|:--|:--|
+| A. Clasificación por micrófono (idea del autor) | Un clasificador por canal; los canales con más habla dan la dirección | Directa; aprovecha la sombra del cuerpo | Depende de que la sombra dé diferencias mayores que la tolerancia entre micrófonos |
+| B. Clasificación en el tiempo y dirección por TDOA | El clasificador decide qué cuadros tienen habla; la dirección se estima por diferencias de tiempo (GCC-PHAT o SRP) solo en esos cuadros | La dirección sale del tiempo de llegada (R10); los cuadros de solo ruido no votan | No resuelve cuadros donde voz y ruido suenan a la vez |
+| C. Como B, por tiempo y frecuencia | Una salida por cuadro y frecuencia pondera cada frecuencia del GCC-PHAT | Localiza la voz aunque el ruido sea más fuerte en conjunto | Requiere entrenar una salida por frecuencia |
+
+Las opciones se pueden combinar: A puede apoyarse en la sombra y B dar la dirección fina.
+
+**Medición propuesta antes de decidir:** con el arreglo real y `monitor_8LR.py`, grabar a una persona en un ángulo conocido con ruido desde otro, y comparar entre los 8 canales el nivel por banda y la salida del clasificador. Si las diferencias son sistemáticas y mayores que la variación entre micrófonos, A es viable con la geometría elegida. La misma medición sirve para R10 y el Obj. 1.
 
 ## 5. Procedimiento
 
@@ -131,11 +162,27 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 |:--|:--|
 | 2026-11-15 | Explorar una arquitectura tipo GTCRN, implementada y entrenada por el equipo ([`CONTEXTO.md` §3.4](../CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance)). Trabajo a 16 kHz y partición híbrida, decididas para la base ([`obj3` §7](obj3_base_de_datos.md#7-decisiones-del-autor)) |
 | 2026-11-30 | Preparar el Obj. 4 en paralelo con el Obj. 3: un flujo que se entrena con lo que haya y se reentrena conforme crece la base. La primera versión, solo con grabaciones propias |
+| 2026-12-16 | Librería de aprendizaje: PyTorch (§4.7). Pedir un prototipo de viabilidad del clasificador (§8), con bases públicas en inglés primero |
+| 2026-12-19 | Entorno: solo el venv `tt`; al terminar, reportar todas las librerías usadas (§4.7) |
+| 2026-12-19 | Tipo de modelo: tipo GTCRN con salida de clasificación, con sus GRU agrupados (§4.4), por su robustez con SNR muy baja. Uso de la salida: idea de clasificar por micrófono apoyada en la sombra acústica de un cuerpo (§4.8), por medir |
 
 ## 8. Pendientes y limitaciones
 
 - [ ] Las decisiones de §4.
 - [ ] Agregar las bases públicas (D7) y las grabaciones con el arreglo, cuando existan.
+- [x] Conclusión del prototipo de viabilidad (Claude, a petición del autor; 2026-12-16 a 2026-12-19). Vivió en la rama `claude/viabilidad-clasificador`, que no se fusionó a `main` (eliminada el 2026-12-19, ver abajo); sus cifras no son del TT. **Conclusión: viable.**
+  - Una red pequeña entrenada con LibriSpeech y MUSAN separa habla de ruido de −5 a 10 dB, se transfiere a la voz propia y funciona en las sesiones reales. Supera con claridad a un detector de energía con los 28 participantes y con 5 semillas de entrenamiento (no es azar).
+  - La máscara de GTCRN preentrenada no sirve como detector: en las sesiones marca casi todo como habla.
+  - La arquitectura de GTCRN con salida de clasificación iguala a una red convolucional-recurrente de −5 a 10 dB y la supera con SNR muy baja (−15 y −10 dB) y en las sesiones reales. Inicializada con DNS3 es más estable que desde cero.
+  - Resiste la reverberación, el nivel de entrada y un pasa-altas de 100 Hz. Falla cuando el ruido son voces de otras personas (también son habla) y con banda telefónica.
+  - Etiquetas: lo que mostró va en §4.3.
+  - Costo: unos 0.2 ms por cuadro de 16 ms con un hilo de la laptop; en la Raspberry Pi no se midió.
+- [ ] Inicialización de la red (§4.4).
+- [ ] Medir la sombra acústica con el arreglo (§4.8) y decidir cómo se usa la salida.
+- [ ] Regla para el hablante objetivo cuando el ruido son voces (§4.8).
+- [ ] Medir el costo en la Raspberry Pi, si el clasificador corre ahí.
+- [ ] Al terminar, reportar todas las librerías que usa el clasificador (§4.7), incluido PyTorch, que hoy se instala fuera de `requirements.txt`.
+- [x] Prototipo eliminado el 2026-12-19: rama `claude/viabilidad-clasificador` (local y remota), su copia de trabajo, la copia de la voz en Descargas, los modelos entrenados y el entorno `~/.venvs/tt-viab` ([`REGISTRO_IA.md`](../REGISTRO_IA.md)). Quedan, sin versionar, sus tablas y figuras en `SALIDAS/viabilidad_clasificador/` (sin voz).
 - **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio.
 - **Limitación de la primera versión:** el único ruido es el del lugar de grabación (§3).
 
