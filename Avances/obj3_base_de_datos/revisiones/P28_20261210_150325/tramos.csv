@@ -1,0 +1,139 @@
+fila_frases,tipo,estilo,texto,inicio_s,fin_s,estado,revisado,nota,autor,fecha
+0,conductor,,,29.121,79.659,valido,0,,arturo,2026-12-18T16:06:31
+1,silencio_referencia,,,79.893,109.909,valido,0,,frases.csv,2026-12-18T16:03:45
+2,conductor,,,110.549,144.619,valido,0,,frases.csv,2026-12-18T16:03:45
+3,conductor,,,149.973,169.237,valido,0,,frases.csv,2026-12-18T16:03:45
+4,calibracion,normal,Hoy hace un día muy bonito para salir.,169.6,173.44,valido,0,,frases.csv,2026-12-18T16:03:45
+5,calibracion,normal,Mi hermana compró pan en la tienda de la esquina.,173.44,176.725,valido,0,,frases.csv,2026-12-18T16:03:45
+6,calibracion,normal,El perro duerme debajo de la mesa.,176.725,179.413,valido,0,,frases.csv,2026-12-18T16:03:45
+7,calibracion,normal,Por la mañana tomo un vaso de agua.,179.413,182.272,valido,0,,frases.csv,2026-12-18T16:03:45
+8,calibracion,normal,La escuela está cerca del parque grande.,182.272,185.28,valido,0,,frases.csv,2026-12-18T16:03:45
+9,calibracion,normal,Ayer vimos una película en la casa de mi tío.,185.28,188.757,valido,0,,frases.csv,2026-12-18T16:03:45
+10,calibracion,normal,El camión llegó tarde por el tráfico.,188.757,191.573,valido,0,,frases.csv,2026-12-18T16:03:45
+11,calibracion,normal,Me gusta escuchar música en las tardes.,191.573,194.261,valido,0,,frases.csv,2026-12-18T16:03:45
+12,calibracion,normal,La maestra escribió la fecha en el pizarrón.,194.261,197.205,valido,0,,frases.csv,2026-12-18T16:03:45
+13,calibracion,normal,Vamos a comer tacos el fin de semana.,197.205,200.043,valido,0,,frases.csv,2026-12-18T16:03:45
+14,conductor,,,201.109,216.619,valido,0,,frases.csv,2026-12-18T16:03:45
+15,frase,normal,Las piedras falsas brillan y cuestan poco.,216.896,220.181,valido,0,,frases.csv,2026-12-18T16:03:45
+16,frase,normal,"Si vuela de noche, pierde menos tiempo.",222.187,225.472,valido,0,,frases.csv,2026-12-18T16:03:45
+17,frase,normal,Corta la tela de oro en cintas finas.,227.477,231.04,valido,0,,frases.csv,2026-12-18T16:03:45
+18,frase,normal,La razón y la acción no son lo mismo.,233.024,236.309,valido,0,,frases.csv,2026-12-18T16:03:45
+19,frase,normal,Mueve su bolso mientras anda por la calle.,238.315,241.877,valido,0,,frases.csv,2026-12-18T16:03:45
+20,frase,normal,Pegó en la cara al otro hombre con un guante.,243.861,247.979,valido,0,,frases.csv,2026-12-18T16:03:45
+21,frase,normal,El ladrón dejó varias pruebas del robo.,249.984,253.269,valido,0,,frases.csv,2026-12-18T16:03:45
+22,frase,normal,Sale mucha agua por el tubo de la calle.,255.275,259.093,valido,0,,frases.csv,2026-12-18T16:03:45
+23,frase,normal,Gira el grifo y deja correr el agua.,261.099,264.661,valido,0,,frases.csv,2026-12-18T16:03:45
+24,frase,normal,Una torre de piedras se puede tirar fácil.,266.667,270.485,valido,0,,frases.csv,2026-12-18T16:03:45
+25,frase,normal,La chica era buena con toda la gente de la tienda.,277.504,282.155,valido,0,,frases.csv,2026-12-18T16:03:45
+26,frase,normal,Una risa falsa se oyó en el salón de actos.,284.16,288.533,valido,0,,frases.csv,2026-12-18T16:03:45
+27,frase,normal,La yegua llegó en primer lugar a la meta.,290.539,294.379,valido,0,,frases.csv,2026-12-18T16:03:45
+28,frase,normal,Compró unas botas por cinco pesos menos.,296.363,299.925,valido,0,,frases.csv,2026-12-18T16:03:45
+29,frase,normal,La niña habla francés muy bien.,301.931,304.405,valido,0,,frases.csv,2026-12-18T16:03:45
+30,frase,normal,El viejo reloj de la pared marca las once.,306.389,310.229,valido,0,,frases.csv,2026-12-18T16:03:45
+31,frase,normal,El hábil ratón salta sobre el gato que duerme.,312.235,316.331,valido,0,,frases.csv,2026-12-18T16:03:45
+32,frase,normal,La luz del porche se fundió anoche.,318.336,321.344,valido,0,,frases.csv,2026-12-18T16:03:45
+33,frase,normal,El aire frío pasa a través de la capa.,323.349,327.189,valido,0,,frases.csv,2026-12-18T16:03:45
+34,frase,normal,Lo mejor es coser ambos bordes rectos.,329.173,332.48,valido,0,,frases.csv,2026-12-18T16:03:45
+35,frase,normal,Cada mes entran a robar en la tienda.,339.477,342.763,valido,0,,frases.csv,2026-12-18T16:03:45
+36,frase,normal,El niño rompió el vaso y tiró el agua.,344.768,348.608,valido,0,,frases.csv,2026-12-18T16:03:45
+37,frase,normal,Un viaje en barco es más lento que en avión.,350.592,354.432,valido,0,,frases.csv,2026-12-18T16:03:45
+38,frase,normal,Este jugo sabe mejor que otros.,356.437,359.445,valido,0,,frases.csv,2026-12-18T16:03:45
+39,frase,normal,Pon la pieza aquí sin decir nada.,361.451,364.736,valido,0,,frases.csv,2026-12-18T16:03:45
+40,frase,normal,Con los palos finos se hace mejor el fuego.,366.72,370.56,valido,0,,frases.csv,2026-12-18T16:03:45
+41,frase,normal,Los libros suelen tener tapa dura.,372.565,375.573,valido,0,,frases.csv,2026-12-18T16:03:45
+42,frase,normal,La piel de la fruta se corta en tiras anchas.,377.579,381.419,valido,0,,frases.csv,2026-12-18T16:03:45
+43,frase,normal,El chico usó el cebo para pescar truchas.,383.403,387.243,valido,0,,frases.csv,2026-12-18T16:03:45
+44,frase,normal,Una gota de leche cayó por el borde de la mesa.,389.248,393.899,valido,0,,frases.csv,2026-12-18T16:03:45
+45,frase,normal,Mira lo que hace la mujer en esa tienda.,400.917,404.736,valido,0,,frases.csv,2026-12-18T16:03:45
+46,frase,normal,No es fácil ver el fondo del pozo.,406.741,409.749,valido,0,,frases.csv,2026-12-18T16:03:45
+47,frase,normal,El tubo nuevo se rompió en tres partes.,411.755,415.04,valido,0,,frases.csv,2026-12-18T16:03:45
+48,frase,normal,Limpia las botas antes de entrar en casa.,417.045,420.608,valido,0,,frases.csv,2026-12-18T16:03:45
+49,frase,normal,Se talló una larga lista de nombres en la base.,422.592,426.987,valido,0,,frases.csv,2026-12-18T16:03:45
+50,frase,normal,El niño sacó la lengua al otro como burla.,428.971,433.088,valido,0,,frases.csv,2026-12-18T16:03:45
+51,frase,normal,Le gusta decir cosas feas de la gente.,435.093,438.656,valido,0,,frases.csv,2026-12-18T16:03:45
+52,frase,normal,"En el cuento, la chica besa una rana verde.",440.64,444.757,valido,0,,frases.csv,2026-12-18T16:03:45
+53,frase,normal,La mejor forma de unir las hojas es con grapas.,446.763,450.859,valido,0,,frases.csv,2026-12-18T16:03:45
+54,frase,normal,"Dilo poco a poco, que quede claro.",452.864,456.149,valido,0,,frases.csv,2026-12-18T16:03:45
+55,frase,normal,Llene el frasco de cristal con crema densa.,463.168,466.731,valido,0,,frases.csv,2026-12-18T16:03:45
+56,frase,normal,Se nota un buen olor a mar en el aire.,468.736,472.299,valido,0,,frases.csv,2026-12-18T16:03:45
+57,frase,normal,No es fácil tener una tierra fértil sin agua.,474.283,478.4,valido,0,,frases.csv,2026-12-18T16:03:45
+58,frase,normal,Estos coches brillan como si fueran nuevos.,480.405,483.968,valido,0,,frases.csv,2026-12-18T16:03:45
+59,frase,normal,El pez se movió y torció en la caña de pescar.,485.952,490.069,valido,0,,frases.csv,2026-12-18T16:03:45
+60,frase,normal,Un yate entró en el gran puerto de la ciudad.,492.053,495.893,valido,0,,frases.csv,2026-12-18T16:03:45
+61,frase,normal,Pegué los broches a cada lado de la blusa.,497.899,501.739,valido,0,,frases.csv,2026-12-18T16:03:45
+62,frase,normal,Dijo que ésta es la mejor marca de maíz.,503.723,507.563,valido,0,,frases.csv,2026-12-18T16:03:45
+63,frase,normal,Una nube de polvo pica mucho en los ojos.,509.568,513.664,valido,0,,frases.csv,2026-12-18T16:03:45
+64,frase,normal,El balón rojo está en manos del niño.,515.669,519.232,valido,0,,frases.csv,2026-12-18T16:03:45
+65,frase,normal,El hombre tiene los brazos muy fuertes.,526.229,529.259,valido,0,,frases.csv,2026-12-18T16:03:45
+66,frase,normal,Faltan muchas latas en las dos repisas.,531.264,534.549,valido,0,,frases.csv,2026-12-18T16:03:45
+67,frase,normal,"Sacia tu sed, y luego come la tarta.",536.533,539.84,valido,0,,frases.csv,2026-12-18T16:03:45
+68,frase,normal,La mula corrió noche y día sin parar.,541.824,545.387,valido,0,,frases.csv,2026-12-18T16:03:45
+69,frase,normal,El papel rojo dio un poco de color.,547.392,550.677,valido,0,,frases.csv,2026-12-18T16:03:45
+70,frase,normal,El ratón vio trozos de queso en el suelo.,552.683,556.224,valido,0,,frases.csv,2026-12-18T16:03:45
+71,frase,normal,Las vacas comen hierba tierna y heno.,558.229,561.515,valido,0,,frases.csv,2026-12-18T16:03:45
+72,frase,normal,Los ojos de la chica tienen un gran brillo.,563.52,567.083,valido,0,,frases.csv,2026-12-18T16:03:45
+73,frase,normal,La vieja sartén tiene grasa fría.,569.088,572.096,valido,0,,frases.csv,2026-12-18T16:03:45
+74,frase,normal,Se puede llevar la gorra puesta en la cena.,574.08,577.92,valido,0,,frases.csv,2026-12-18T16:03:45
+75,conductor,,,581.845,605.803,valido,0,,frases.csv,2026-12-18T16:03:45
+76,lectura,normal,"El viento norte y el sol discutían sobre cuál de ellos era el más fuerte, cuando pasó un extraño viajero envuelto en unas ropas muy abrigadas. Convinieron en que quien antes lograra obligarlo al transeúnte a quitarse el abrigo sería considerado más poderoso. El viento sopló con gran furia, pero cuanto más soplaba, más se ceñía el hombre su ropa al cuerpo. Entonces se dio por vencido, y el sol empezó a brillar con mucha fuerza. Inmediatamente el viajero se despojó de su abrigo; y así ya quedó claro que el sol tenía superioridad respecto del viento.",606.165,642.923,valido,0,,frases.csv,2026-12-18T16:03:45
+77,conductor,,,643.285,660.587,valido,0,,frases.csv,2026-12-18T16:03:45
+78,leer_secuencia,,Cuenta del 1 al 20.,660.843,665.856,valido,0,,frases.csv,2026-12-18T16:03:45
+79,secuencia,normal,Cuenta del 1 al 20.,665.856,683.691,valido,0,,frases.csv,2026-12-18T16:03:45
+80,conductor,,,684.181,709.76,valido,0,,frases.csv,2026-12-18T16:03:45
+81,leer_secuencia,,Cuenta del 1 al 20.,709.995,715.029,valido,0,,frases.csv,2026-12-18T16:03:45
+82,secuencia,fuerte,Cuenta del 1 al 20.,715.029,729.429,valido,0,,frases.csv,2026-12-18T16:03:45
+83,leer_secuencia,,Cuenta del 1 al 20.,748.565,753.579,valido,0,,frases.csv,2026-12-18T16:03:45
+84,conductor,,,750.421,753.579,valido,0,,frases.csv,2026-12-18T16:03:45
+85,secuencia,fuerte,Cuenta del 1 al 20.,753.579,773.611,valido,0,,frases.csv,2026-12-18T16:03:45
+86,conductor,,,773.995,785.749,valido,0,,frases.csv,2026-12-18T16:03:45
+87,leer_secuencia,,"Di los días de la semana, de lunes a domingo.",785.877,790.891,valido,0,,frases.csv,2026-12-18T16:03:45
+88,secuencia,normal,"Di los días de la semana, de lunes a domingo.",790.891,797.675,valido,0,,frases.csv,2026-12-18T16:03:45
+89,conductor,,,798.08,803.371,valido,0,,frases.csv,2026-12-18T16:03:45
+90,leer_secuencia,,"Di los días de la semana, de lunes a domingo.",803.52,808.533,valido,0,,frases.csv,2026-12-18T16:03:45
+91,secuencia,fuerte,"Di los días de la semana, de lunes a domingo.",808.533,815.339,valido,0,,frases.csv,2026-12-18T16:03:45
+92,conductor,,,815.829,838.635,valido,0,,frases.csv,2026-12-18T16:03:45
+93,imagen,normal,oaxaca2.jpg,838.997,861.035,valido,0,,frases.csv,2026-12-18T16:03:45
+94,imagen,normal,oaxaca4.jpg,861.141,878.613,valido,0,,frases.csv,2026-12-18T16:03:45
+95,imagen,normal,restaurante2.jpg,878.741,893.013,valido,0,,frases.csv,2026-12-18T16:03:45
+96,imagen,normal,naturaleza2.jpg,893.141,899.051,valido,0,,frases.csv,2026-12-18T16:03:45
+97,conductor,,,900.16,908.032,valido,0,,frases.csv,2026-12-18T16:03:45
+98,imagen,fuerte,oaxaca3.jpg,908.395,919.552,valido,0,,frases.csv,2026-12-18T16:03:45
+99,imagen,fuerte,mercado6.jpg,919.659,929.536,valido,0,,frases.csv,2026-12-18T16:03:45
+100,imagen,fuerte,naturaleza3.jpg,929.643,935.509,valido,0,,frases.csv,2026-12-18T16:03:45
+101,imagen,fuerte,mercado7.jpg,935.616,942.379,valido,0,,frases.csv,2026-12-18T16:03:45
+102,imagen,fuerte,mercado5.jpg,942.507,952.789,valido,0,,frases.csv,2026-12-18T16:03:45
+103,imagen,fuerte,mercado1.jpg,952.896,964.224,valido,0,,frases.csv,2026-12-18T16:03:45
+104,imagen,fuerte,mundial1.jpg,964.352,968.469,valido,0,,frases.csv,2026-12-18T16:03:45
+105,conductor,,,970.261,992.448,valido,0,,frases.csv,2026-12-18T16:03:45
+106,leer_pregunta,,Cuéntame del lugar más bonito que hayas visitado.,992.704,997.717,valido,0,,frases.csv,2026-12-18T16:03:45
+107,pregunta,normal,Cuéntame del lugar más bonito que hayas visitado.,997.717,1043.627,valido,0,,frases.csv,2026-12-18T16:03:45
+108,conductor,,,1016.683,1017.301,valido,0,,frases.csv,2026-12-18T16:03:45
+109,conductor,,,1017.963,1020.459,valido,0,,frases.csv,2026-12-18T16:03:45
+110,conductor,,,1023.232,1024.107,valido,0,,frases.csv,2026-12-18T16:03:45
+111,leer_pregunta,,¿Cómo te imaginas la vida en otro planeta?,1043.627,1048.64,valido,0,,frases.csv,2026-12-18T16:03:45
+112,pregunta,normal,¿Cómo te imaginas la vida en otro planeta?,1048.64,1094.037,valido,0,,frases.csv,2026-12-18T16:03:45
+113,conductor,,,1067.605,1075.413,valido,0,,frases.csv,2026-12-18T16:03:45
+114,conductor,,,1076.373,1076.907,valido,0,,frases.csv,2026-12-18T16:03:45
+115,conductor,,,1081.664,1086.613,valido,0,,frases.csv,2026-12-18T16:03:45
+116,leer_pregunta,,¿Para qué usarías la inteligencia artificial y para qué no?,1094.037,1099.051,valido,0,,frases.csv,2026-12-18T16:03:45
+117,pregunta,normal,¿Para qué usarías la inteligencia artificial y para qué no?,1099.051,1161.259,valido,0,,frases.csv,2026-12-18T16:03:45
+118,conductor,,,1131.115,1133.717,valido,0,,frases.csv,2026-12-18T16:03:45
+119,conductor,,,1139.947,1140.907,valido,0,,frases.csv,2026-12-18T16:03:45
+120,conductor,,,1152.107,1155.755,valido,0,,frases.csv,2026-12-18T16:03:45
+121,conductor,,,1162.112,1252.117,valido,0,,frases.csv,2026-12-18T16:03:45
+122,leer_pregunta,,¿Qué es algo que aprendiste hace poco y cómo lo aprendiste?,1252.523,1257.536,valido,0,,frases.csv,2026-12-18T16:03:45
+123,pregunta,fuerte,¿Qué es algo que aprendiste hace poco y cómo lo aprendiste?,1257.536,1289.024,valido,0,,frases.csv,2026-12-18T16:03:45
+124,conductor,,,1268.437,1269.44,valido,0,,frases.csv,2026-12-18T16:03:45
+125,conductor,,,1274.752,1277.931,valido,0,,frases.csv,2026-12-18T16:03:45
+126,leer_pregunta,,Cuéntame de una tradición o una fiesta mexicana que te guste y cómo se celebra.,1289.024,1294.037,valido,0,,frases.csv,2026-12-18T16:03:45
+127,pregunta,fuerte,Cuéntame de una tradición o una fiesta mexicana que te guste y cómo se celebra.,1294.037,1335.851,valido,0,,frases.csv,2026-12-18T16:03:45
+128,conductor,,,1311.424,1311.68,valido,0,,frases.csv,2026-12-18T16:03:45
+129,conductor,,,1312.619,1312.832,valido,0,,frases.csv,2026-12-18T16:03:45
+130,conductor,,,1313.259,1317.483,valido,0,,frases.csv,2026-12-18T16:03:45
+131,conductor,,,1326.101,1330.091,valido,0,,frases.csv,2026-12-18T16:03:45
+132,leer_pregunta,,¿Cómo crees que funciona un celular por dentro?,1335.872,1340.885,valido,0,,frases.csv,2026-12-18T16:03:45
+133,pregunta,fuerte,¿Cómo crees que funciona un celular por dentro?,1340.885,1367.552,valido,0,,frases.csv,2026-12-18T16:03:45
+134,conductor,,,1360.043,1362.688,valido,0,,frases.csv,2026-12-18T16:03:45
+135,leer_pregunta,,Explícame paso a paso cómo se hace algo que sepas hacer muy bien.,1367.552,1372.587,valido,0,,frases.csv,2026-12-18T16:03:45
+136,pregunta,fuerte,Explícame paso a paso cómo se hace algo que sepas hacer muy bien.,1372.587,1388.309,valido,0,,frases.csv,2026-12-18T16:03:45
+137,conductor,,,1388.949,1392.405,valido,0,,frases.csv,2026-12-18T16:03:45
