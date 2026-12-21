@@ -1,0 +1,6 @@
+{
+  "corte_hz": 80,
+  "normalizacion": "sesion",
+  "nivel_objetivo_dbfs": -26.0,
+  "nota": "corte_hz y nivel_objetivo_dbfs son provisionales hasta que el autor los decida (§4.4)"
+}
