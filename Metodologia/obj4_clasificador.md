@@ -14,7 +14,7 @@
 |:--|:--|:--|
 | Obj. 4 | Un modelo de clasificación entre habla y ruido | Este documento |
 | p. 8 | "Esta base se usará para entrenar un modelo de clasificación entre habla y ruido" | El modelo se entrena con la base del Obj. 3 ([`obj3_base_de_datos.md`](obj3_base_de_datos.md)) |
-| D7 (p. 7) | Dos estrategias: mezclas sintéticas de **bases públicas** y grabaciones propias **con el dispositivo** | La primera versión usa solo grabaciones propias (§2). Las bases públicas y las grabaciones con el arreglo son compromiso y entran después |
+| D7 (p. 7) | Dos estrategias: mezclas sintéticas de **bases públicas** y grabaciones propias **con el dispositivo** | Desde la primera versión se entrena con bases públicas y grabaciones propias (§2, decisión del 2026-12-21). Las grabaciones con el arreglo son compromiso y entran cuando existan |
 | Fig. 2 ([`CONTEXTO.md` §3.1](../CONTEXTO.md#31-cadena-de-bloques-del-protocolo-fig-2)) | La clasificación corre en paralelo con la estimación de la dirección y alimenta la integración | Se integra en el Obj. 6 |
 | C4 | El sistema se evalúa con SNR de entrada de −5 a 10 dB | Al integrarse (Obj. 6), el clasificador tendrá que funcionar en ese rango |
 | Gantt, meta 10 | "Clasificación de voz y ruido", 3 semanas, en TT2 ([`CONTEXTO.md` §3.3](../CONTEXTO.md#33-correspondencia-con-el-gantt-tabla-2-del-protocolo)) | La preparación adelanta trabajo de esa meta |
@@ -25,11 +25,12 @@
 
 - **Un flujo completo que se entrena con lo que haya.** Con dos grabaciones el modelo no sirve, pero muestra que el flujo hace lo que tiene que hacer: lee los datos, entrena, evalúa y guarda. A partir de ahí, lo que falta son datos.
 - **Actualizar es volver a entrenar.** Conforme crece la base, se vuelve a correr sin cambiar el código: el flujo lee de la base lo que exista en ese momento.
-- **Primera versión, solo grabaciones propias:** las sesiones del Obj. 3 (P01 en adelante). Las bases públicas entran después; siguen siendo compromiso (D7), y el volumen propio no basta para entrenar ([`CONTEXTO.md` R11](../CONTEXTO.md#5-riesgos-conocidos)).
+- **Primera versión, con bases públicas y grabaciones propias (decisión del autor, 2026-12-21; antes, solo propias):** las bases públicas dan el volumen y las sesiones del Obj. 3 (P01 en adelante) ajustan al dominio, las dos estrategias de D7. Razón del autor: sin volumen no se puede comprobar nada; el volumen propio no basta para entrenar ([`CONTEXTO.md` R11](../CONTEXTO.md#5-riesgos-conocidos)).
+- **Base pública de voz, por elegir entrenando y comparando** (decisión del autor, 2026-12-21): inglés (LibriSpeech, la del prototipo) contra una base en español que el autor descargará. Sus resultados son provisionales, como todo lo calculado antes de cerrar el Obj. 3.
 
 ## 3. Datos disponibles
 
-Las sesiones están en `Descargas/BD_VOZ/<código>_<fecha>/`, fuera del repo y de OneDrive ([`obj3_base_de_datos.md` §3.2](obj3_base_de_datos.md#32-consentimiento-y-datos-personales)). Cada una tiene:
+Las sesiones están en `BD_VOZ/<código>_<fecha>/` del disco de datos (`Avances/rutas_datos.py`), fuera del repo y de OneDrive ([`obj3_base_de_datos.md` §3.2](obj3_base_de_datos.md#32-consentimiento-y-datos-personales)). Cada una tiene:
 
 | Archivo | Contenido |
 |:--|:--|
@@ -52,7 +53,7 @@ Lo que **todavía no hay:**
 - la re-grabación con el arreglo y las mezclas a SNR controlado ([`obj3_base_de_datos.md` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo));
 - el etiquetado fino en tres clases (habla activa, pausa dentro del habla y silencio largo; [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)), con herramienta programada (2026-12-18, [`obj3` §4.9](obj3_base_de_datos.md#49-herramienta-de-revisión-avancesobj3_base_de_datosrevisor_sesionespy)), pero sin sesiones revisadas todavía.
 
-Por eso, con solo grabaciones propias, la clase "ruido" de la primera versión sale únicamente del ruido del cubículo o del auto durante las sesiones.
+Por eso, en las grabaciones propias la clase "ruido" sale únicamente del ruido del cubículo o del auto durante las sesiones; los ruidos variados vienen, por ahora, de las bases públicas (§2).
 
 ## 4. Decisiones pendientes del autor
 
@@ -165,11 +166,13 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 | 2026-12-16 | Librería de aprendizaje: PyTorch (§4.7). Pedir un prototipo de viabilidad del clasificador (§8), con bases públicas en inglés primero |
 | 2026-12-19 | Entorno: solo el venv `tt`; al terminar, reportar todas las librerías usadas (§4.7) |
 | 2026-12-19 | Tipo de modelo: tipo GTCRN con salida de clasificación, con sus GRU agrupados (§4.4), por su robustez con SNR muy baja. Uso de la salida: idea de clasificar por micrófono apoyada en la sombra acústica de un cuerpo (§4.8), por medir |
+| 2026-12-21 | La primera versión se entrena con bases públicas y grabaciones propias, no solo con propias (§2). La base pública de voz se elige entrenando y comparando inglés y español |
 
 ## 8. Pendientes y limitaciones
 
 - [ ] Las decisiones de §4.
-- [ ] Agregar las bases públicas (D7) y las grabaciones con el arreglo, cuando existan.
+- [ ] Elegir la base pública de voz comparando inglés y español al entrenar (§2).
+- [ ] Agregar las grabaciones con el arreglo, cuando existan.
 - [x] Conclusión del prototipo de viabilidad (Claude, a petición del autor; 2026-12-16 a 2026-12-19). Vivió en la rama `claude/viabilidad-clasificador`, que no se fusionó a `main` (eliminada el 2026-12-19, ver abajo); sus cifras no son del TT. **Conclusión: viable.**
   - Una red pequeña entrenada con LibriSpeech y MUSAN separa habla de ruido de −5 a 10 dB, se transfiere a la voz propia y funciona en las sesiones reales. Supera con claridad a un detector de energía con los 28 participantes y con 5 semillas de entrenamiento (no es azar).
   - La máscara de GTCRN preentrenada no sirve como detector: en las sesiones marca casi todo como habla.

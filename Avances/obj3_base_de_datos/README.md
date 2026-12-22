@@ -26,8 +26,8 @@ No se versionan:
 
 - `image/`: las imágenes para describir (Pexels, unos 66 MB). Se reconstruyen con `textos_prueba/fuentes_imagenes.csv`. La licencia de Pexels permite usarlas sin dar crédito, pero no redistribuirlas en otras plataformas de fotos;
 - `config_audio.json`: los dispositivos de cada máquina;
-- `Descargas/BD_VOZ/revisor_local.json`: quién revisa en esa máquina, el modo de seguimiento y la última posición de cada sesión;
-- las grabaciones, que van a `Descargas/BD_VOZ/`, fuera del repo y de OneDrive, con copia en un disco duro externo.
+- `Descargas/BD_VOZ/revisor_local.json` (siempre en C:, porque es de cada máquina): quién revisa en esa máquina, el modo de seguimiento y la última posición de cada sesión;
+- las grabaciones, que van a `BD_VOZ/` del disco externo `ADR_DD`, o del respaldo de Descargas si no está conectado ([`rutas_datos.py`](../rutas_datos.py)), fuera del repo y de OneDrive.
 
 ## Atribución y licencia de *Sharvard*
 

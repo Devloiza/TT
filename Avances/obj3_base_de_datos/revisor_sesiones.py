@@ -7,7 +7,7 @@ detectores (detectores.py) y de la F0 (f0_participantes.py), y marcar los tres n
   C  dónde habla el sujeto y dónde habla otra persona, y las marcas de risa y respiración; pausa y silencio largo
      se llenan solos por duración (revision_datos.py)
 Además, cada aviso de los detectores pasa por validación humana: correcto, o no es así y qué es en realidad.
-Lee el audio de Descargas/BD_VOZ/<sesión>/ y guarda la revisión en revisiones/<sesión>/ (solo etiquetas y tiempos).
+Lee el audio de BD_VOZ/<sesión>/ (disco externo ADR_DD o Descargas; Avances/rutas_datos.py) y guarda la revisión en revisiones/<sesión>/ (solo etiquetas y tiempos).
 Guarda en cada cambio. Todo lo de las teclas también está en los botones de abajo y en el menú del clic derecho.
 
 Uso:  python Avances/obj3_base_de_datos/revisor_sesiones.py [--sesion P07]
@@ -56,7 +56,7 @@ import revision_datos as rd       # noqa: E402
 
 pg.setConfigOptions(imageAxisOrder="row-major", antialias=False, background="w", foreground="k")
 
-ARCHIVO_LOCAL = det.CARPETA_BD / "revisor_local.json"   # usuario, modo de seguimiento y posición: no se versiona
+ARCHIVO_LOCAL = det.rutas_datos.LOCAL / "revisor_local.json"   # usuario, modo de seguimiento y posición: no se versiona
 VISTA_INICIAL_S = 20.0
 BLOQUE_S = 30                 # el espectrograma se calcula por bloques de 30 s y se guarda en memoria
 HOP_ESPECTRO = 160            # 10 ms por columna
@@ -1584,6 +1584,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sesion", help="código o carpeta de la sesión que se abre primero (p. ej. P07)")
     args = parser.parse_args()
+    print(det.rutas_datos.describir())
     app = QtWidgets.QApplication(sys.argv)
     ventana = Revisor(args.sesion)
     ventana.show()

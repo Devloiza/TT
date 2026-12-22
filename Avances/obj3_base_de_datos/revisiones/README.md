@@ -1,6 +1,6 @@
 # Revisiones de las sesiones de voz
 
-Etiquetas de la revisión de cada sesión (Obj. 3; diseño en [`Metodologia/obj3_base_de_datos.md`](../../../Metodologia/obj3_base_de_datos.md) §4.4 y §4.9). Las escribe [`revisor_sesiones.py`](../revisor_sesiones.py) en cada cambio. Aquí hay **solo etiquetas y tiempos**: el audio nunca entra al repo, se queda en `Descargas/BD_VOZ/`.
+Etiquetas de la revisión de cada sesión (Obj. 3; diseño en [`Metodologia/obj3_base_de_datos.md`](../../../Metodologia/obj3_base_de_datos.md) §4.4 y §4.9). Las escribe [`revisor_sesiones.py`](../revisor_sesiones.py) en cada cambio. Aquí hay **solo etiquetas y tiempos**: el audio nunca entra al repo, se queda en `BD_VOZ/` del disco de datos ([`rutas_datos.py`](../../rutas_datos.py)).
 
 - `config.json`: corte del pasa-altas y nivel objetivo de la normalización vigentes. Lo cambia la barra de la herramienta y es el mismo para quien revise. Los valores actuales (60 Hz y −26 dBFS) son provisionales hasta que el autor los decida.
 - `<carpeta de la sesión>/`, una por sesión revisada, con los tiempos en segundos del `audio.wav` original:

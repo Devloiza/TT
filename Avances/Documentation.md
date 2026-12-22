@@ -363,7 +363,7 @@ donde `d_n` es la distancia del micrófono al origen del arreglo proyectada en l
   1. que Python abra el COM **nativo** (`303A`) y que `USB CDC On Boot` esté en `Enabled`;
   2. solo si se lee por la UART, que el baud coincida entre firmware y Python;
   3. después, sospechar de pérdida de bytes.
-- **Carpeta `SALIDAS/`:** todo resultado generado (grabaciones `.npy`, gráficas, etc.) debe guardarse en `SALIDAS/` (raíz del repo), no en `Avances/` ni en la raíz del proyecto, y dentro de ella en una subcarpeta por tema (`SALIDAS/<tema>/`, desde el 2026-12-13; lista en `SALIDAS/README.md`). No se versiona su contenido (ver `.gitignore`) — solo `SALIDAS/README.md` como marcador. `monitor_8LR.py` (comando `g`) y `analisis.py` usan `SALIDAS/grabaciones_monitor/`.
+- **Carpeta `SALIDAS/`:** todo resultado generado (gráficas, tablas, etc.) debe guardarse en `SALIDAS/` (raíz del repo), no en `Avances/` ni en la raíz del proyecto, y dentro de ella en una subcarpeta por tema (`SALIDAS/<tema>/`, desde el 2026-12-13; lista en `SALIDAS/README.md`). No se versiona su contenido (ver `.gitignore`) — solo `SALIDAS/README.md` como marcador. Las grabaciones no: desde el 2026-12-22, `monitor_8LR.py` (comando `g`) guarda un WAV de 8 canales (int16, 16 kHz, sin los bits de canal) en `Datos/dispositivo/` del disco externo `ADR_DD`, o del respaldo de Descargas si no está conectado (`Avances/rutas_datos.py`), y `analisis.py` lo lee de ahí.
 
 ---
 
@@ -554,7 +554,7 @@ tmux attach -t prueba   # para volver a entrar
 ## 13. Pendientes
 
 - [x] ~~Decidir si se reemplazan los archivos oficiales~~ — hecho: `esp32_8micLR.txt`/`monitor_8LR.py` ya son la versión reconstruida y validada (Etapa 3). Los archivos de las Etapas 1a/1b/2 se movieron a `Exploration/reconstruccion_sept2026/` y las versiones previas de los archivos oficiales se eliminaron (recuperables vía `git log` si hiciera falta).
-- [ ] Probar la función de grabación (`g`) del monitor con los 8 mics conectados y verificar el .npy resultante antes de retomar el trabajo de DAS.
+- [ ] Probar la función de grabación (`g`) del monitor con los 8 mics conectados y verificar el WAV resultante antes de retomar el trabajo de DAS.
 - [ ] Dejar corriendo el sistema completo en la Raspberry Pi por un periodo largo (varios minutos) para confirmar que el fix de falsos positivos de sincronización (sección 4.5/12) realmente elimina las cascadas de desalineamiento intermitentes.
 - [ ] Medir y registrar las distancias físicas reales entre micrófonos en el arreglo (d1–d4).
 - [ ] Editar `geometria.json` con las coordenadas reales del arreglo.

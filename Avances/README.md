@@ -9,16 +9,20 @@ La documentación técnica del sistema de adquisición (hardware, pines, protoco
 | [`obj2_dispositivo/`](obj2_dispositivo/) | 2 | 🟢 Cerrado | [`obj2_dispositivo.md`](../Metodologia/obj2_dispositivo.md) |
 | [`obj3_base_de_datos/`](obj3_base_de_datos/README.md) | 3 | 🟡 En curso; el programa de sesión ya graba la base | [`obj3_base_de_datos.md`](../Metodologia/obj3_base_de_datos.md) |
 
+## Rutas de los datos
+
+[`rutas_datos.py`](rutas_datos.py) dice dónde están los datos pesados (voz, bases públicas, grabaciones del dispositivo y modelos) y lo importan los programas de `obj2_dispositivo/`, `obj3_base_de_datos/` y `Exploration/Clasificador/`. Busca el disco externo `ADR_DD` por su nombre; si no está, usa el respaldo de Descargas y lo avisa. `python Avances/rutas_datos.py --sincronizar` pone al día el disco y el respaldo, sin borrar nada (decisión del autor, 2026-12-22; detalle en [`CLAUDE.md`](../CLAUDE.md)).
+
 ## `obj2_dispositivo/`
 
 Lo que corre en la PC y en la Raspberry Pi.
 
 | Archivo | Qué es | Detalle |
 |:--|:--|:--|
-| [`monitor_8LR.py`](obj2_dispositivo/monitor_8LR.py) | Programa principal: lee ambas ESP32-S3, sincroniza y produce frames `(512, 8)` a 16 kHz; reproduce un par de mics y graba a `SALIDAS/grabaciones_monitor/`. | [`Documentation.md` §4](Documentation.md#4-arquitectura-python-monitor_8lrpy) |
+| [`monitor_8LR.py`](obj2_dispositivo/monitor_8LR.py) | Programa principal: lee ambas ESP32-S3, sincroniza y produce frames `(512, 8)` a 16 kHz; reproduce un par de mics y graba WAV de 8 canales a `Datos/dispositivo/` del disco de datos. | [`Documentation.md` §4](Documentation.md#4-arquitectura-python-monitor_8lrpy) |
 | [`esp32_8micLR.txt`](obj2_dispositivo/esp32_8micLR.txt) | Firmware Arduino Master/Slave (renombrar a `.ino`): 4 mics I2S por placa, ID de canal en los bits [1:0], pulso SYNC. Audio por USB nativo (requiere `USB CDC On Boot = Enabled`) y depuración por la UART a 3 000 000 baud. | [`Documentation.md` §1–3](Documentation.md#1-hardware) |
 | [`geometria.json`](obj2_dispositivo/geometria.json) | Posiciones $(x, y, z)$ de los 8 mics. Está junto al monitor porque él lo lee. **Contiene placeholders**: faltan las medidas reales $d_1$–$d_4$ (Obj. 1). | [`Documentation.md` §5](Documentation.md#5-archivo-geometriajson) |
-| [`analisis.py`](obj2_dispositivo/analisis.py) | Análisis offline de una grabación `.npy` de `SALIDAS/grabaciones_monitor/` (ajustar `ARCHIVO` y `MIC_ACTIVO` en el script). | — |
+| [`analisis.py`](obj2_dispositivo/analisis.py) | Análisis offline de una grabación WAV de `Datos/dispositivo/` (ajustar `ARCHIVO` y `MIC_ACTIVO` en el script). | — |
 | [`listar_audio.py`](obj2_dispositivo/listar_audio.py) | Lista los dispositivos de salida de PyAudio con su índice, para `AUDIO_DEVICE_INDEX`. | [`Documentation.md` §12.7](Documentation.md#127-audio-de-salida-jack-35mm) |
 
 **Punto de extensión pendiente:** el DAS se insertará en `hilo_sincronizador` de `monitor_8LR.py` ([`Documentation.md` §6](Documentation.md#6-punto-de-extensión-das-beamforming)).

@@ -20,6 +20,7 @@ Arquitectura:
 
 import pyaudio
 import numpy as np
+import soundfile as sf
 from numpy.lib.stride_tricks import sliding_window_view
 import serial
 import serial.tools.list_ports
@@ -103,7 +104,11 @@ ESP_RATE  = 16000
 CHUNK     = 512
 
 GEOMETRIA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geometria.json")
-SALIDAS_DIR    = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS", "grabaciones_monitor")
+# Grabaciones (tecla g): WAV de 8 canales en Datos/dispositivo del disco externo ADR_DD, o del respaldo de
+# Descargas si no está conectado (Avances/rutas_datos.py; decisión del autor, 2026-12-22).
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import rutas_datos  # noqa: E402
+SALIDAS_DIR    = str(rutas_datos.DISPOSITIVO)
 
 ESP1_MICS = [True, True, True, True]
 ESP2_MICS = [True, True, True, True]
@@ -514,8 +519,10 @@ def escuchar_teclado():
                         if frames_grabados:
                             audio = np.concatenate(frames_grabados, axis=0)
                             os.makedirs(SALIDAS_DIR, exist_ok=True)
-                            nombre = os.path.join(SALIDAS_DIR, f"grabacion_{int(time.time())}.npy")
-                            np.save(nombre, audio)
+                            nombre = os.path.join(SALIDAS_DIR, f"grabacion_{int(time.time())}.wav")
+                            # int16 exacto: los frames son el int16 de las placas (sin los bits de canal) / 32768
+                            pcm = np.round(audio * 32768).clip(-32768, 32767).astype(np.int16)
+                            sf.write(nombre, pcm, ESP_RATE, subtype="PCM_16")
                             print(f"\n  → Guardado: {nombre}  ({len(audio)/ESP_RATE:.1f}s)")
                             frames_grabados.clear()
                 else:
@@ -568,6 +575,7 @@ def monitor():
     print(f"  Geometría: {'cargada ✓' if geo else 'no disponible'}")
     print("═" * 62)
     print(f"\n  Par activo: {PAR_INFO[PAR_ACTIVO][2]}")
+    print(f"\n  {rutas_datos.describir()}")
     print("\n  Comandos: 1-4 cambiar par | g grabar/guardar | q salir\n")
 
     # SIGTERM/SIGINT → apagado ordenado. Imprescindible corriendo como

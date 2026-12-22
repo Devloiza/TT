@@ -1,3 +1,12 @@
+'''
+Avance de la base de datos de voz (Obj. 3), y funciones de lectura que reutiliza el clasificador (Obj. 4).
+
+Lee sesion.json, frases.csv y la duración de audio.wav de cada sesión en BD_VOZ (disco externo ADR_DD o Descargas; sin las P00
+ni las carpetas de ruido) y dibuja tres figuras en SALIDAS/base_de_datos/: histograma de edad por sexo,
+participantes por grupo de edad y sexo, y duración de tramo por tipo de habla y estilo.
+
+La lectura es del autor; las gráficas y la corrección de la lectura de tiempos, de Claude a petición del autor.
+'''
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -6,11 +15,13 @@ from pathlib import Path
 import os
 import json
 import soundfile as sf
-os.system('cls')
+import sys
 
 ## CONFIGURACIONES INICIALES
 DBG = True
-CARPETA_AUDIOS = Path.home() / "Downloads" / "BD_VOZ"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Avances"))   # para rutas_datos
+import rutas_datos  # noqa: E402
+CARPETA_AUDIOS = rutas_datos.BD_VOZ            # disco externo ADR_DD, o Descargas si no está conectado
 CARPETA_SALIDAS = Path(__file__).resolve().parents[2] / "SALIDAS" / "base_de_datos"
 
 ## ESTILO DE LAS GRÁFICAS
@@ -49,16 +60,18 @@ def debug(procedencia:str, texto_debug:str):
     Función para devolver DEBUG de las cosas con el formato específico.
 
     Args:
-        texto_debug (str): Texto para sacar por terminal.
+        procedencia (str): Nombre de la función que imprime.
+        texto_debug (str): Texto para sacar por terminal (cualquier objeto se convierte a texto).
     '''
     print(f'[DBG: {procedencia}] {texto_debug}')
 
 def encontrar_muestras():
     '''
-    Función para devolver las rutas de los .json para sacar la estadística.
+    Carpetas de sesión válidas: las que tienen un .json, sin las de prueba (P00) ni las de ruido.
 
     Returns:
-        list: Lista de rutas para las sesion.json
+        list: Nombres de las carpetas (p. ej. "P28_20261210_150325"), no rutas completas; con rutinador
+            se arma la ruta de cada archivo.
     '''
     pro = "encontrar_muestras"
 
@@ -72,9 +85,26 @@ def encontrar_muestras():
     return archivos
 
 def rutinador(carpeta:str, archivo:str):
+    '''
+    Ruta completa del archivo en la carpeta.
+
+    Args:
+        carpeta (str): Carpeta del participante.
+        archivo (str): Nombre del archivo de interés.
+
+    Returns:
+        Path: Ruta completa del archivo específico del participante.
+    '''
     return CARPETA_AUDIOS / f'{carpeta}' / f'{archivo}'
 
 def stats_json(muestras:list):
+    '''
+    Edad, grupo de edad y sexo de cada participante, de su sesion.json, y sus dos figuras
+    (participantes_edad.png y participantes_grupo_edad.png).
+
+    Args:
+        muestras (list): Nombres de las carpetas de sesión.
+    '''
     pro = "stats_json"
 
     conteos = {
@@ -138,7 +168,8 @@ def leer_tramos(carpeta:str, tramos:pd.DataFrame):
         tramos (pd.DataFrame): Filas de frases.csv de esa sesión, con inicio_s y fin_s.
 
     Returns:
-        list: Un arreglo de numpy por tramo.
+        list: Un arreglo de numpy (float64, mono) por tramo, a la frecuencia del archivo (48 kHz), sin
+            remuestrear. El tiempo 0 de cada arreglo es su inicio_s en la sesión.
     '''
     audios = []
     with sf.SoundFile(rutinador(carpeta, 'audio.wav')) as f:
@@ -265,6 +296,7 @@ def graficar_tiempos(tramos:pd.DataFrame, totales:pd.Series):
 
 ## MAIN
 if __name__ == '__main__':
+    os.system('cls')
     muestras = encontrar_muestras()  # una sola búsqueda para las dos estadísticas
     stats_json(muestras)
     stats_csv(muestras)

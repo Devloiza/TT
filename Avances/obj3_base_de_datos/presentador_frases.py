@@ -50,8 +50,8 @@ Flujo:
      con título y otra letra (decisiones del 2026-11-24 y del 2026-11-25: el color solo no bastaba); cuando se pide
      voz fuerte, el recuadro va en rojo (2026-11-27). En las pantallas
      de espera se pide una seña con la mano al terminar de leer, para que el conductor sepa cuándo continuar.
-  7. Guarda en CARPETA_SALIDA/<código>_<fecha>/ (Descargas/BD_VOZ, fuera de OneDrive; la copia al disco externo
-     se hace aparte):
+  7. Guarda en CARPETA_SALIDA/<código>_<fecha>/ (BD_VOZ del disco externo ADR_DD, o de Descargas si no está
+     conectado; fuera de OneDrive; ver Avances/rutas_datos.py):
        audio.wav    48 kHz, 24 bits, una sola toma continua
        frases.csv   inicio y fin (s, en el reloj del audio) de cada frase, texto, secuencia, imagen o pregunta,
                     con su estilo, marca e interrupción
@@ -99,9 +99,11 @@ CARPETA = Path(__file__).resolve().parent
 CARPETA_TEXTOS = CARPETA / "textos_prueba"       # listas, calibración, preguntas y lectura continua
 ARCHIVO_LISTAS = CARPETA_TEXTOS / "Lists_SHARVARD_MX.txt"
 ARCHIVO_CALIBRACION = CARPETA_TEXTOS / "calibracion.txt"
-# Voces de personas: solo locales, fuera del repo y de OneDrive (decisión del 2026-11-22). En esta máquina es
-# C:\Users\monit\Downloads\BD_VOZ; con Path.home() funciona igual en otra computadora.
-CARPETA_SALIDA = Path.home() / "Downloads" / "BD_VOZ"
+# Voces de personas: solo locales, fuera del repo y de OneDrive (decisión del 2026-11-22). Desde el 2026-12-22, en el
+# disco externo ADR_DD, o en el respaldo de Descargas si no está conectado (Avances/rutas_datos.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # Avances/, para rutas_datos
+import rutas_datos  # noqa: E402
+CARPETA_SALIDA = rutas_datos.BD_VOZ
 ARCHIVO_ASIGNACIONES = CARPETA_SALIDA / "asignaciones.csv"
 ARCHIVO_PREGUNTAS = CARPETA_TEXTOS / "preguntas.txt"
 ARCHIVO_LECTURA = CARPETA_TEXTOS / "El_viento_norte_y_el_sol.txt"   # versión de Coloma
@@ -1301,6 +1303,7 @@ def main():
             avisar_api(entrada)
         else:
             entrada = elegir_entrada(a.dispositivo)
+    print(rutas_datos.describir())
     print(f"Las sesiones se guardan en {CARPETA_SALIDA}")
     if a.prueba:
         datos = dict(datos_prueba(a.ninos), notas="recorrido de prueba")
