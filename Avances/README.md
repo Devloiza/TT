@@ -11,7 +11,7 @@ La documentación técnica del sistema de adquisición (hardware, pines, protoco
 
 ## Rutas de los datos
 
-[`rutas_datos.py`](rutas_datos.py) dice dónde están los datos pesados (voz, bases públicas, grabaciones del dispositivo y modelos) y lo importan los programas de `obj2_dispositivo/`, `obj3_base_de_datos/` y `Exploration/Clasificador/`. Busca el disco externo `ADR_DD` por su nombre; si no está, usa el respaldo de Descargas y lo avisa. `python Avances/rutas_datos.py --sincronizar` pone al día el disco y el respaldo, sin borrar nada (decisión del autor, 2026-12-22; detalle en [`CLAUDE.md`](../CLAUDE.md)).
+[`rutas_datos.py`](rutas_datos.py) dice dónde están los datos pesados (voz, bases públicas, grabaciones del dispositivo y modelos) y lo importan los programas de `obj2_dispositivo/`, `obj3_base_de_datos/` y `Exploration/Clasificador/`. Todo va dentro de `Datos/` (`BD_VOZ/`, `publicas/`, `indices/`, `dispositivo/`, `modelos/`). Busca el disco externo `ADR_DD` por su nombre; si no está, usa el respaldo de Descargas y lo avisa. `python Avances/rutas_datos.py --sincronizar` pone al día el disco y el respaldo, sin borrar nada (decisión del autor, 2026-12-22; detalle en [`CLAUDE.md`](../CLAUDE.md)).
 
 ## `obj2_dispositivo/`
 

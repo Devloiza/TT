@@ -10,11 +10,14 @@ Regla (decisión del autor, 2026-12-22):
         python Avances/rutas_datos.py --sincronizar   # copia en los dos sentidos; nunca borra
   - Para otra máquina o ubicación, la variable de entorno TT_DATOS fija la raíz y se salta la búsqueda.
 
-Estructura, igual en el disco y en el respaldo:
-    <raíz>/BD_VOZ/                 sesiones de voz (presentador_frases.py) y mediciones de ruido (espectro_ruido.py)
-    <raíz>/Datos/publicas/         bases públicas (LibriSpeech, MUSAN, Multilingual LibriSpeech, CIEMPIESS)
+Estructura, igual en el disco y en el respaldo (todo dentro de Datos/; mudanza del 2026-12-22):
+    <raíz>/Datos/BD_VOZ/           sesiones de voz (presentador_frases.py) y mediciones de ruido (espectro_ruido.py)
+    <raíz>/Datos/publicas/         bases públicas, una carpeta por base (librispeech, mls_spanish,
+                                   ciempiess_LDC2015S07, musan), con su estructura interna tal como se descargó
+    <raíz>/Datos/indices/          un CSV por base con sus archivos ya clasificados (obj3_base_de_datos/indice_bases.py)
     <raíz>/Datos/dispositivo/      grabaciones del arreglo (monitor_8LR.py, tecla g), en WAV de 8 canales
     <raíz>/Datos/modelos/          modelos entrenados del clasificador
+    Descargas/Datos/local/         solo en C: y sin sincronizar: estado de cada máquina (revisor_local.json)
 
 Ningún dato de voz va al repo ni a OneDrive. Utilidad hecha por Claude con la especificación del autor.
 '''
@@ -28,11 +31,11 @@ import time
 from pathlib import Path
 
 ETIQUETA_DISCO = "ADR_DD"
-RESPALDO = Path.home() / "Downloads"           # raíz en C:, la de siempre (Descargas/BD_VOZ)
+RESPALDO = Path.home() / "Downloads"           # raíz en C: (Descargas/Datos/...)
 
 # Qué se copia entre el disco y el respaldo. Las bases públicas no: se pueden volver a descargar y ocupan
 # más de 100 GB; con --publicas también se copian.
-PROPIOS = ("BD_VOZ", "Datos/dispositivo", "Datos/modelos")
+PROPIOS = ("Datos/BD_VOZ", "Datos/indices", "Datos/dispositivo", "Datos/modelos")
 PUBLICAS_REL = "Datos/publicas"
 OMITIR = {"_reemplazados", "revisor_local.json"}   # historial de reemplazos y estado local de cada máquina
 TOLERANCIA_S = 2.0                                  # diferencia de fecha que no cuenta como cambio
@@ -84,11 +87,13 @@ DISCO = buscar_disco()
 RAIZ, ORIGEN = _raiz()
 EN_DISCO = ORIGEN == "disco"
 
-BD_VOZ = RAIZ / "BD_VOZ"
+DATOS = RAIZ / "Datos"                # raíz de las rutas relativas de los índices
+BD_VOZ = DATOS / "BD_VOZ"
 PUBLICAS = RAIZ / PUBLICAS_REL
-DISPOSITIVO = RAIZ / "Datos" / "dispositivo"
-MODELOS = RAIZ / "Datos" / "modelos"
-LOCAL = RESPALDO / "BD_VOZ"          # estado local de cada máquina (p. ej. revisor_local.json): siempre en C:
+INDICES = DATOS / "indices"
+DISPOSITIVO = DATOS / "dispositivo"
+MODELOS = DATOS / "modelos"
+LOCAL = RESPALDO / "Datos" / "local"  # estado local de cada máquina (p. ej. revisor_local.json): siempre en C:
 
 
 def describir() -> str:
@@ -192,6 +197,7 @@ if __name__ == "__main__":
     p.add_argument("--publicas", action="store_true", help="incluir las bases públicas")
     a = p.parse_args()
     print(describir())
-    print(f"  BD_VOZ:      {BD_VOZ}\n  Públicas:    {PUBLICAS}\n  Dispositivo: {DISPOSITIVO}\n  Modelos:     {MODELOS}")
+    print(f"  BD_VOZ:      {BD_VOZ}\n  Públicas:    {PUBLICAS}\n  Índices:     {INDICES}\n"
+          f"  Dispositivo: {DISPOSITIVO}\n  Modelos:     {MODELOS}")
     if DISCO is not None:
         sincronizar(ejecutar=a.sincronizar, publicas=a.publicas)

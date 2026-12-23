@@ -50,7 +50,7 @@
   - una **casilla aparte** para autorizar la publicación en un artículo.
 - **Menores:** firma del padre, madre o tutor, más el asentimiento del menor.
 - **Identificación:** cada persona tiene un código (P01, P02…). Su nombre no aparece en los archivos.
-- **Almacenamiento** (decisión del 2026-11-22): las grabaciones se guardan solo en la computadora de la sesión, en `Descargas/BD_VOZ/`, fuera del repo y de OneDrive (sin nube), y se copian a un disco duro externo. Desde el 2026-12-22 el disco externo (`ADR_DD`) es el lugar principal y Descargas, su respaldo completo; si el disco no está conectado, se graba en Descargas y después se sincroniza ([`Avances/rutas_datos.py`](../Avances/rutas_datos.py)).
+- **Almacenamiento** (decisión del 2026-11-22): las grabaciones se guardan solo en la computadora de la sesión, en `Descargas/BD_VOZ/`, fuera del repo y de OneDrive (sin nube), y se copian a un disco duro externo. Desde el 2026-12-22 el disco externo (`ADR_DD`) es el lugar principal y Descargas, su respaldo completo; si el disco no está conectado, se graba en Descargas y después se sincroniza ([`Avances/rutas_datos.py`](../Avances/rutas_datos.py)). Desde la misma fecha, las sesiones están en `Datos/BD_VOZ/`, junto con los demás datos.
 
 ### 3.3 Partición (híbrida)
 
@@ -124,7 +124,7 @@ Decisión del 2026-11-25, que reemplaza la del 2026-11-22 (imágenes, voz fuerte
   - **Normalización** (decisión del 2026-12-18): **por sesión, por nivel de voz**: una sola ganancia por sesión, medida en los tramos de voz después del filtro, para que tome lo limpio y deje cada sesión al nivel adecuado. Conserva la diferencia entre voz normal y fuerte. La herramienta tiene un interruptor para comparar con la señal sin normalizar.
   - **Tipos de ruido** (nivel B, 2026-12-17): las mismas categorías de la base (§5): estacionario, fluctuante, impulsivo, *babble* o hablante competidor, y tonal o música.
   - **Estados de tramo** (2026-12-17): válido, contaminado (se reserva para pruebas de robustez) y descartado.
-  - **Dónde se guarda** (2026-12-17): las revisiones (solo etiquetas y tiempos, en segundos del `audio.wav` original) van en el repo, un archivo por sesión. El audio nunca entra al repo: se queda en `BD_VOZ/` del disco de datos (§3.2).
+  - **Dónde se guarda** (2026-12-17): las revisiones (solo etiquetas y tiempos, en segundos del `audio.wav` original) van en el repo, un archivo por sesión. El audio nunca entra al repo: se queda en `Datos/BD_VOZ/` del disco de datos (§3.2).
   - **Corte en la herramienta** (decisión del 2026-12-18): se elige con una barra de 60 a 100 Hz, en pasos de 5 Hz, o escribiéndolo con el teclado, y el valor elegido se queda para las siguientes sesiones. Sirve para juzgar con los datos si un corte se come voz o si lo que hay debajo es solo ruido. Como la misma cadena se aplica a todas las grabaciones (arriba), el corte definitivo es uno para toda la base; cada revisión guarda con qué corte se escuchó.
   - **Criterio de las tres clases** (decisión del 2026-12-18, con base en Campione y Véronis, 2002, §9):
     - **habla activa:** toda la voz de la persona, incluidas las pausas llenas ("eh", "mmm") y los errores de lectura;
@@ -170,7 +170,7 @@ Hecho por Claude con la especificación del autor (2026-11-22).
   - **M:** marca una frase dudosa.
   - **H:** se mantiene presionada mientras habla el conductor. Cada tramo queda en `frases.csv` (tipo `conductor`), y en imágenes y preguntas el tiempo del bloque se detiene mientras tanto (2026-11-27).
   - **Esc:** termina la sesión antes.
-- **Salida** en `BD_VOZ/<código>_<fecha>/` del disco externo, o de Descargas si no está conectado (`Avances/rutas_datos.py`, fuera del repo y de OneDrive; §3.2):
+- **Salida** en `Datos/BD_VOZ/<código>_<fecha>/` del disco externo, o de Descargas si no está conectado (`Avances/rutas_datos.py`, fuera del repo y de OneDrive; §3.2):
   - `audio.wav` a 48 kHz y 24 bits, en una sola toma;
   - `frases.csv` con el inicio y el fin de cada frase, texto, secuencia, imagen o pregunta en el reloj del audio, con su tarea (`tipo`: `silencio_referencia`, `calibracion`, `frase`, `lectura`, `secuencia`, `imagen`, `leer_secuencia` y `leer_pregunta` (los 5 s de lectura), `pregunta`, `pregunta_conductor` (niños) o `conductor` (tecla H)) y su `estilo` (normal o fuerte; vacío en los tramos donde no habla la persona). Es la segmentación automática para el etiquetado;
   - `sesion.json` con datos, tipo de sesión (`adultos` o `niños`), ritmo, listas, imágenes y preguntas mostradas, entrada de audio (`entrada`), texto de lectura y secuencias, y eventos (pausas y repeticiones).
@@ -182,7 +182,7 @@ Hecho por Claude con la especificación del autor (2026-11-22).
 
 Hecho por Claude con la especificación del autor (2026-11-24), para no depender solo del sonómetro. Es un diagnóstico; sus cifras no son resultados.
 
-- **Medir ahora:** graba 30 s por la misma entrada que el programa de sesión, para revisar el lugar antes de empezar. Guarda el audio y la figura en `BD_VOZ/ruido_<fecha>/` del disco de datos.
+- **Medir ahora:** graba 30 s por la misma entrada que el programa de sesión, para revisar el lugar antes de empezar. Guarda el audio y la figura en `Datos/BD_VOZ/ruido_<fecha>/` del disco de datos.
 - **Abrir una sesión** (`--sesion`): compara el silencio de referencia con cada estilo, por tercio de octava. Guarda la figura en la carpeta de la sesión.
 - **En vivo** (`--vivo`): monitoreo en tiempo real. Curva del espectro (último segundo y mediana de 30 s) y mapa de calor de los últimos 30 s con el mismo eje de frecuencia, en tres vistas (completa logarítmica, y lineales de 0 a 1000 Hz y de 0 a 4000 Hz para los armónicos), más el nivel por banda, el pico y los avisos de saturación y de cortes de audio. No graba ni guarda nada.
 - **Cálculo** (en los dos primeros modos): densidad espectral por el método de Welch, de 20 Hz a 24 kHz, con la mediana (ruido constante) y la media (incluye ruidos momentáneos). Marca 60 Hz y sus armónicos, los picos que sobresalen y la energía debajo de 80 Hz, que quita el pasa-altas (§4.4).
@@ -226,9 +226,33 @@ Hecha por Claude con la especificación del autor (2026-12-18), con los criterio
 - **Escucha:** 16 kHz con el filtro por omisión; F quita el filtro, G pasa a la original de 48 kHz y N activa o quita la normalización por sesión (objetivo menos nivel de voz).
 - **Corte:** al moverlo se recalculan el filtro, el nivel y los avisos de la sesión (unos segundos, si no estaban calculados), y el valor se guarda en `revisiones/config.json`, el mismo para quien revise. Cada revisión guarda con qué corte se escuchó.
 - **Marcar:** S y O mantenidas mientras suena marcan habla del sujeto y de otra persona (sin sonido, marcan la selección); R y Shift+R, risa y respiración; 1–5, un evento de la categoría correspondiente, con su intensidad medida; A, un tramo de habla fuera de tarea; V, C y D, el estado del tramo; Enter lo da por revisado y pasa al siguiente. Los bordes se corrigen arrastrándolos; Supr borra y Ctrl+Z deshace. F1 muestra todas las teclas.
-- **Guardado:** en cada cambio, con escritura atómica (un corte de luz no deja un archivo a medias). El primer cambio pone la sesión «en revisión»; «Terminar revisión» la pasa a «revisada», y «Visto bueno», a «aprobada» (pide confirmación si lo da quien hizo la primera revisión). El nombre de quien revisa, el modo de seguimiento y la última posición de cada sesión se guardan en `Descargas/BD_VOZ/revisor_local.json`, fuera del repo.
+- **Guardado:** en cada cambio, con escritura atómica (un corte de luz no deja un archivo a medias). El primer cambio pone la sesión «en revisión»; «Terminar revisión» la pasa a «revisada», y «Visto bueno», a «aprobada» (pide confirmación si lo da quien hizo la primera revisión). El nombre de quien revisa, el modo de seguimiento y la última posición de cada sesión se guardan en `Descargas/Datos/local/revisor_local.json`, fuera del repo.
 - **Commits:** la herramienta no los hace. Quien revisa los hace en su rama (p. ej. `arturo/revisiones`) y los integra con Pull Requests periódicos (2026-12-18).
 - **Prueba (2026-12-18):** sin pantalla, con P07 y una carpeta de revisiones temporal: abre la sesión en 1.4 s, une al habla un hueco de 0.1 s, asigna la pausa y la otra persona por duración, mide la intensidad de un evento, recalcula los avisos al cambiar el corte y recarga la revisión idéntica. Las teclas se probaron simuladas, y la reproducción, en silencio (abre a 16 kHz, avanza y se detiene al final del tramo). En la segunda versión, el seguimiento continuo deja el cursor a 0.333 de la vista y cada refresco tarda menos de 1 ms; ver la sesión completa la primera vez tarda 0.8 s; los veredictos, los menús y el deshacer funcionan. Los primeros usos del autor (2026-12-18) llevaron a esa segunda versión; falta la revisión de una sesión completa.
+
+### 4.10 Índice de las bases (`Avances/obj3_base_de_datos/indice_bases.py`)
+
+Utilidad hecha por Claude con la especificación del autor (2026-12-22). Recorre cada base una sola vez y guarda un CSV por base en `Datos/indices/` del disco de datos, con una fila por archivo ya clasificada. Así, el clasificador filtra lo que quiere probar sin volver a recorrer el disco, y no hace falta una función de lectura para la estructura de cada base.
+
+- **Cuándo se corre:** a mano, al agregar o cambiar una base, y después de grabar sesiones para la base propia (`--base propia`). Cada base se regenera por separado.
+- **Bases:** `librispeech` (dev-clean, test-clean y train-clean-100), `mls_es` (Multilingual LibriSpeech, español), `ciempiess` (LDC2015S07), `musan` y `propia` (las sesiones de `Datos/BD_VOZ/`).
+- **No se descarta nada:** los archivos cortos o que no se pueden leer se quedan en el índice; los segundos, con el motivo en la columna `error`. Se filtra después, según lo que se quiera probar.
+- **`id`:** un código corto por base (`LS`, `MLS`, `CMP`, `MU`, `BV` y un número) que no cambia al regenerar. Los archivos nuevos reciben el siguiente número, y ninguno se reutiliza. El nombre original va en otra columna.
+- **Partición:** la que trae cada base (train, dev y test); MUSAN y la base propia no traen, y se decide al entrenar.
+- **Clases:** `voz`, `voz_fondo` (voz que no es la del hablante objetivo: `speech` de MUSAN y el conductor en las sesiones), `ruido` y `musica`. En la base propia, `silencio_referencia`, `leer_pregunta` y `leer_secuencia` son `ruido`; `pregunta_conductor` es `voz`, como en `estadisticas_audios.py`, porque en las sesiones de niños el tramo es sobre todo la respuesta.
+- **Base propia:** una fila por tramo de `frases.csv`, con los datos de la persona de `sesion.json`, y una por grabación `ruido_*`. Sin P00 ni sesiones de prueba, y sin las etiquetas del revisor, que el autor va a simplificar.
+- **Sexo:** `h` o `m`, como en `sesion.json`. En las bases en inglés, `M` (*male*) pasa a `h` y `F` a `m`.
+- **CIEMPIESS:** no trae código de hablante (ALX, ANG y MAB son quienes extrajeron los audios). Los 700 archivos de `test/ciempiess` también están en la carpeta `train`: son la misma grabación, con diferencias de ±14 en int16. Las listas oficiales los ponen en test, así que su copia de train va con `particion = test` y `repetido = 1`.
+- **Velocidad:** el disco externo es mecánico; leer los encabezados en el orden de las carpetas tarda unos 8 ms por archivo, y en orden aleatorio, unos 28 ms. Al regenerar, solo se leen los archivos nuevos o que cambiaron de tamaño.
+- **Primera corrida (2026-12-22):** ningún archivo con error. Las horas coinciden con las que publica cada base. Las bases tardaron, en total, unos 36 min, casi todo en `mls_es`.
+
+  | Base | Filas | Horas | Hablantes |
+  |:--|--:|--:|--:|
+  | `librispeech` | 33 862 | 111.4 (dev 5.4, test 5.4, train 100.6) | 331 |
+  | `mls_es` | 225 494 | 937.7 (dev 10.0, test 10.0, train 917.7) | 126 |
+  | `ciempiess` | 17 717 (700 repetidos) | 18.2 (train 17.2, test 1.0) | sin código |
+  | `musan` | 2016 | 109.3 (música 42.6, ruido 6.2, voz 60.5) | — |
+  | `propia` | 2728 tramos | 7.9 (voz 6.1, voz_fondo 1.3, ruido 0.6) | 28 |
 
 ## 5. Ruido
 
@@ -298,7 +322,7 @@ Se muestrean todas las categorías:
 | 2026-12-18 | La primera revisión de todas las sesiones la hace Arturo, y Atenea da el visto bueno al regresar, porque no tiene copia de la base (reemplaza el reparto par/impar). El nivel C cubre todo el audio y suma la clase «habla de otra persona». Normalización por sesión, por nivel de voz. Formato de la revisión: `estado.json` y un CSV por nivel, con autor y fecha por fila y la intensidad medida de los eventos. Se aprueban los detectores |
 | 2026-12-18 | Nivel C: la herramienta asigna pausa y silencio largo por la duración del hueco; la risa y la respiración van como marca; el habla simultánea cuenta como del sujeto, con la otra voz como evento de hablante competidor; los tramos del conductor se cargan como habla de otra persona. Se aprueba la especificación de la herramienta (§4.9) |
 | 2026-12-18 | Tras probar la herramienta: seguimiento continuo con el cursor fijo y un interruptor a «por páginas»; validación humana de cada aviso (correcto, o no es así con un menú para decir qué es), sin exigir veredicto a los avisos de la bienvenida y de la plática final; botones y menú del clic derecho para todas las acciones; Inicio regresa al tiempo 0 (el regreso al tramo lo hacen las flechas) |
-| 2026-12-22 | El disco externo `ADR_DD` es el lugar principal de las grabaciones y Descargas, su respaldo completo; si el disco no está, se graba en Descargas y se sincroniza después (`Avances/rutas_datos.py`). Las grabaciones propias, siempre en WAV o FLAC |
+| 2026-12-22 | El disco externo `ADR_DD` es el lugar principal de las grabaciones y Descargas, su respaldo completo; si el disco no está, se graba en Descargas y se sincroniza después (`Avances/rutas_datos.py`). Las grabaciones propias, siempre en WAV o FLAC. Todo queda dentro de `Datos/` (`BD_VOZ/`, `publicas/` con una carpeta por base, `indices/`), y el estado local del revisor, en `Descargas/Datos/local/`. Índice de las bases en un CSV por base, con `id` corto y estable y el nombre original aparte; sin descartar archivos; la base propia entra por tramo de `frases.csv`, sin las etiquetas del revisor (§4.10) |
 
 ## 8. Pendientes antes de grabar
 
