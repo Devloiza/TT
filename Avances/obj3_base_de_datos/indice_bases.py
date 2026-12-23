@@ -11,8 +11,9 @@ archivos de metadatos; aquí se recorren y se guarda, por archivo, una fila con 
 clasificador lee el CSV y filtra (por clase, partición, sexo, duración...) sin volver a recorrer el disco.
 
 Dónde: los índices van en Datos/indices/<base>.csv, junto a los datos (Avances/rutas_datos.py), y se sincronizan
-con el respaldo de C:. Las rutas del CSV son relativas a Datos/ (rutas_datos.DATOS), así que valen igual en el
-disco externo y en el respaldo.
+con el disco externo. Las rutas del CSV son relativas a Datos/ (rutas_datos.DATOS), así que valen igual en C:
+y en el disco. Si el disco tiene índices más nuevos o que faltan en C: (p. ej. regenerados en otra máquina), el programa se
+detiene: hay que sincronizar antes.
 
 Columnas comunes a todas las bases:
     id              código corto y estable: prefijo de la base + número (LS000001, MLS000001, CMP00001, MU0001,
@@ -62,7 +63,7 @@ DATOS = rutas_datos.DATOS
 PUBLICAS = rutas_datos.PUBLICAS
 INDICES = rutas_datos.INDICES
 ARCHIVO_CONTADORES = INDICES / "contadores.json"
-HILOS = 4                      # en el disco mecánico, más hilos no aceleran la lectura de encabezados
+HILOS = 4                      # en el disco mecánico, más hilos no aceleraban la lectura de encabezados
 
 COMUNES = ["id", "nombre_original", "base", "particion", "subconjunto", "clase", "estilo", "idioma", "hablante",
            "sexo", "ruta", "duracion_s", "fs", "canales", "bits", "formato", "tamano_bytes", "error"]
@@ -365,5 +366,12 @@ if __name__ == "__main__":
     p.add_argument("--releer", action="store_true", help="leer todos los encabezados, sin reusar el índice anterior")
     a = p.parse_args()
     print(rutas_datos.describir())
+    # Con dos máquinas, regenerar un índice sin sincronizar antes puede dar ids distintos a los mismos archivos
+    if rutas_datos.DISCO is None:
+        print("AVISO: el respaldo no está conectado. Si este índice se regeneró en otra máquina, sincroniza antes.")
+    elif any(raiz_destino == rutas_datos.RAIZ
+             for *_, raiz_destino, _ in rutas_datos.plan(rutas_datos.DISCO, rutas_datos.RAIZ, ["Datos/indices"])):
+        sys.exit("El disco tiene índices más nuevos o que faltan en C:. Sincroniza primero "
+                 "(python Avances/rutas_datos.py --sincronizar) y vuelve a correr este programa.")
     for b in a.base:
         indexar(b, a.releer)

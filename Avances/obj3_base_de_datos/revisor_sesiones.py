@@ -7,7 +7,7 @@ detectores (detectores.py) y de la F0 (f0_participantes.py), y marcar los tres n
   C  dónde habla el sujeto y dónde habla otra persona, y las marcas de risa y respiración; pausa y silencio largo
      se llenan solos por duración (revision_datos.py)
 Además, cada aviso de los detectores pasa por validación humana: correcto, o no es así y qué es en realidad.
-Lee el audio de BD_VOZ/<sesión>/ (disco externo ADR_DD o Descargas; Avances/rutas_datos.py) y guarda la revisión en revisiones/<sesión>/ (solo etiquetas y tiempos).
+Lee el audio de BD_VOZ/<sesión>/ (Datos/BD_VOZ en C:; Avances/rutas_datos.py) y guarda la revisión en revisiones/<sesión>/ (solo etiquetas y tiempos).
 Guarda en cada cambio. Todo lo de las teclas también está en los botones de abajo y en el menú del clic derecho.
 
 Uso:  python Avances/obj3_base_de_datos/revisor_sesiones.py [--sesion P07]

@@ -14,5 +14,5 @@ El código es del autor, salvo las gráficas de `estadisticas_audios.py` y de `s
 
 No se versionan:
 
-- los datos: las sesiones y las bases públicas se leen del disco de datos ([`rutas_datos.py`](../../Avances/rutas_datos.py)), fuera del repo y de OneDrive ([`obj3_base_de_datos.md` §3.2](../../Metodologia/obj3_base_de_datos.md#32-consentimiento-y-datos-personales));
+- los datos: las sesiones y las bases públicas se leen de la carpeta de datos ([`rutas_datos.py`](../../Avances/rutas_datos.py)), fuera del repo y de OneDrive ([`obj3_base_de_datos.md` §3.2](../../Metodologia/obj3_base_de_datos.md#32-consentimiento-y-datos-personales));
 - los modelos entrenados y las gráficas: van a `SALIDAS/<tema>/` (las figuras de avance, a `SALIDAS/base_de_datos/`).

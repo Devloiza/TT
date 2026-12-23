@@ -1,7 +1,7 @@
 '''
 Avance de la base de datos de voz (Obj. 3), y funciones de lectura que reutiliza el clasificador (Obj. 4).
 
-Lee sesion.json, frases.csv y la duración de audio.wav de cada sesión en BD_VOZ (disco externo ADR_DD o Descargas; sin las P00
+Lee sesion.json, frases.csv y la duración de audio.wav de cada sesión en BD_VOZ (Avances/rutas_datos.py; sin las P00
 ni las carpetas de ruido) y dibuja tres figuras en SALIDAS/base_de_datos/: histograma de edad por sexo,
 participantes por grupo de edad y sexo, y duración de tramo por tipo de habla y estilo.
 
@@ -21,7 +21,7 @@ import sys
 DBG = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Avances"))   # para rutas_datos
 import rutas_datos  # noqa: E402
-CARPETA_AUDIOS = rutas_datos.BD_VOZ            # disco externo ADR_DD, o Descargas si no está conectado
+CARPETA_AUDIOS = rutas_datos.BD_VOZ            # Datos/BD_VOZ en C: (Avances/rutas_datos.py)
 CARPETA_SALIDAS = Path(__file__).resolve().parents[2] / "SALIDAS" / "base_de_datos"
 
 ## ESTILO DE LAS GRÁFICAS

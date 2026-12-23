@@ -8,7 +8,7 @@ import pyaudio # pip install pyaudio
 ## Parámetros iniciales
 
 SAMPLE_RATE = 16000
-# Grabaciones de monitor_8LR.py (WAV de 8 canales) en Datos/dispositivo del disco externo o de Descargas
+# Grabaciones de monitor_8LR.py (WAV de 8 canales) en Datos/dispositivo (Avances/rutas_datos.py)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import rutas_datos  # noqa: E402
 SALIDAS_DIR = str(rutas_datos.DISPOSITIVO)

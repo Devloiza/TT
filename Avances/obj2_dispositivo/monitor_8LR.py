@@ -104,8 +104,8 @@ ESP_RATE  = 16000
 CHUNK     = 512
 
 GEOMETRIA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "geometria.json")
-# Grabaciones (tecla g): WAV de 8 canales en Datos/dispositivo del disco externo ADR_DD, o del respaldo de
-# Descargas si no está conectado (Avances/rutas_datos.py; decisión del autor, 2026-12-22).
+# Grabaciones (tecla g): WAV de 8 canales en Datos/dispositivo de C: (Descargas), con respaldo en el disco externo
+# ADR_DD (Avances/rutas_datos.py; decisión del autor, 2026-12-22).
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import rutas_datos  # noqa: E402
 SALIDAS_DIR    = str(rutas_datos.DISPOSITIVO)

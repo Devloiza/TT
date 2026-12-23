@@ -24,7 +24,7 @@ import estadisticas_audios as ea
 DBG = False
 RAIZ = Path(__file__).resolve().parents[2]                     # raíz del repo
 CARPETA_AUDIOS = ea.CARPETA_AUDIOS
-CARPETA_PUBLICOS = ea.rutas_datos.PUBLICAS     # Datos/publicas del disco externo o de Descargas
+CARPETA_PUBLICOS = ea.rutas_datos.PUBLICAS     # Datos/publicas en C: (Avances/rutas_datos.py)
 CARPETA_MODELOS = ea.rutas_datos.MODELOS
 CARPETA_SALIDAS = RAIZ / "SALIDAS" / "clasificador"
 ARCHIVO_CONFIG = RAIZ / "Avances" / "obj3_base_de_datos" / "revisiones" / "config.json"

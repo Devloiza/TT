@@ -30,7 +30,7 @@
 
 ## 3. Datos disponibles
 
-Las sesiones están en `Datos/BD_VOZ/<código>_<fecha>/` del disco de datos (`Avances/rutas_datos.py`), fuera del repo y de OneDrive ([`obj3_base_de_datos.md` §3.2](obj3_base_de_datos.md#32-consentimiento-y-datos-personales)). Cada una tiene:
+Las sesiones están en `Datos/BD_VOZ/<código>_<fecha>/` de la carpeta de datos (`Avances/rutas_datos.py`), fuera del repo y de OneDrive ([`obj3_base_de_datos.md` §3.2](obj3_base_de_datos.md#32-consentimiento-y-datos-personales)). Cada una tiene:
 
 | Archivo | Contenido |
 |:--|:--|
@@ -55,7 +55,7 @@ Lo que **todavía no hay:**
 
 Por eso, en las grabaciones propias la clase "ruido" sale únicamente del ruido del cubículo o del auto durante las sesiones; los ruidos variados vienen, por ahora, de las bases públicas (§2).
 
-**Bases públicas descargadas** (2026-12-22, en `Datos/publicas/` del disco de datos): LibriSpeech (dev-clean, test-clean y train-clean-100, inglés), Multilingual LibriSpeech en español, CIEMPIESS (LDC2015S07, español de México, CC BY-SA 4.0) y MUSAN (ruido, música y voz). Cada base, y también la propia, tiene su índice en `Datos/indices/<base>.csv`, con clase, partición, hablante, sexo, duración y formato por archivo ([`obj3_base_de_datos.md` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)). El clasificador lee de ahí qué archivos usar.
+**Bases públicas descargadas** (2026-12-22, en `Datos/publicas/` de la carpeta de datos): LibriSpeech (dev-clean, test-clean y train-clean-100, inglés), Multilingual LibriSpeech en español, CIEMPIESS (LDC2015S07, español de México, CC BY-SA 4.0) y MUSAN (ruido, música y voz). Cada base, y también la propia, tiene su índice en `Datos/indices/<base>.csv`, con clase, partición, hablante, sexo, duración y formato por archivo ([`obj3_base_de_datos.md` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)). El clasificador lee de ahí qué archivos usar.
 
 ## 4. Decisiones pendientes del autor
 

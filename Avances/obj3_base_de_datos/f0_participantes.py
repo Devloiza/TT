@@ -51,7 +51,7 @@ from scipy.signal import resample_poly
 # ----------------------------------------------------------------- configuración
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # Avances/, para rutas_datos
 import rutas_datos  # noqa: E402
-CARPETA_BD = rutas_datos.BD_VOZ                # disco externo ADR_DD o respaldo de Descargas
+CARPETA_BD = rutas_datos.BD_VOZ                # Datos/BD_VOZ en C: (Avances/rutas_datos.py)
 CARPETA_SALIDAS = Path(__file__).resolve().parents[2] / "SALIDAS" / "filtro_pasa_altas"
 ARCHIVO_F0 = "f0_16k.npz"
 

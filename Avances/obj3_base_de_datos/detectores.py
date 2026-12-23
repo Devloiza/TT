@@ -58,7 +58,7 @@ from scipy.signal import butter, resample_poly, sosfilt
 # ----------------------------------------------------------------- configuración
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # Avances/, para rutas_datos
 import rutas_datos  # noqa: E402
-CARPETA_BD = rutas_datos.BD_VOZ                # disco externo ADR_DD o respaldo de Descargas
+CARPETA_BD = rutas_datos.BD_VOZ                # Datos/BD_VOZ en C: (Avances/rutas_datos.py)
 CARPETA_SALIDAS = Path(__file__).resolve().parents[2] / "SALIDAS" / "revision_detectores"
 
 SR = 16000
