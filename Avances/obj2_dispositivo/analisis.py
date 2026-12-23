@@ -1,19 +1,24 @@
 import os
+import sys
 import numpy as np
+import soundfile as sf
 import matplotlib.pyplot as plt
 import pyaudio # pip install pyaudio
 
 ## Parámetros iniciales
 
 SAMPLE_RATE = 16000
-SALIDAS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "SALIDAS", "grabaciones_monitor")
-ARCHIVO     = os.path.join(SALIDAS_DIR, "grabacion_ruido.npy")
+# Grabaciones de monitor_8LR.py (WAV de 8 canales) en Datos/dispositivo (Avances/rutas_datos.py)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import rutas_datos  # noqa: E402
+SALIDAS_DIR = str(rutas_datos.DISPOSITIVO)
+ARCHIVO     = os.path.join(SALIDAS_DIR, "grabacion_ruido.wav")
 CHUNK       = 512
 MIC_ACTIVO  = 1 # Numeración natural, no empieza en 0
 
 ## Cargar audio
 
-audio = np.load(ARCHIVO)
+audio, _ = sf.read(ARCHIVO, dtype="float32")   # (muestras, 8) entre -1 y 1, como los frames del monitor
 print(f"Shape: {audio.shape}  |  {len(audio)/SAMPLE_RATE:.2f} s | Micrófono activo: {MIC_ACTIVO}")
 
 # Cada columna es un micrófono independiente

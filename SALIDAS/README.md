@@ -1,7 +1,7 @@
 # SALIDAS
 
 Carpeta de destino para todos los resultados generados por los scripts del
-proyecto: grabaciones `.npy`, gráficas exportadas, y cualquier otro archivo
+proyecto: gráficas exportadas, tablas y cualquier otro archivo
 de salida de una corrida.
 
 No se versiona el contenido de esta carpeta (ver `.gitignore` en la raíz) —
@@ -23,4 +23,4 @@ en `SALIDAS/<tema>/`, nunca suelto en la raíz de `SALIDAS/`. Subcarpetas actual
 | `geometria/` | Figuras de las patas por modo (pares y espejo), y por especie si se filtra (Obj. 1) | `Exploration/Geometria_estadistica/estadistica_imagenes.py` |
 | `tesina_word/` | Versión `.docx` de la tesina para revisión (Turnitin), generada con pandoc; prueba del 2026-12-16, todavía sin script en el repo | Pandoc, a mano (`Escrito/PLANTILLA.md`, P32) |
 | `tesina_bibliografia/` | Prueba de cómo salen las referencias de Zotero con `biblatex` (copia de la tesina con `\nocite{*}`; la tesina real no cambia) y lista local de errores de datos para corregir en Zotero (`errores_referencias.md`) | `latexmk`, a mano (`Escrito/PLANTILLA.md`, P33) |
-| `grabaciones_monitor/` | Grabaciones `.npy` del monitor (tecla `g`); `analisis.py` las lee de aquí (Obj. 2) | `Avances/obj2_dispositivo/monitor_8LR.py` |
+| `clasificador/` | Figuras del clasificador habla/ruido en preparación, p. ej. `senal_<código>.png` (frase y silencio de referencia procesados; Obj. 4) | `Exploration/Clasificador/senal.py` |

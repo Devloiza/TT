@@ -591,6 +591,7 @@ def main():
     p.add_argument("--dispositivo", type=int, default=None, help="índice de la entrada (si no, config_audio.json)")
     p.add_argument("--sin-ventana", action="store_true", help="solo guarda la figura")
     a = p.parse_args()
+    print(pf.rutas_datos.describir())
     if a.vivo:
         if a.sesion or a.sin_ventana:
             p.error("--vivo no se combina con --sesion ni con --sin-ventana")

@@ -38,6 +38,7 @@ import argparse
 import json
 import os
 import re
+import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -48,7 +49,9 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 # ----------------------------------------------------------------- configuración
-CARPETA_BD = Path.home() / "Downloads" / "BD_VOZ"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # Avances/, para rutas_datos
+import rutas_datos  # noqa: E402
+CARPETA_BD = rutas_datos.BD_VOZ                # Datos/BD_VOZ en C: (Avances/rutas_datos.py)
 CARPETA_SALIDAS = Path(__file__).resolve().parents[2] / "SALIDAS" / "filtro_pasa_altas"
 ARCHIVO_F0 = "f0_16k.npz"
 
@@ -292,6 +295,7 @@ def main():
     parser.add_argument("--recalcular", action="store_true", help="ignora los f0_16k.npz guardados")
     parser.add_argument("--trabajadores", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     args = parser.parse_args()
+    print(rutas_datos.describir())
 
     carpetas = sesiones_disponibles(args.sesiones)
     if not carpetas:

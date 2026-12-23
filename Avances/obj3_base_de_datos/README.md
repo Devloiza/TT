@@ -20,14 +20,16 @@ Diseño completo en [`Metodologia/obj3_base_de_datos.md`](../../Metodologia/obj3
 | `f0_participantes.py` | Frecuencia fundamental (F0) de cada participante con pYIN, para elegir con datos el corte del pasa-altas (Metodología §4.7). Guarda la F0 por ventana en `<sesión>/f0_16k.npz` (fuera del repo) y la tabla y la figura en `SALIDAS/filtro_pasa_altas/`. Diagnóstico, hecho por Claude con la especificación del autor |
 | `revisor_sesiones.py` | Herramienta de revisión de las sesiones (Metodología §4.9): escucha con el filtro y seguimiento continuo, espectrograma, nivel, validación de los avisos y marcas de los niveles A, B y C, con teclas, botones y menú del clic derecho. Teclas en su encabezado (F1 dentro de la herramienta). Hecho por Claude con la especificación del autor |
 | `revision_datos.py` | Datos de la revisión, sin interfaz: lee y guarda `revisiones/` y llena el nivel C por duración. Lo usa `revisor_sesiones.py`. Hecho por Claude con la especificación del autor |
+| `indice_bases.py` | Índice de las bases: un CSV por base (LibriSpeech, Multilingual LibriSpeech, CIEMPIESS, MUSAN y la propia) en `Datos/indices/` de la carpeta de datos, con cada archivo o tramo ya clasificado (Metodología §4.10). Se corre a mano al agregar o cambiar una base. Hecho por Claude con la especificación del autor |
 | `revisiones/` | Las revisiones de cada sesión, solo etiquetas y tiempos, y `config.json` con el corte vigente. Formato en su [`README.md`](revisiones/README.md) |
 
 No se versionan:
 
 - `image/`: las imágenes para describir (Pexels, unos 66 MB). Se reconstruyen con `textos_prueba/fuentes_imagenes.csv`. La licencia de Pexels permite usarlas sin dar crédito, pero no redistribuirlas en otras plataformas de fotos;
 - `config_audio.json`: los dispositivos de cada máquina;
-- `Descargas/BD_VOZ/revisor_local.json`: quién revisa en esa máquina, el modo de seguimiento y la última posición de cada sesión;
-- las grabaciones, que van a `Descargas/BD_VOZ/`, fuera del repo y de OneDrive, con copia en un disco duro externo.
+- `Descargas/Datos/local/revisor_local.json` (siempre en C:, porque es de cada máquina): quién revisa en esa máquina, el modo de seguimiento y la última posición de cada sesión;
+- los índices de `indice_bases.py`, que van a `Datos/indices/`, junto a las grabaciones;
+- las grabaciones, que van a `Datos/BD_VOZ/` de C: (`Descargas/Datos/`), con respaldo en el disco externo `ADR_DD` ([`rutas_datos.py`](../rutas_datos.py)), fuera del repo y de OneDrive.
 
 ## Atribución y licencia de *Sharvard*
 

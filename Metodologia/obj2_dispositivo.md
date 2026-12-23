@@ -121,7 +121,7 @@ Ninguno reabre el Obj. 2, pero afectan a los objetivos posteriores:
 - **Resolución de 14 bits efectivos.** Los 2 bits bajos llevan el número de canal (§3.1). El rango dinámico teórico de cuantización baja de unos 98 dB (16 bits) a unos 86 dB ($6.02N + 1.76$ dB con $N = 14$).
 - **Ganancia de cada micrófono sin calibrar.** Hace falta para usar diferencias de amplitud ([`CONTEXTO.md` R10](../CONTEXTO.md#5-riesgos-conocidos)).
 - **Pruebas pendientes** ([`Documentation.md` §13](../Avances/Documentation.md#13-pendientes)):
-  - [ ] la grabación (`g`) del monitor con los 8 micrófonos, revisando el `.npy`;
+  - [ ] la grabación (`g`) del monitor con los 8 micrófonos, revisando el WAV (desde el 2026-12-22 ya no guarda `.npy`);
   - [ ] una corrida larga en la Raspberry Pi por los puertos nativos.
 - **Geometría:** `geometria.json` sigue con placeholders. Es del Obj. 1.
 
