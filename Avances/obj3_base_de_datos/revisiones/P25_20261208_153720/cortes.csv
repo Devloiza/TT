@@ -1,0 +1,167 @@
+pieza,inicio_s,fin_s,duracion_s,tipo,fila_frases,estilo,clase_propuesta,clase,contaminado,revisar,nota
+0001,40.107,70.101,29.994,silencio_referencia,0,,ruido,,0,0,
+0002,71.78,84.96,13.18,conductor,1,,voz_otra,,0,0,
+0003,91.46,102.85,11.39,conductor,2,,voz_otra,,0,0,
+0004,104.88,107.71,2.83,calibracion,3,normal,voz_participante,,0,0,
+0005,108.51,111.424,2.914,calibracion,4,normal,voz_participante,,0,0,
+0006,112.05,114.55,2.5,calibracion,5,normal,voz_participante,,0,0,
+0007,115.27,117.845,2.575,calibracion,6,normal,voz_participante,,0,0,
+0008,117.845,121.429,3.584,calibracion,7,normal,voz_participante,,0,0,
+0009,121.429,125.163,3.734,calibracion,8,normal,voz_participante,,0,0,
+0010,126.13,128.64,2.51,calibracion,9,normal,voz_participante,,0,0,
+0011,129.48,131.819,2.339,calibracion,10,normal,voz_participante,,0,0,
+0012,132.84,135.403,2.563,calibracion,11,normal,voz_participante,,0,0,
+0013,136.36,138.88,2.52,calibracion,12,normal,voz_participante,,0,0,
+0014,140.62,148.245,7.625,conductor,13,,voz_otra,,0,0,
+0015,149.76,152.64,2.88,frase,14,normal,voz_participante,,0,0,
+0016,155.41,158.53,3.12,frase,15,normal,voz_participante,,0,0,
+0017,161.74,164.91,3.17,frase,16,normal,voz_participante,,0,0,
+0018,167.66,170.93,3.27,frase,17,normal,voz_participante,,0,0,
+0019,174.77,178.19,3.42,frase,18,normal,voz_participante,,0,0,
+0020,182.23,184.95,2.72,frase,19,normal,voz_participante,,0,0,
+0021,188.37,190.5,2.13,frase,20,normal,voz_participante,,0,0,
+0022,193.24,196.45,3.21,frase,21,normal,voz_participante,,0,0,
+0023,199.9,203.33,3.43,frase,22,normal,voz_participante,,0,0,
+0024,206.98,210.005,3.025,frase,23,normal,voz_participante,,0,0,
+0025,217.024,220.779,3.755,frase,24,normal,voz_participante,,0,0,
+0026,222.763,227.136,4.373,frase,25,normal,voz_participante,,0,0,
+0027,229.141,232.896,3.755,frase,26,normal,voz_participante,,0,0,
+0028,234.88,238.955,4.075,frase,27,normal,voz_participante,,0,1,tramo marcada
+0029,240.96,245.333,4.373,frase,28,normal,voz_participante,,0,0,
+0030,247.339,251.072,3.733,frase,29,normal,voz_participante,,0,0,
+0031,253.077,257.131,4.054,frase,30,normal,voz_participante,,0,0,
+0032,259.136,263.78,4.644,frase,31,normal,voz_participante,,0,0,
+0033,266.5,269.93,3.43,frase,32,normal,voz_participante,,0,0,
+0034,273.54,276.95,3.41,frase,33,normal,voz_participante,,0,0,
+0035,321.14,324.36,3.22,frase,34,normal,voz_participante,,0,0,
+0036,327.29,330.04,2.75,frase,35,normal,voz_participante,,0,0,
+0037,333.24,336.38,3.14,frase,36,normal,voz_participante,,0,0,
+0038,339.67,342.88,3.21,frase,37,normal,voz_participante,,0,1,tramo marcada
+0039,345.387,349.51,4.123,frase,38,normal,voz_participante,,0,0,
+0040,353.1,356.22,3.12,frase,39,normal,voz_participante,,0,0,
+0041,359.11,362.67,3.56,frase,40,normal,voz_participante,,0,0,
+0042,364.81,368.7,3.89,frase,41,normal,voz_participante,,0,0,
+0043,371.84,375.39,3.55,frase,42,normal,voz_participante,,0,0,
+0044,378.45,381.65,3.2,frase,43,normal,voz_participante,,0,0,
+0045,389.63,392.43,2.8,frase,44,normal,voz_participante,,0,0,
+0046,394.82,398.04,3.22,frase,45,normal,voz_participante,,0,0,
+0047,401.79,405.44,3.65,frase,46,normal,voz_participante,,0,0,
+0048,407.424,410.6,3.176,frase,47,normal,voz_participante,,0,0,
+0049,413.72,416.25,2.53,frase,48,normal,voz_participante,,0,0,
+0050,418.89,422.997,4.107,frase,49,normal,voz_participante,,0,0,
+0051,425.37,428.22,2.85,frase,50,normal,voz_participante,,0,1,tramo marcada
+0052,431.34,434.77,3.43,frase,51,normal,voz_participante,,0,0,
+0053,437.51,440.81,3.3,frase,52,normal,voz_participante,,0,0,
+0054,443.86,447.89,4.03,frase,53,normal,voz_participante,,0,0,
+0055,456.21,460.8,4.59,frase,54,normal,voz_participante,,0,0,
+0056,462.805,467.819,5.014,frase,55,normal,voz_participante,,0,0,
+0057,469.803,474.176,4.373,frase,56,normal,voz_participante,,0,1,tramo marcada
+0058,476.181,476.5,0.319,frase,57,normal,descartar,,0,0,corto
+0059,476.5,477.11,0.61,frase,57,normal,ruido,,0,0,silencio dentro del tramo
+0060,477.11,480.1,2.99,frase,57,normal,voz_participante,,0,0,
+0061,482.76,485.056,2.296,frase,58,normal,voz_participante,,0,0,
+0062,488.04,491.435,3.395,frase,59,normal,voz_participante,,0,0,
+0063,493.44,497.74,4.3,frase,60,normal,voz_participante,,0,0,
+0064,500.54,503.41,2.87,frase,61,normal,voz_participante,,0,0,
+0065,505.57,509.1,3.53,frase,62,normal,voz_participante,,0,0,
+0066,512.81,515.669,2.859,frase,63,normal,voz_participante,,0,0,
+0067,523.43,527.09,3.66,frase,64,normal,voz_participante,,0,0,
+0068,530.73,533.5,2.77,frase,65,normal,voz_participante,,0,0,
+0069,536.81,539.7,2.89,frase,66,normal,voz_participante,,0,0,
+0070,542.71,545.66,2.95,frase,67,normal,voz_participante,,0,0,
+0071,548.8,551.47,2.67,frase,68,normal,voz_participante,,0,0,
+0072,554.58,557.056,2.476,frase,69,normal,voz_participante,,0,0,
+0073,559.71,562.38,2.67,frase,70,normal,voz_participante,,0,0,
+0074,566.08,569.493,3.413,frase,71,normal,voz_participante,,0,0,
+0075,572.22,574.82,2.6,frase,72,normal,voz_participante,,0,0,
+0076,577.237,580.76,3.523,frase,73,normal,voz_participante,,0,0,
+0077,585.408,590.48,5.072,conductor,74,,voz_otra,,0,0,
+0078,590.48,591.27,0.79,conductor,74,,ruido,,0,0,silencio dentro del tramo
+0079,591.27,600.68,9.41,conductor,74,,voz_otra,,0,0,
+0080,602.82,612.45,9.63,lectura,75,normal,voz_participante,,0,0,partido (> 15 s)
+0081,612.45,621.45,9.0,lectura,75,normal,voz_participante,,0,0,partido (> 15 s)
+0082,621.45,633.1,11.65,lectura,75,normal,voz_participante,,0,0,partido (> 15 s)
+0083,633.1,641.92,8.82,lectura,75,normal,voz_participante,,0,0,partido (> 15 s)
+0084,643.43,652.63,9.2,conductor,76,,voz_otra,,0,0,
+0085,653.568,658.581,5.013,leer_secuencia,77,,ruido,,0,0,
+0086,659.14,669.37,10.23,secuencia,78,normal,voz_participante,,0,0,partido (> 15 s)
+0087,669.37,680.67,11.3,secuencia,78,normal,voz_participante,,0,0,partido (> 15 s)
+0088,681.32,692.36,11.04,conductor,79,,voz_otra,,0,0,
+0089,694.016,699.029,5.013,leer_secuencia,80,,ruido,,0,0,
+0090,699.47,706.59,7.12,secuencia,81,fuerte,voz_participante,,0,0,partido (> 15 s)
+0091,706.59,720.94,14.35,secuencia,81,fuerte,voz_participante,,0,0,partido (> 15 s)
+0092,721.58,727.76,6.18,conductor,82,,voz_otra,,0,0,
+0093,728.469,733.504,5.035,leer_secuencia,83,,ruido,,0,0,
+0094,733.92,740.26,6.34,secuencia,84,normal,voz_participante,,0,0,
+0095,741.2,743.6,2.4,conductor,85,,voz_otra,,0,0,
+0096,744.107,749.12,5.013,leer_secuencia,86,,ruido,,0,0,
+0097,749.12,756.5,7.38,secuencia,87,fuerte,voz_participante,,0,0,
+0098,757.56,761.69,4.13,conductor,88,,voz_otra,,0,0,partido (> 15 s)
+0099,761.69,768.95,7.26,conductor,88,,voz_otra,,0,0,partido (> 15 s)
+0100,768.95,773.27,4.32,conductor,88,,voz_otra,,0,0,partido (> 15 s)
+0101,773.27,785.32,12.05,conductor,88,,voz_otra,,0,0,partido (> 15 s)
+0102,787.44,798.84,11.4,imagen,89,normal,voz_participante,,0,0,partido (> 15 s)
+0103,798.84,807.19,8.35,imagen,89,normal,voz_participante,,0,0,partido (> 15 s)
+0104,807.509,807.85,0.341,imagen,90,normal,descartar,,0,0,corto
+0105,807.85,808.66,0.81,imagen,90,normal,ruido,,0,0,silencio dentro del tramo
+0106,808.66,820.71,12.05,imagen,90,normal,voz_participante,,0,0,
+0107,820.71,821.4,0.69,imagen,90,normal,ruido,,0,0,silencio dentro del tramo
+0108,821.4,828.45,7.05,imagen,90,normal,voz_participante,,0,0,
+0109,830.26,837.1,6.84,imagen,91,normal,voz_participante,,0,0,partido (> 15 s)
+0110,837.1,846.336,9.236,imagen,91,normal,voz_participante,,0,0,partido (> 15 s)
+0111,848.14,859.39,11.25,conductor,92,,voz_otra,,0,0,
+0112,859.39,860.28,0.89,conductor,92,,ruido,,0,0,silencio dentro del tramo
+0113,860.28,864.18,3.9,conductor,92,,voz_otra,,0,0,
+0114,866.27,879.12,12.85,imagen,93,fuerte,voz_participante,,0,0,partido (> 15 s)
+0115,879.12,884.89,5.77,imagen,93,fuerte,voz_participante,,0,0,partido (> 15 s)
+0116,884.89,886.37,1.48,imagen,93,fuerte,voz_participante,,0,0,partido (> 15 s)
+0117,888.4,903.25,14.85,imagen,94,fuerte,voz_participante,,0,0,partido (> 15 s)
+0118,903.25,906.72,3.47,imagen,94,fuerte,voz_participante,,0,0,partido (> 15 s)
+0119,909.12,915.66,6.54,imagen,95,fuerte,voz_participante,,0,0,partido (> 15 s)
+0120,915.66,925.44,9.78,imagen,95,fuerte,voz_participante,,0,0,partido (> 15 s)
+0121,926.97,941.21,14.24,conductor,96,,voz_otra,,0,0,partido (> 15 s)
+0122,941.21,949.44,8.23,conductor,96,,voz_otra,,0,0,partido (> 15 s)
+0123,950.208,955.2,4.992,leer_pregunta,97,,ruido,,0,0,
+0124,955.2,969.45,14.25,pregunta,98,normal,voz_participante,,0,0,
+0125,970.32,972.91,2.59,conductor,99,,voz_otra,,0,0,
+0126,972.949,980.95,8.001,pregunta,98,normal,voz_participante,,0,0,partido (> 15 s)
+0127,980.95,992.6,11.65,pregunta,98,normal,voz_participante,,0,0,partido (> 15 s)
+0128,993.173,998.187,5.014,leer_pregunta,100,,ruido,,0,0,
+0129,998.44,1004.83,6.39,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0130,1004.83,1011.85,7.02,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0131,1011.85,1023.59,11.74,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0132,1023.59,1026.59,3.0,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0133,1026.816,1037.33,10.514,conductor,102,,voz_otra,,0,0,
+0134,1037.6,1043.51,5.91,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0135,1043.51,1053.03,9.52,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0136,1053.03,1062.4,9.37,pregunta,101,normal,voz_participante,,0,0,partido (> 15 s)
+0137,1062.549,1067.563,5.014,leer_pregunta,103,,ruido,,0,0,
+0138,1067.9,1079.6,11.7,pregunta,104,normal,voz_participante,,0,0,partido (> 15 s)
+0139,1079.6,1088.23,8.63,pregunta,104,normal,voz_participante,,0,0,partido (> 15 s)
+0140,1088.23,1096.89,8.66,pregunta,104,normal,voz_participante,,0,0,partido (> 15 s)
+0141,1097.16,1101.163,4.003,conductor,105,,voz_otra,,0,0,
+0142,1101.39,1110.82,9.43,pregunta,104,normal,voz_participante,,0,0,
+0143,1112.64,1121.173,8.533,conductor,106,,voz_otra,,0,0,
+0144,1121.195,1121.365,0.17,conductor,107,,descartar,,0,0,corto
+0145,1121.835,1126.848,5.013,leer_pregunta,108,,ruido,,0,0,
+0146,1127.15,1135.54,8.39,pregunta,109,fuerte,voz_participante,,0,0,partido (> 15 s)
+0147,1135.54,1144.06,8.52,pregunta,109,fuerte,voz_participante,,0,0,partido (> 15 s)
+0148,1144.06,1151.86,7.8,pregunta,109,fuerte,voz_participante,,0,0,partido (> 15 s)
+0149,1151.86,1163.32,11.46,pregunta,109,fuerte,voz_participante,,0,0,partido (> 15 s)
+0150,1163.477,1168.469,4.992,leer_pregunta,110,,ruido,,0,0,
+0151,1168.62,1171.67,3.05,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0152,1171.67,1176.52,4.85,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0153,1176.52,1186.57,10.05,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0154,1186.57,1200.59,14.02,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0155,1201.01,1202.97,1.96,conductor,112,,voz_otra,,0,0,
+0156,1203.2,1208.44,5.24,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0157,1208.44,1221.11,12.67,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0158,1221.11,1226.36,5.25,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0159,1226.923,1231.616,4.693,conductor,113,,voz_otra,,0,0,
+0160,1231.66,1242.4,10.74,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0161,1242.4,1248.88,6.48,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0162,1248.88,1250.66,1.78,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0163,1251.08,1255.58,4.5,conductor,114,,voz_otra,,0,0,
+0164,1255.77,1265.14,9.37,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0165,1265.14,1268.46,3.32,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)
+0166,1268.46,1283.27,14.81,pregunta,111,fuerte,voz_participante,,0,0,partido (> 15 s)

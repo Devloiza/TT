@@ -1,0 +1,106 @@
+pieza,inicio_s,fin_s,duracion_s,tipo,fila_frases,estilo,clase_propuesta,clase,contaminado,revisar,nota
+0001,81.003,111.019,30.016,silencio_referencia,0,,ruido,,0,0,
+0002,163.1,167.36,4.26,imagen,1,normal,voz_participante,,0,0,
+0003,167.36,168.31,0.95,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0004,168.31,172.24,3.93,imagen,1,normal,voz_participante,,0,0,
+0005,172.24,174.96,2.72,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0006,174.96,177.7,2.74,imagen,1,normal,voz_participante,,0,0,
+0007,177.7,178.86,1.16,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0008,178.86,181.78,2.92,imagen,1,normal,voz_participante,,0,0,
+0009,181.78,182.48,0.7,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0010,182.48,186.43,3.95,imagen,1,normal,voz_participante,,0,0,
+0011,186.43,187.14,0.71,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0012,187.14,196.73,9.59,imagen,1,normal,voz_participante,,0,0,
+0013,196.73,200.87,4.14,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0014,200.87,201.63,0.76,imagen,1,normal,voz_participante,,0,0,
+0015,201.63,203.28,1.65,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0016,203.28,207.36,4.08,imagen,1,normal,voz_participante,,0,0,
+0017,207.36,208.69,1.33,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0018,208.69,209.96,1.27,imagen,1,normal,voz_participante,,0,0,
+0019,209.96,211.72,1.76,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0020,211.72,213.54,1.82,imagen,1,normal,voz_participante,,0,0,
+0021,213.54,215.51,1.97,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0022,215.51,217.62,2.11,imagen,1,normal,voz_participante,,0,0,
+0023,217.62,219.23,1.61,imagen,1,normal,ruido,,0,0,silencio dentro del tramo
+0024,219.23,219.691,0.461,imagen,1,normal,descartar,,0,0,corto
+0025,227.8,234.11,6.31,conductor,2,,voz_otra,,0,0,
+0026,234.11,235.74,1.63,conductor,2,,ruido,,0,0,silencio dentro del tramo
+0027,235.74,242.35,6.61,conductor,2,,voz_otra,,0,0,partido (> 15 s)
+0028,242.35,254.656,12.306,conductor,2,,voz_otra,,0,0,partido (> 15 s)
+0029,256.917,260.011,3.094,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0030,260.011,265.4,5.389,conductor,4,,voz_otra,,0,0,
+0031,266.13,267.73,1.6,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0032,267.73,269.29,1.56,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0033,269.29,273.92,4.63,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0034,273.92,284.821,10.901,conductor,5,,voz_otra,,0,0,
+0035,284.821,295.65,10.829,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0036,295.65,296.69,1.04,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0037,296.69,299.71,3.02,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0038,299.71,300.53,0.82,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0039,300.53,305.48,4.95,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0040,305.48,317.26,11.78,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0041,317.26,321.02,3.76,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0042,321.02,323.17,2.15,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0043,323.17,334.73,11.56,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0044,334.73,335.65,0.92,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0045,335.65,340.72,5.07,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0046,340.72,341.86,1.14,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0047,341.86,343.06,1.2,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0048,343.06,345.18,2.12,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0049,345.18,345.64,0.46,pregunta_conductor,3,normal,descartar,,0,1,revisar quién habla; corto
+0050,345.64,346.56,0.92,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0051,346.56,352.68,6.12,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0052,352.68,355.44,2.76,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0053,355.44,358.05,2.61,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0054,358.05,367.84,9.79,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0055,367.84,369.28,1.44,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0056,369.28,370.81,1.53,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0057,370.81,384.86,14.05,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0058,384.86,387.62,2.76,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0059,387.62,393.9,6.28,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0060,393.9,399.07,5.17,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0061,399.07,408.89,9.82,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0062,408.89,412.94,4.05,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0063,412.94,419.87,6.93,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0064,419.87,420.83,0.96,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0065,420.83,422.65,1.82,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0066,422.65,423.38,0.73,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0067,423.38,424.5,1.12,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0068,424.5,426.62,2.12,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0069,426.62,427.16,0.54,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0070,428.54,429.29,0.75,conductor,6,,voz_otra,,0,0,
+0071,429.29,429.99,0.7,conductor,6,,ruido,,0,0,silencio dentro del tramo
+0072,429.99,440.11,10.12,conductor,6,,voz_otra,,0,0,
+0073,440.11,440.76,0.65,conductor,6,,ruido,,0,0,silencio dentro del tramo
+0074,440.76,451.32,10.56,conductor,6,,voz_otra,,0,0,
+0075,451.32,452.12,0.8,conductor,6,,ruido,,0,0,silencio dentro del tramo
+0076,452.12,457.557,5.437,conductor,6,,voz_otra,,0,0,
+0077,457.557,459.24,1.683,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0078,461.01,461.68,0.67,conductor,7,,voz_otra,,0,0,
+0079,462.4,464.96,2.56,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0080,466.539,466.987,0.448,conductor,8,,descartar,,0,0,corto
+0081,466.987,473.77,6.783,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0082,473.77,474.37,0.6,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0083,474.37,488.31,13.94,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0084,488.31,489.73,1.42,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0085,489.73,494.93,5.2,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0086,494.93,496.93,2.0,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0087,496.93,510.07,13.14,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0088,510.07,511.467,1.397,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0089,511.467,521.152,9.685,conductor,9,,voz_otra,,0,0,
+0090,521.19,526.86,5.67,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0091,526.86,540.82,13.96,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0092,540.82,543.17,2.35,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0093,543.17,544.61,1.44,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla; partido (> 15 s)
+0094,544.725,554.82,10.095,conductor,10,,voz_otra,,0,0,
+0095,555.27,562.47,7.2,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0096,562.47,563.75,1.28,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0097,563.75,567.75,4.0,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0098,569.579,572.032,2.453,conductor,11,,voz_otra,,0,0,
+0099,572.032,572.72,0.688,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0100,572.72,574.01,1.29,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0101,574.01,575.24,1.23,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla
+0102,575.24,576.23,0.99,pregunta_conductor,3,normal,ruido,,0,0,silencio dentro del tramo
+0103,576.23,576.704,0.474,pregunta_conductor,3,normal,descartar,,0,1,revisar quién habla; corto
+0104,577.2,580.21,3.01,conductor,12,,voz_otra,,0,0,
+0105,580.86,581.547,0.687,pregunta_conductor,3,normal,voz_participante,,0,1,revisar quién habla

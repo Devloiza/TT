@@ -23,13 +23,14 @@ Columnas comunes a todas las bases:
     base            librispeech, mls_es, ciempiess, musan o propia
     particion       train, dev o test, la que trae la base; vacía si no trae (MUSAN, propia)
     subconjunto     la división más fina que da la base (p. ej. dev-clean, 01ALX_TRAIN, free-sound)
-    clase           voz, voz_fondo (voz que no es la del hablante objetivo), ruido o musica
+    clase           voz, voz_fondo (voz que no es la del hablante objetivo), ruido o musica; en la base propia,
+                    también descartar (propuesta de cortes.py o decisión al validar)
     estilo          leida, espontanea o radio; vacío si no aplica o la base no lo dice
     idioma          en, es, o el que diga la base (MUSAN speech)
     hablante        código del hablante en la base; vacío si la base no lo trae (CIEMPIESS)
     sexo            h o m (hombre o mujer, como en sesion.json); vacío si la base no lo dice
     ruta            ruta relativa a Datos/, con /
-    duracion_s      duración del archivo (en la base propia, del tramo)
+    duracion_s      duración del archivo (en la base propia, del pedazo)
     fs, canales, bits, formato    del encabezado del archivo
     tamano_bytes    tamaño del archivo; al regenerar, si no cambió, se reusa lo leído en vez de releer el encabezado
     error           vacío si el archivo se leyó bien; si no, el motivo (el archivo se queda en el índice)
@@ -38,9 +39,12 @@ Columnas propias de algunas bases:
     musan       con_voz (1 si la música tiene voz), fondo (1 si free-sound lo anota como ruido de fondo, 0 si no)
     ciempiess   textgrid (alineación por palabra, si existe), repetido (1 en la copia de train de un archivo que
                 también está en test/ciempiess: es la misma grabación; las listas oficiales la ponen en test)
-    propia      una fila por tramo de frases.csv (y una por grabación ruido_*): tipo, esfuerzo (estilo de
-                frases.csv: normal o fuerte), lista, frase, inicio_s, fin_s, marcada, interrumpida, repetida,
-                edad y grupo_edad. Sin las P00 ni las sesiones con prueba = true. Sin etiquetas del revisor.
+    propia      una fila por pedazo de revisiones/<sesión>/cortes.csv (cortes.py; desde el 2026-12-23) y una por
+                grabación ruido_*: pieza, tipo, esfuerzo (estilo de frases.csv: normal o fuerte), lista, frase,
+                inicio_s, fin_s, validado (1 si el autor ya validó la clase), contaminado, revisar, nota,
+                marcada, interrumpida, repetida (del tramo de frases.csv), edad y grupo_edad. La clase es la
+                validada o, si aún no la hay, la propuesta por cortes.py. Sin las P00 ni las sesiones de prueba;
+                una sesión sin cortes.csv se avisa y no entra.
 
 Herramienta auxiliar hecha por Claude con la especificación del autor (2026-12-22).
 '''
@@ -71,20 +75,13 @@ TECNICAS = ["duracion_s", "fs", "canales", "bits", "formato"]
 BITS = {"PCM_U8": 8, "PCM_S8": 8, "PCM_16": 16, "PCM_24": 24, "PCM_32": 32, "FLOAT": 32, "DOUBLE": 64}
 SEXO = {"m": "h", "f": "m"}    # male/female de las bases en inglés -> hombre/mujer
 
-# Base propia: tipo de tramo en frases.csv -> (clase, estilo). Estilos como en estadisticas_audios.py.
-TIPOS_PROPIA = {
-    "calibracion": ("voz", "leida"),
-    "frase": ("voz", "leida"),
-    "lectura": ("voz", "leida"),
-    "secuencia": ("voz", "leida"),
-    "imagen": ("voz", "espontanea"),
-    "pregunta": ("voz", "espontanea"),
-    "pregunta_conductor": ("voz", "espontanea"),   # niños: el conductor pregunta y el niño contesta en el mismo tramo
-    "conductor": ("voz_fondo", "espontanea"),
-    "silencio_referencia": ("ruido", ""),
-    "leer_pregunta": ("ruido", ""),                # la persona lee en silencio
-    "leer_secuencia": ("ruido", ""),
-}
+# Base propia: estilo de cada tipo de tramo de frases.csv, como en estadisticas_audios.py (los demás, vacío)
+ESTILO_PROPIA = {"calibracion": "leida", "frase": "leida", "lectura": "leida", "secuencia": "leida",
+                 "imagen": "espontanea", "pregunta": "espontanea", "pregunta_conductor": "espontanea",
+                 "conductor": "espontanea"}
+# Clase de cortes.csv -> clase del índice
+CLASE_PROPIA = {"voz_participante": "voz", "voz_otra": "voz_fondo", "ruido": "ruido", "descartar": "descartar"}
+REVISIONES = Path(__file__).resolve().parent / "revisiones"
 
 
 def _rel(p:Path) -> str:
@@ -200,7 +197,7 @@ def filas_musan() -> list:
 
 
 def filas_propia() -> list:
-    '''Datos/BD_VOZ: una fila por tramo de frases.csv de cada sesión, y una por grabación ruido_*/audio.wav.'''
+    '''Datos/BD_VOZ: una fila por pedazo de revisiones/<sesión>/cortes.csv y una por grabación ruido_*/audio.wav.'''
     filas = []
     for ses in sorted(p for p in rutas_datos.BD_VOZ.iterdir() if p.is_dir()):
         wav = ses / "audio.wav"
@@ -213,18 +210,24 @@ def filas_propia() -> list:
         info = json.loads((ses / "sesion.json").read_text(encoding="utf-8"))
         if info.get("prueba"):
             continue
+        archivo_cortes = REVISIONES / ses.name / "cortes.csv"
+        if not archivo_cortes.exists():
+            print(f"  AVISO: {ses.name} no tiene cortes.csv (corre cortes.py); no entra al índice")
+            continue
         tramos = pd.read_csv(ses / "frases.csv", encoding="utf-8", dtype={"lista": str, "frase": str})
-        for t in tramos.itertuples(index=False):
-            clase, estilo = TIPOS_PROPIA.get(t.tipo, ("", ""))
-            if not clase:
-                print(f"  AVISO: tipo desconocido «{t.tipo}» en {ses.name}; queda con clase vacía")
+        cortes = pd.read_csv(archivo_cortes, dtype={"pieza": str, "clase": str, "nota": str}, keep_default_na=False)
+        for c in cortes.itertuples(index=False):
+            t = tramos.loc[c.fila_frases]
+            validada = c.clase != ""
             filas.append(dict(nombre_original=ses.name, particion="", subconjunto=info.get("tipo_sesion", ""),
-                              clase=clase, estilo=estilo, idioma="es", hablante=info.get("codigo", ""),
-                              sexo=info.get("sexo", ""), ruta=_rel(wav), tipo=t.tipo,
-                              esfuerzo="" if pd.isna(t.estilo) else t.estilo,
-                              lista="" if pd.isna(t.lista) else t.lista, frase="" if pd.isna(t.frase) else t.frase,
-                              inicio_s=t.inicio_s, fin_s=t.fin_s, marcada=t.marcada, interrumpida=t.interrumpida,
-                              repetida=t.repetida, edad=info.get("edad", ""), grupo_edad=info.get("grupo_edad", "")))
+                              clase=CLASE_PROPIA.get(c.clase if validada else c.clase_propuesta, ""),
+                              estilo=ESTILO_PROPIA.get(c.tipo, ""), idioma="es", hablante=info.get("codigo", ""),
+                              sexo=info.get("sexo", ""), ruta=_rel(wav), pieza=c.pieza, tipo=c.tipo,
+                              esfuerzo=c.estilo, lista="" if pd.isna(t.lista) else t.lista,
+                              frase="" if pd.isna(t.frase) else t.frase, inicio_s=c.inicio_s, fin_s=c.fin_s,
+                              validado=int(validada), contaminado=c.contaminado, revisar=c.revisar, nota=c.nota,
+                              marcada=t.marcada, interrumpida=t.interrumpida, repetida=t.repetida,
+                              edad=info.get("edad", ""), grupo_edad=info.get("grupo_edad", "")))
     return filas
 
 
@@ -234,8 +237,9 @@ BASES = {
     "mls_es": (filas_mls_es, "MLS", 6, []),
     "ciempiess": (filas_ciempiess, "CMP", 5, ["textgrid", "repetido"]),
     "musan": (filas_musan, "MU", 4, ["con_voz", "fondo"]),
-    "propia": (filas_propia, "BV", 5, ["tipo", "esfuerzo", "lista", "frase", "inicio_s", "fin_s", "marcada",
-                                       "interrumpida", "repetida", "edad", "grupo_edad"]),
+    "propia": (filas_propia, "BV", 5, ["pieza", "tipo", "esfuerzo", "lista", "frase", "inicio_s", "fin_s", "validado",
+                                       "contaminado", "revisar", "nota", "marcada", "interrumpida", "repetida",
+                                       "edad", "grupo_edad"]),
 }
 
 
@@ -335,7 +339,8 @@ def indexar(base:str, releer:bool = False) -> pd.DataFrame:
     if base == "propia":                                         # duración del tramo, no del audio de la sesión
         tramo = df["inicio_s"].notna()
         df.loc[tramo, "duracion_s"] = (df.loc[tramo, "fin_s"] - df.loc[tramo, "inicio_s"]).round(3)
-        for col in ("marcada", "interrumpida", "repetida", "edad"):   # enteros aunque las filas ruido_* vayan vacías
+        for col in ("validado", "contaminado", "revisar", "marcada", "interrumpida", "repetida", "edad"):   # enteros
+                                                                # aunque las filas ruido_* vayan vacías
             df[col] = pd.to_numeric(df[col], errors="coerce").astype("Int64")
 
     INDICES.mkdir(parents=True, exist_ok=True)

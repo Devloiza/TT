@@ -100,9 +100,10 @@ ATENUACION_AVISO_DB = 2.0    # el filtro atenúa la F0 al menos esto
 VOZ_CORTE_MIN_S = 0.10
 
 SNR_AVISO_DB = 20.0          # SNR estimada de un tramo de voz menor que esto
-ACTIVA_SOBRE_PISO_DB = 10.0  # ventanas de un tramo que cuentan como voz activa para su nivel
+ACTIVA_SOBRE_PISO_DB = 6.0   # ventanas que cuentan como voz activa: para su nivel y para cortes.py (antes 10;
+                             # 6 dB, el umbral del prototipo, por decisión del autor del 2026-12-23)
 
-PARAMETROS = {"version": 3, "sr": SR, "orden": ORDEN, "hop": HOP, "ventana": VENTANA,
+PARAMETROS = {"version": 4, "sr": SR, "orden": ORDEN, "hop": HOP, "ventana": VENTANA,
               "umbral_actividad": UMBRAL_ACTIVIDAD_DB, "tono": [TONO_PROMINENCIA_DB, TONO_EXCESO_DB,
               TONO_PERSISTENCIA_S], "transitorio": [SALTO_DB, ATAQUE_DB, CAIDA_DB, TRANSITORIO_SOBRE_PISO_DB],
               "saturacion": [SATURACION, CASI_SATURACION], "atenuacion_aviso": ATENUACION_AVISO_DB,

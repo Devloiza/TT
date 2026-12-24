@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "umbral_db": 6.0,
+  "rango_db": 40.0,
+  "silencio_parte_s": 1.0,
+  "margen_s": 0.2,
+  "minimo_s": 0.5,
+  "maximo_s": 15.0,
+  "ventana": 512,
+  "hop": 160,
+  "sr": 16000,
+  "corte_hz": 60,
+  "piso_dbfs": -71.65
+}
