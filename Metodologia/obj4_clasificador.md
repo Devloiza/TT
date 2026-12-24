@@ -51,7 +51,7 @@ Lo que **todavía no hay:**
 
 - los ruidos por categoría (estacionario, fluctuante, impulsivo, babble, tonal), con el AT2020 y con el arreglo ([`obj3_base_de_datos.md` §5](obj3_base_de_datos.md#5-ruido));
 - la re-grabación con el arreglo y las mezclas a SNR controlado ([`obj3_base_de_datos.md` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo));
-- la validación de los pedazos de las sesiones: `cortes.py` ya cortó las 28 (2026-12-23, [`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), pero falta pasar el revisor al esquema nuevo y validar. Reemplaza al etiquetado fino a mano en tres clases ([`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)).
+- la validación de los pedazos de las sesiones: `cortes.py` ya cortó las 28 (2026-12-23, [`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), y el revisor ya valida pedazos (2026-12-23, [`obj3` §4.9](obj3_base_de_datos.md#49-herramienta-de-revisión-avancesobj3_base_de_datosrevisor_sesionespy)); falta validar. Reemplaza al etiquetado fino a mano en tres clases ([`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)).
 
 Por eso, en las grabaciones propias la clase "ruido" sale únicamente del ruido del cubículo o del auto durante las sesiones; los ruidos variados vienen, por ahora, de las bases públicas (§2).
 
