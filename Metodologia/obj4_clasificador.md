@@ -44,14 +44,14 @@ Qué aporta cada parte de la sesión:
 
 - **Voz de la persona:** los tramos `calibracion`, `frase`, `lectura`, `secuencia`, `imagen` y `pregunta`. Un tramo contiene también las pausas dentro del habla, porque `frases.csv` marca el inicio y el fin de la tarea, no de cada palabra.
 - **Sin voz de la persona:** el `silencio_referencia` (30 s del ruido del lugar al inicio de cada sesión), los silencios entre frases y los descansos (huecos entre tramos), y los tramos `leer_pregunta` y `leer_secuencia` (la persona lee en silencio).
-- **Voz del conductor:** los tramos `conductor` y `pregunta_conductor`. No es ni la persona ni ruido; hay que decidir cómo se trata (§4.3).
+- **Voz del conductor:** los tramos `conductor` y, mezclada con la del niño, `pregunta_conductor`. Desde el 2026-12-23 va como `voz_fondo` (voz que no es del hablante objetivo), y en `pregunta_conductor` se asigna al validar cada pedazo ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)).
 - **Tramos dudosos:** `marcada = 1`, `interrumpida = 1` y `repetida = 1`.
 
 Lo que **todavía no hay:**
 
 - los ruidos por categoría (estacionario, fluctuante, impulsivo, babble, tonal), con el AT2020 y con el arreglo ([`obj3_base_de_datos.md` §5](obj3_base_de_datos.md#5-ruido));
 - la re-grabación con el arreglo y las mezclas a SNR controlado ([`obj3_base_de_datos.md` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo));
-- el etiquetado fino en tres clases (habla activa, pausa dentro del habla y silencio largo; [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)), con herramienta programada (2026-12-18, [`obj3` §4.9](obj3_base_de_datos.md#49-herramienta-de-revisión-avancesobj3_base_de_datosrevisor_sesionespy)), pero sin sesiones revisadas todavía.
+- la validación de los pedazos de las sesiones: `cortes.py` ya cortó las 28 (2026-12-23, [`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), pero falta pasar el revisor al esquema nuevo y validar. Reemplaza al etiquetado fino a mano en tres clases ([`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas)).
 
 Por eso, en las grabaciones propias la clase "ruido" sale únicamente del ruido del cubículo o del auto durante las sesiones; los ruidos variados vienen, por ahora, de las bases públicas (§2).
 
@@ -85,7 +85,7 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 | Manuales, en tres clases | Finas; son las que pide [`obj3` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) | Lentas; la herramienta ya está programada (2026-12-18), pero no hay sesiones revisadas |
 | Automáticas ahora, manuales después | El flujo se prueba ya y mejora sin cambiar de estructura | Los resultados con etiquetas gruesas no se comparan directamente con los de etiquetas finas |
 
-También falta decidir qué hacer con la voz del conductor y con los tramos marcados, interrumpidos o repetidos: descartarlos, o usarlos en alguna clase.
+**Decisión del autor (2026-12-23):** etiquetas por ventana **automáticas por energía**, con la regla del prototipo (abajo), **en todas las bases**, para que el criterio sea el mismo: las públicas tampoco están libres de pausas. En la base propia se aplican sobre los pedazos validados ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), no sobre los tramos enteros. La voz del conductor es `voz_fondo`, y los tramos marcados, interrumpidos o repetidos se resuelven al validar sus pedazos.
 
 **Lo que mostró el prototipo de viabilidad (2026-12-19; sus cifras no son del TT):**
 
@@ -169,6 +169,7 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 | 2026-12-19 | Entorno: solo el venv `tt`; al terminar, reportar todas las librerías usadas (§4.7) |
 | 2026-12-19 | Tipo de modelo: tipo GTCRN con salida de clasificación, con sus GRU agrupados (§4.4), por su robustez con SNR muy baja. Uso de la salida: idea de clasificar por micrófono apoyada en la sombra acústica de un cuerpo (§4.8), por medir |
 | 2026-12-21 | La primera versión se entrena con bases públicas y grabaciones propias, no solo con propias (§2). La base pública de voz se elige entrenando y comparando inglés y español |
+| 2026-12-23 | Etiquetas por ventana automáticas por energía en todas las bases (§4.3). La base propia entra por pedazos validados ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), no por tramos |
 
 ## 8. Pendientes y limitaciones
 

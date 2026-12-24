@@ -1,5 +1,8 @@
 """Herramienta de revisión de las sesiones de voz (Obj. 3, §4.4 y §4.9).
 
+Esquema anterior: desde el 2026-12-23 la revisión es una validación de pedazos (cortes.py, Metodología §4.4 y
+§4.11), y esta herramienta está pendiente de pasar a ese esquema (§4.9).
+
 Hecho por Claude con la especificación del autor (2026-12-18). Para escuchar cada sesión completa con el apoyo de los
 detectores (detectores.py) y de la F0 (f0_participantes.py), y marcar los tres niveles de la revisión:
   A  tramos de frases.csv: límites, estado (válido, contaminado, descartado) y avance; tramos nuevos
