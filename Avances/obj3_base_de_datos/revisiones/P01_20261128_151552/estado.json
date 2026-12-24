@@ -1,14 +1,33 @@
 {
   "sesion": "P01_20261128_151552",
-  "estado": "en_revision",
+  "estado": "revisada",
   "historial": [
     {
       "estado": "en_revision",
       "quien": "arturo",
-      "fecha": "2026-12-18T16:00:55"
+      "fecha": "2026-12-23T23:51:47"
+    },
+    {
+      "estado": "revisada",
+      "quien": "arturo",
+      "fecha": "2026-12-24T00:03:21"
     }
   ],
-  "corte_hz": 100,
+  "corte_hz": 60,
   "normalizacion": "sesion",
-  "version": 2
+  "historial_anterior": {
+    "sesion": "P01_20261128_151552",
+    "estado": "en_revision",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "quien": "arturo",
+        "fecha": "2026-12-18T16:00:55"
+      }
+    ],
+    "corte_hz": 100,
+    "normalizacion": "sesion",
+    "version": 2
+  },
+  "version": 3
 }
