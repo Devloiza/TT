@@ -7,7 +7,7 @@ La documentación técnica del sistema de adquisición (hardware, pines, protoco
 | Carpeta | Obj. | Estado del objetivo | Metodología |
 |:--|:--:|:--|:--|
 | [`obj2_dispositivo/`](obj2_dispositivo/) | 2 | 🟢 Cerrado | [`obj2_dispositivo.md`](../Metodologia/obj2_dispositivo.md) |
-| [`obj3_base_de_datos/`](obj3_base_de_datos/README.md) | 3 | 🟡 En curso; el programa de sesión ya graba la base | [`obj3_base_de_datos.md`](../Metodologia/obj3_base_de_datos.md) |
+| [`obj3_base_de_datos/`](obj3_base_de_datos/README.md) | 3 | ⏸️ En pausa (~57 %, desde el 2026-12-26); el programa de sesión ya grabó 28 participantes | [`obj3_base_de_datos.md`](../Metodologia/obj3_base_de_datos.md) |
 
 ## Rutas de los datos
 

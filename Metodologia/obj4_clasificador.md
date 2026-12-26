@@ -2,7 +2,7 @@
 
 > **Objetivo específico 4** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): elaborar un modelo de clasificación entre señales de habla y ruido a partir de la base de datos propuesta.
 
-**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
+**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: se puede presentar como avance, indicando que es provisional y con qué sesiones se calculó, y se rehace con la base final ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), decisión del 2026-12-26). Desde el 2026-12-26, el Obj. 4 es prioridad junto con el Obj. 5, con el Obj. 3 en pausa.
 
 **Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, y la optimización y documentación de `senal.py`. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
@@ -172,6 +172,7 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 | 2026-12-19 | Tipo de modelo: tipo GTCRN con salida de clasificación, con sus GRU agrupados (§4.4), por su robustez con SNR muy baja. Uso de la salida: idea de clasificar por micrófono apoyada en la sombra acústica de un cuerpo (§4.8), por medir |
 | 2026-12-21 | La primera versión se entrena con bases públicas y grabaciones propias, no solo con propias (§2). La base pública de voz se elige entrenando y comparando inglés y español |
 | 2026-12-23 | Etiquetas por ventana automáticas por energía en todas las bases (§4.3). La base propia entra por pedazos validados ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), no por tramos |
+| 2026-12-26 | Prioridad: los Obj. 4 y 5, con la meta de dejarlos cerca del 90 % en unas 3 semanas; el Obj. 3 queda en pausa con ~57 %. Los resultados provisionales se pueden presentar como avance ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias)) |
 
 ## 8. Pendientes y limitaciones
 

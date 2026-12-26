@@ -2,7 +2,7 @@
 
 > **Objetivo específico 3** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): recopilar una base de datos de señales de habla, ruido y habla combinada con ruido.
 
-**Estado:** grabación en curso: 28 participantes (P01–P28, al 2026-12-10). Este documento registra **cómo** se va a adquirir la base y las decisiones del autor, con su fecha. El guion de sesión y el formato de metadatos se derivan de aquí.
+**Estado:** en pausa desde el 2026-12-26 (decisión del autor), con un avance estimado de ~57 %, para avanzar los Obj. 4 y 5 ([`CONTEXTO.md` §3.4](../CONTEXTO.md#34-dónde-estamos-actualizar-conforme-avance)); se retoma después, sin redefinir el objetivo. 28 participantes grabados (P01–P28, al 2026-12-10). Este documento registra **cómo** se va a adquirir la base y las decisiones del autor, con su fecha. El guion de sesión y el formato de metadatos se derivan de aquí.
 
 **Autoría:** el diseño y todas las decisiones son de los autores. Claude propuso opciones y criterios (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
@@ -338,6 +338,7 @@ Se muestrean todas las categorías:
 | 2026-12-18 | Tras probar la herramienta: seguimiento continuo con el cursor fijo y un interruptor a «por páginas»; validación humana de cada aviso (correcto, o no es así con un menú para decir qué es), sin exigir veredicto a los avisos de la bienvenida y de la plática final; botones y menú del clic derecho para todas las acciones; Inicio regresa al tiempo 0 (el regreso al tramo lo hacen las flechas) |
 | 2026-12-22 | El disco externo `ADR_DD` es el lugar principal de las grabaciones y Descargas, su respaldo completo; si el disco no está, se graba en Descargas y se sincroniza después (`Avances/rutas_datos.py`). Las grabaciones propias, siempre en WAV o FLAC. Todo queda dentro de `Datos/` (`BD_VOZ/`, `publicas/` con una carpeta por base, `indices/`), y el estado local del revisor, en `Descargas/Datos/local/`. Índice de las bases en un CSV por base, con `id` corto y estable y el nombre original aparte; sin descartar archivos; la base propia entra por tramo de `frases.csv`, sin las etiquetas del revisor (§4.10). El mismo día, el autor invierte los papeles: C: de cada máquina es el lugar principal, con todo, también las bases públicas (unos 82 GB), y el disco es el respaldo; la sincronización muestra las diferencias y pregunta antes de copiar |
 | 2026-12-23 | La revisión pasa a ser una validación de pedazos cortados de forma automática (`cortes.py`, §4.11), en lugar de los niveles A, B y C a mano: basta con saber que un pedazo es voz entendible o ruido. Parámetros del corte: 6 dB sobre el piso y 40 dB bajo el máximo, silencio de más de 1 s (Campione y Véronis), margen de 0.2 s, mínimo de 0.5 s y máximo de 15 s. El umbral de voz activa de los detectores pasa de 10 a 6 dB. El revisor reproducirá solo el pedazo, con visto bueno y paso al siguiente. El índice `propia` pasa a una fila por pedazo |
+| 2026-12-26 | El Obj. 3 queda en pausa con ~57 % (habla y ruido grabados), sin redefinirlo, para avanzar los Obj. 4 y 5 en las siguientes ~3 semanas; se retoma después. Lo calculado con la base incompleta se puede presentar como avance provisional ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias)) |
 
 ## 8. Pendientes antes de grabar
 

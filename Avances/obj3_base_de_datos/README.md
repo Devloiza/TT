@@ -1,6 +1,6 @@
 # obj3_base_de_datos: programa de sesión y textos de la adquisición de voz (Obj. 3)
 
-Antes era `Exploration/Prueba_BD/`. Pasó a `Avances/` el 2026-12-13 porque ya graba la base real, aunque el Obj. 3 sigue en curso.
+Antes era `Exploration/Prueba_BD/`. Pasó a `Avances/` el 2026-12-13 porque ya graba la base real, aunque el Obj. 3 no está cerrado (en pausa desde el 2026-12-26).
 
 Diseño completo en [`Metodologia/obj3_base_de_datos.md`](../../Metodologia/obj3_base_de_datos.md).
 
