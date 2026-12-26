@@ -2,9 +2,9 @@
 
 > **Objetivo específico 4** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): elaborar un modelo de clasificación entre señales de habla y ruido a partir de la base de datos propuesta.
 
-**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Todavía sin código del autor; hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
+**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
 
-**Autoría:** el diseño, las decisiones y el código son de los autores. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
+**Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, y la optimización y documentación de `senal.py`. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
 ---
 
@@ -55,7 +55,7 @@ Lo que **todavía no hay:**
 
 Por eso, en las grabaciones propias la clase "ruido" sale únicamente del ruido del cubículo o del auto durante las sesiones; los ruidos variados vienen, por ahora, de las bases públicas (§2).
 
-**Bases públicas descargadas** (2026-12-22, en `Datos/publicas/` de la carpeta de datos): LibriSpeech (dev-clean, test-clean y train-clean-100, inglés), Multilingual LibriSpeech en español, CIEMPIESS (LDC2015S07, español de México, CC BY-SA 4.0) y MUSAN (ruido, música y voz). Cada base, y también la propia, tiene su índice en `Datos/indices/<base>.csv`, con clase, partición, hablante, sexo, duración y formato por archivo ([`obj3_base_de_datos.md` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)). El clasificador lee de ahí qué archivos usar.
+**Bases públicas descargadas** (2026-12-22, en `Datos/publicas/` de la carpeta de datos): LibriSpeech (dev-clean, test-clean y train-clean-100, inglés), Multilingual LibriSpeech en español, CIEMPIESS (LDC2015S07, español de México, CC BY-SA 4.0) y MUSAN (ruido, música y voz). Cada base, y también la propia, tiene su índice en `Datos/indices/<base>.csv`, con clase, partición, hablante, sexo, duración y formato por archivo ([`obj3_base_de_datos.md` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)). El clasificador lee de ahí qué archivos usar, con `Exploration/Clasificador/lectura.py` (§5).
 
 ## 4. Decisiones pendientes del autor
 
@@ -149,7 +149,9 @@ Las opciones se pueden combinar: A puede apoyarse en la sombra y B dar la direcc
 
 ## 5. Procedimiento
 
-Por registrar conforme el autor avance: preparación de los datos (lectura de `frases.csv`, remuestreo a 16 kHz, ventanas y etiquetas), modelo, entrenamiento y evaluación, con sus ecuaciones.
+Por registrar conforme el autor avance: preparación de los datos (ventanas y etiquetas), modelo, entrenamiento y evaluación, con sus ecuaciones.
+
+- **Lectura del audio** (`lectura.py`, hecho por Claude con la especificación del autor, 2026-12-26): una sola función para todas las bases. Lo que cambia entre ellas (ruta, formato, frecuencia y, en la base propia, `inicio_s` y `fin_s` del pedazo) viene del índice, sin un caso por base. `leer_indice()` junta los índices pedidos y los filtra por cualquier columna; `leer_audio()` devuelve la señal a 16 kHz y con el pasa-altas vigente (o sin él), con `procesamiento()` de `senal.py`. Un pedazo de la base propia se lee con 0.1 s de margen a cada lado, alineado a la rejilla de la decimación, y el margen se tira después de remuestrear y filtrar: así sale igual que si se hubiera procesado la sesión completa (diferencia máxima relativa de 4·10⁻⁸ en los 962 pedazos de P08, P13 y P28), a unos 4.5 ms por pedazo.
 
 ## 6. Corridas
 
