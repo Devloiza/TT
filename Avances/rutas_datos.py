@@ -19,7 +19,8 @@ Estructura, igual en C: y en el disco (todo dentro de Datos/; mudanza del 2026-1
     <raíz>/Datos/indices/          un CSV por base con sus archivos ya clasificados (obj3_base_de_datos/indice_bases.py)
     <raíz>/Datos/dispositivo/      grabaciones del arreglo (monitor_8LR.py, tecla g), en WAV de 8 canales
     <raíz>/Datos/modelos/          modelos entrenados del clasificador
-    Descargas/Datos/local/         solo en C: y sin sincronizar: estado de cada máquina (revisor_local.json)
+    Descargas/Datos/local/         solo en C: y sin sincronizar: estado de cada máquina (revisor_local.json) y salidas
+                                   de prueba que se regeneran (mezclas_prueba/ de mezcla.py)
 
 Ningún dato de voz va al repo ni a OneDrive. Utilidad hecha por Claude con la especificación del autor.
 '''
@@ -35,7 +36,7 @@ from pathlib import Path
 ETIQUETA_DISCO = "ADR_DD"
 PRINCIPAL = Path.home() / "Downloads"          # raíz en C: de cada máquina (Descargas/Datos/...)
 
-# Qué se sincroniza entre C: y el disco: todo lo de Datos/ salvo local/ (estado de cada máquina)
+# Qué se sincroniza entre C: y el disco: todo lo de Datos/ salvo local/ (estado y pruebas de cada máquina)
 PUBLICAS_REL = "Datos/publicas"
 CARPETAS = ("Datos/BD_VOZ", "Datos/indices", "Datos/dispositivo", "Datos/modelos", PUBLICAS_REL)
 OMITIR = {"_reemplazados", "revisor_local.json"}   # historial de reemplazos y estado local de cada máquina
@@ -92,7 +93,7 @@ PUBLICAS = RAIZ / PUBLICAS_REL
 INDICES = DATOS / "indices"
 DISPOSITIVO = DATOS / "dispositivo"
 MODELOS = DATOS / "modelos"
-LOCAL = PRINCIPAL / "Datos" / "local" # estado local de cada máquina (p. ej. revisor_local.json): siempre en C:
+LOCAL = PRINCIPAL / "Datos" / "local" # estado local de cada máquina (p. ej. revisor_local.json) y pruebas: siempre en C:
 
 
 def describir() -> str:

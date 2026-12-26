@@ -118,15 +118,33 @@ def mezclar(voz:np.ndarray, ruido:np.ndarray, snr_db:float, rng:np.random.Genera
             "ganancia_ruido_db": ganancia_db, "escala_db": escala_db, "activa": activa}
 
 
+GUARDAR_PRUEBA = False   # True: la prueba guarda sus mezclas para escucharlas (validación humana)
+N_PRUEBA = 40
+
+
+def _carpeta_prueba() -> Path:
+    '''Carpeta de las mezclas de prueba, vacía de mezclas anteriores: así solo existen las de la última corrida.'''
+    import lectura
+    carpeta = lectura.senal.ea.rutas_datos.LOCAL / "mezclas_prueba"   # siempre en C:, no se sincroniza
+    carpeta.mkdir(parents=True, exist_ok=True)
+    for viejo in [*carpeta.glob("mezcla_*.wav"), carpeta / "mezclas.csv"]:   # solo lo que escribe esta prueba
+        viejo.unlink(missing_ok=True)
+    return carpeta
+
+
 if __name__ == "__main__":
     # Prueba: la SNR medida en las partes escaladas es la pedida, con voz y ruido reales de los índices
+    import csv
     import time
+    import soundfile as sf
     import lectura
     rng = np.random.default_rng(0)
-    voces = lectura.leer_indice(["librispeech", "propia"], clase="voz").sample(40, random_state=0)
-    ruidos = lectura.leer_indice(["musan"], clase="ruido").sample(40, random_state=0)
+    voces = lectura.leer_indice(["librispeech", "propia"], clase="voz").sample(N_PRUEBA, random_state=0)
+    ruidos = lectura.leer_indice(["musan"], clase="ruido").sample(N_PRUEBA, random_state=0)
+    carpeta = _carpeta_prueba() if GUARDAR_PRUEBA else None
+    filas = []
     peor, t = 0.0, 0.0
-    for (_, fv), (_, fr) in zip(voces.iterrows(), ruidos.iterrows()):
+    for i, ((_, fv), (_, fr)) in enumerate(zip(voces.iterrows(), ruidos.iterrows())):
         v, r = lectura.leer_audio(fv), lectura.leer_audio(fr)
         snr = snr_aleatoria(rng)
         t0 = time.perf_counter()
@@ -135,4 +153,15 @@ if __name__ == "__main__":
         medida = nivel_activo_db(m["voz"])[0] - potencia_db(m["ruido"])
         peor = max(peor, abs(medida - snr))
         assert np.allclose(m["mezcla"], m["voz"] + m["ruido"], atol=1e-6) and np.abs(m["mezcla"]).max() <= PICO_MAX + 1e-6
-    print(f"40 mezclas: error máximo de SNR {peor:.2e} dB; {1000 * t / 40:.2f} ms por mezcla (sin leer)")
+        if carpeta is not None:
+            nombre = f"mezcla_{i:02d}_snr{snr:+05.1f}dB.wav"
+            sf.write(carpeta / nombre, m["mezcla"], 16000, subtype="PCM_16")
+            filas.append({"archivo": nombre, "snr_db": round(snr, 2), "voz": fv["ruta"], "voz_inicio_s": "" if np.isnan(fv["inicio_s"]) else fv["inicio_s"],
+                          "ruido": fr["ruta"], "escala_db": round(m["escala_db"], 2)})
+    print(f"{N_PRUEBA} mezclas: error máximo de SNR {peor:.2e} dB; {1000 * t / N_PRUEBA:.2f} ms por mezcla (sin leer)")
+    if carpeta is not None:
+        with open(carpeta / "mezclas.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(filas[0]))
+            w.writeheader()
+            w.writerows(filas)
+        print(f"Guardadas en {carpeta} (mezclas.csv dice de qué voz y ruido salió cada una)")
