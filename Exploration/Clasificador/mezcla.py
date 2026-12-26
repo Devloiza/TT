@@ -32,6 +32,37 @@ RANGO_DB = 40.0        # una ventana con voz está a menos de esto de la más fu
 UMBRAL_DB = det.ACTIVA_SOBRE_PISO_DB          # y a más de esto sobre el piso, si se conoce (6 dB)
 PICO_MAX = 0.99        # si la mezcla pasa de este pico, se bajan las dos partes por igual (la SNR no cambia)
 
+# Franjas de SNR para reportar (decisión del autor, 2026-12-26): de 2.5 dB, con el mismo número de mezclas de prueba
+# en cada una. La última incluye su borde superior (10 dB).
+ANCHO_FRANJA_DB = 2.5
+FRANJAS = tuple((float(a), float(a + ANCHO_FRANJA_DB)) for a in np.arange(SNR_MIN_DB, SNR_MAX_DB, ANCHO_FRANJA_DB))
+N_POR_FRANJA = 500
+
+
+def franja_de(snr_db) -> np.ndarray:
+    '''Índice de la franja (en FRANJAS) de cada SNR; acepta un número o un arreglo (p. ej. la SNR de cada cuadro).'''
+    snr = np.asarray(snr_db, np.float64)
+    if np.any((snr < SNR_MIN_DB) | (snr > SNR_MAX_DB)):
+        raise ValueError(f"SNR fuera del rango de las franjas ({SNR_MIN_DB} a {SNR_MAX_DB} dB)")
+    return np.minimum(((snr - SNR_MIN_DB) // ANCHO_FRANJA_DB).astype(int), len(FRANJAS) - 1)
+
+
+def nombre_franja(i:int) -> str:
+    '''Nombre de la franja i, p. ej. "[-5.0, -2.5)"; la última se cierra: "[7.5, 10.0]".'''
+    a, b = FRANJAS[i]
+    return f"[{a:.1f}, {b:.1f}{']' if i == len(FRANJAS) - 1 else ')'}"
+
+
+def snr_por_franja(rng:np.random.Generator, n_por_franja:int = N_POR_FRANJA) -> np.ndarray:
+    '''
+    SNR para el conjunto de prueba: n_por_franja valores uniformes dentro de cada franja, en orden al azar.
+
+    El orden al azar importa: si las voces de prueba vienen ordenadas (p. ej. por hablante), emparejarlas con SNR
+    ordenadas por franja juntaría a cada hablante con una sola franja.
+    '''
+    snr = np.concatenate([rng.uniform(a, b, n_por_franja) for a, b in FRANJAS])
+    return rng.permutation(snr)
+
 
 def potencia_db(x:np.ndarray) -> float:
     '''Potencia media de toda la señal, en dB (dBFS si x va de −1 a 1).'''
