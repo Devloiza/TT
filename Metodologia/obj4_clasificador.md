@@ -70,6 +70,8 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 
 [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) ya prevé las dos: las tres clases permiten elegir después sin volver a etiquetar.
 
+**Decisión del autor (2026-12-26):** ventanas cortas, con una probabilidad por cuadro, como ya suponían el modelo (§4.4) y las métricas (§4.6). Las etiquetas finas salen de la regla de energía de §4.3.
+
 ### 4.2 Clases
 
 | Opción | A favor | En contra |
@@ -181,7 +183,7 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
 | 2026-12-21 | La primera versión se entrena con bases públicas y grabaciones propias, no solo con propias (§2). La base pública de voz se elige entrenando y comparando inglés y español |
 | 2026-12-23 | Etiquetas por ventana automáticas por energía en todas las bases (§4.3). La base propia entra por pedazos validados ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), no por tramos |
 | 2026-12-26 | Prioridad: los Obj. 4 y 5, con la meta de dejarlos cerca del 90 % en unas 3 semanas; el Obj. 3 queda en pausa con ~57 %. Los resultados provisionales se pueden presentar como avance ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias)) |
-| 2026-12-26 | SNR de las mezclas por el nivel de voz activa, de −5 a 10 dB (§5). Mezclar al vuelo; copia a WAV de 16 kHz solo si la GPU espera datos más de un tercio del tiempo. Métricas: matriz de confusión, exactitud balanceada, F1 por clase y curva PR con AP, que calcula el autor; se reportan en franjas de 2.5 dB, con 500 mezclas de prueba por franja (§4.6) |
+| 2026-12-26 | SNR de las mezclas por el nivel de voz activa, de −5 a 10 dB (§5). Mezclar al vuelo; copia a WAV de 16 kHz solo si la GPU espera datos más de un tercio del tiempo. Métricas: matriz de confusión, exactitud balanceada, F1 por clase y curva PR con AP, que calcula el autor; se reportan en franjas de 2.5 dB, con 500 mezclas de prueba por franja (§4.6). Unidad de clasificación: el cuadro (§4.1) |
 
 ## 8. Pendientes y limitaciones
 
