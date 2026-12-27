@@ -2,9 +2,9 @@
 
 > **Objetivo específico 4** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): elaborar un modelo de clasificación entre señales de habla y ruido a partir de la base de datos propuesta.
 
-**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Todavía sin código del autor; hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: no se reporta como resultado del TT y se rehace con la base final.
+**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`), la mezcla de voz y ruido (`mezcla.py`), el registro de corridas (`registro.py`) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: se puede presentar como avance, indicando que es provisional y con qué sesiones se calculó, y se rehace con la base final ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), decisión del 2026-12-26). Desde el 2026-12-26, el Obj. 4 es prioridad junto con el Obj. 5, con el Obj. 3 en pausa.
 
-**Autoría:** el diseño, las decisiones y el código son de los autores. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
+**Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, la mezcla `mezcla.py`, el registro de corridas `registro.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, y la optimización y documentación de `senal.py`. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
 ---
 
@@ -55,7 +55,7 @@ Lo que **todavía no hay:**
 
 Por eso, en las grabaciones propias la clase "ruido" sale únicamente del ruido del cubículo o del auto durante las sesiones; los ruidos variados vienen, por ahora, de las bases públicas (§2).
 
-**Bases públicas descargadas** (2026-12-22, en `Datos/publicas/` de la carpeta de datos): LibriSpeech (dev-clean, test-clean y train-clean-100, inglés), Multilingual LibriSpeech en español, CIEMPIESS (LDC2015S07, español de México, CC BY-SA 4.0) y MUSAN (ruido, música y voz). Cada base, y también la propia, tiene su índice en `Datos/indices/<base>.csv`, con clase, partición, hablante, sexo, duración y formato por archivo ([`obj3_base_de_datos.md` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)). El clasificador lee de ahí qué archivos usar.
+**Bases públicas descargadas** (2026-12-22, en `Datos/publicas/` de la carpeta de datos): LibriSpeech (dev-clean, test-clean y train-clean-100, inglés), Multilingual LibriSpeech en español, CIEMPIESS (LDC2015S07, español de México, CC BY-SA 4.0) y MUSAN (ruido, música y voz). Cada base, y también la propia, tiene su índice en `Datos/indices/<base>.csv`, con clase, partición, hablante, sexo, duración y formato por archivo ([`obj3_base_de_datos.md` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)). El clasificador lee de ahí qué archivos usar, con `Exploration/Clasificador/lectura.py` (§5).
 
 ## 4. Decisiones pendientes del autor
 
@@ -69,6 +69,8 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 | Segmentos de 1–2 s | Las etiquetas de `frases.csv` alcanzan casi tal cual; menos ejemplos que etiquetar | Un segmento puede mezclar habla y pausa; decisión más lenta |
 
 [`obj3_base_de_datos.md` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) ya prevé las dos: las tres clases permiten elegir después sin volver a etiquetar.
+
+**Decisión del autor (2026-12-26):** ventanas cortas, con una probabilidad por cuadro, como ya suponían el modelo (§4.4) y las métricas (§4.6). Las etiquetas finas salen de la regla de energía de §4.3.
 
 ### 4.2 Clases
 
@@ -118,7 +120,13 @@ La partición final ya está decidida ([`obj3_base_de_datos.md` §3.3](obj3_base
 
 ### 4.6 Métricas del clasificador
 
-Por decidir. Con clases desbalanceadas (hay mucha más voz que silencio en una sesión), la exactitud sola engaña; las opciones habituales son la matriz de confusión, la exactitud balanceada y el F1 por clase. Al integrarse, convendrá reportarlas también por nivel de SNR (C4).
+Con clases desbalanceadas (hay mucha más voz que silencio en una sesión), la exactitud sola engaña; las opciones habituales son la matriz de confusión, la exactitud balanceada y el F1 por clase. Al integrarse, convendrá reportarlas también por nivel de SNR (C4).
+
+**Decisión del autor (2026-12-26):**
+
+- **Métricas:** matriz de confusión, exactitud balanceada, F1 por clase y curva de precisión contra exhaustividad con su área (AP). Para la curva, la red da una probabilidad por cuadro.
+- **Quién las calcula:** el autor, en su evaluación. Claude las guarda, arma las tablas y grafica (`registro.py`, §5).
+- **Por SNR:** seis franjas de 2.5 dB, de −5 a 10 dB. En el conjunto de prueba, 500 mezclas por franja (3,000 en total), con la SNR sorteada dentro de cada franja; en entrenamiento, la SNR va al azar en todo el rango. Más mezclas no agregan hablantes: la variación entre personas depende de cuántas haya en prueba.
 
 ### 4.7 Entorno y lugar del código
 
@@ -149,11 +157,15 @@ Las opciones se pueden combinar: A puede apoyarse en la sombra y B dar la direcc
 
 ## 5. Procedimiento
 
-Por registrar conforme el autor avance: preparación de los datos (lectura de `frases.csv`, remuestreo a 16 kHz, ventanas y etiquetas), modelo, entrenamiento y evaluación, con sus ecuaciones.
+Por registrar conforme el autor avance: preparación de los datos (ventanas y etiquetas), modelo, entrenamiento y evaluación, con sus ecuaciones.
+
+- **Lectura del audio** (`lectura.py`, hecho por Claude con la especificación del autor, 2026-12-26): una sola función para todas las bases. Lo que cambia entre ellas (ruta, formato, frecuencia y, en la base propia, `inicio_s` y `fin_s` del pedazo) viene del índice, sin un caso por base. `leer_indice()` junta los índices pedidos y los filtra por cualquier columna; `leer_audio()` devuelve la señal a 16 kHz y con el pasa-altas vigente (o sin él), con `procesamiento()` de `senal.py`. Un pedazo de la base propia se lee con 0.1 s de margen a cada lado, alineado a la rejilla de la decimación, y el margen se tira después de remuestrear y filtrar: así sale igual que si se hubiera procesado la sesión completa (diferencia máxima relativa de 4·10⁻⁸ en los 962 pedazos de P08, P13 y P28), a unos 4.5 ms por pedazo.
+- **Mezcla de voz y ruido** (`mezcla.py`, hecho por Claude con la especificación del autor, 2026-12-26): mezclas sintéticas con SNR entre −5 y 10 dB, el rango comprometido (protocolo, p. 7). La SNR es $10\log_{10}(P_\text{voz}/P_\text{ruido})$ (p. 10); el protocolo no dice cómo se mide cada potencia, y el autor eligió el **nivel de voz activa** (2026-12-26): $P_\text{voz}$ es la potencia media de las ventanas con voz (32 ms cada 10 ms, las de `cortes.py`), no la de todo el archivo, que cuenta las pausas; una ventana tiene voz si está a menos de 40 dB de la más fuerte y, si se conoce el piso de ruido, a más de 6 dB sobre él (la regla de energía de §4.3). $P_\text{ruido}$ es la potencia de todo el segmento de ruido. Así coincide con cómo el protocolo estima la SNR al evaluar, habla activa contra silencio (p. 11). El ruido se recorta al azar, o se repite, al largo de la voz y se escala; si la mezcla pasa de un pico de 0.99, las dos partes se bajan por igual, lo que conserva la SNR. Devuelve la mezcla y sus dos partes escaladas, con la voz limpia como referencia. Prueba con 40 mezclas de voz de LibriSpeech y de la base propia con ruido de MUSAN: error máximo de SNR de 2·10⁻⁶ dB, a unos 4 ms por mezcla sin contar la lectura. Para el conjunto de prueba, `snr_por_franja()` da 500 SNR por franja de 2.5 dB (§4.6) en orden al azar, para que un hablante no quede con una sola franja, y `franja_de()` dice a qué franja pertenece cada SNR. Con `GUARDAR_PRUEBA = True`, la prueba del módulo guarda sus 40 mezclas en `Datos/local/mezclas_prueba/` para escucharlas. Mezclar al vuelo es lo previsto: la lectura da de 660 a 2,300 s de audio por segundo y núcleo, según la base, y una copia a WAV de 16 kHz solo se haría si en la primera época la GPU espera datos más de un tercio del tiempo (decisión del autor, 2026-12-26).
+- **Registro de corridas** (`registro.py`, hecho por Claude con la especificación del autor, 2026-12-26): `guardar()` recibe las métricas por franja que calcula el autor (§4.6) y la configuración de la corrida, y escribe en `SALIDAS/clasificador/corridas/<fecha_hora>_<nombre>/` la configuración con el commit, las tablas (`metricas.csv`, `matrices.csv`, `pr.npz`) y tres figuras: métricas contra SNR, curvas de precisión contra exhaustividad por franja y matrices de confusión por franja. Rehace `resumen.csv` con todas las corridas; `comparar()` pone una métrica de varias corridas en la misma gráfica, y `fila_metodologia()` da la fila de la tabla de §6. Antes de escribir, revisa la forma de lo que recibe, para que una corrida no quede a medias.
 
 ## 6. Corridas
 
-Todas provisionales mientras el Obj. 3 no se cierre.
+Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `registro.py` (§5), y su fila sale de `fila_metodologia()`.
 
 | Fecha | Datos (sesiones) | Etiquetas | Modelo | Resultado | Nota |
 |:--|:--|:--|:--|:--|:--|
@@ -170,6 +182,8 @@ Todas provisionales mientras el Obj. 3 no se cierre.
 | 2026-12-19 | Tipo de modelo: tipo GTCRN con salida de clasificación, con sus GRU agrupados (§4.4), por su robustez con SNR muy baja. Uso de la salida: idea de clasificar por micrófono apoyada en la sombra acústica de un cuerpo (§4.8), por medir |
 | 2026-12-21 | La primera versión se entrena con bases públicas y grabaciones propias, no solo con propias (§2). La base pública de voz se elige entrenando y comparando inglés y español |
 | 2026-12-23 | Etiquetas por ventana automáticas por energía en todas las bases (§4.3). La base propia entra por pedazos validados ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), no por tramos |
+| 2026-12-26 | Prioridad: los Obj. 4 y 5, con la meta de dejarlos cerca del 90 % en unas 3 semanas; el Obj. 3 queda en pausa con ~57 %. Los resultados provisionales se pueden presentar como avance ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias)) |
+| 2026-12-26 | SNR de las mezclas por el nivel de voz activa, de −5 a 10 dB (§5). Mezclar al vuelo; copia a WAV de 16 kHz solo si la GPU espera datos más de un tercio del tiempo. Métricas: matriz de confusión, exactitud balanceada, F1 por clase y curva PR con AP, que calcula el autor; se reportan en franjas de 2.5 dB, con 500 mezclas de prueba por franja (§4.6). Unidad de clasificación: el cuadro (§4.1) |
 
 ## 8. Pendientes y limitaciones
 
