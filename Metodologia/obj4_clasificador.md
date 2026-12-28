@@ -2,9 +2,9 @@
 
 > **Objetivo específico 4** ([`CONTEXTO.md` §2.3](../CONTEXTO.md#23-objetivos-específicos-textual-del-protocolo)): elaborar un modelo de clasificación entre señales de habla y ruido a partir de la base de datos propuesta.
 
-**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`), la mezcla de voz y ruido (`mezcla.py`), el registro de corridas (`registro.py`) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: se puede presentar como avance, indicando que es provisional y con qué sesiones se calculó, y se rehace con la base final ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), decisión del 2026-12-26). Desde el 2026-12-26, el Obj. 4 es prioridad junto con el Obj. 5, con el Obj. 3 en pausa.
+**Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`), la mezcla de voz y ruido (`mezcla.py`), el registro de corridas (`registro.py`), la partición de la base propia (`particion.py`, del autor) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: se puede presentar como avance, indicando que es provisional y con qué sesiones se calculó, y se rehace con la base final ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), decisión del 2026-12-26). Desde el 2026-12-26, el Obj. 4 es prioridad junto con el Obj. 5, con el Obj. 3 en pausa.
 
-**Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, la mezcla `mezcla.py`, el registro de corridas `registro.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, y la optimización y documentación de `senal.py`. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
+**Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, la mezcla `mezcla.py`, el registro de corridas `registro.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, la optimización y documentación de `senal.py` y de `particion.py`, y el guardado de la partición y las correcciones de `cuotas()` y `personificador()` en `particion.py`, a petición del autor. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
 ---
 
@@ -79,6 +79,8 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 | Dos clases: habla y ruido | Es lo que pide el Obj. 4 tal como está redactado | La habla con ruido de fondo tiene que caer en una de las dos; hay que definir en cuál |
 | Tres clases de [`obj3` §4.4](obj3_base_de_datos.md#44-procesamiento-y-etiquetas) (habla activa, pausa, silencio largo) | Aprovecha el etiquetado del Obj. 3 | No coincide con "habla/ruido"; habría que agruparlas para reportar el Obj. 4 |
 
+**Decisión del autor (2026-12-26):** la voz de fondo (`voz_fondo`) queda como variable de la configuración, para evaluar si vale la pena conservarla en la primera versión o si es mejor descartarla.
+
 ### 4.3 Etiquetas de la primera versión
 
 | Opción | A favor | En contra |
@@ -111,12 +113,34 @@ Sugerencia de Claude, por decidir: conservar una red convolucional-recurrente pe
 
 ### 4.5 Partición mientras hay pocas personas
 
-La partición final ya está decidida ([`obj3_base_de_datos.md` §3.3](obj3_base_de_datos.md#33-partición-híbrida)): 10 personas de prueba que el modelo no ve hasta la evaluación final, y validación cruzada de 5 grupos con las otras 40. Mientras haya pocas, falta decidir cómo se prueba el flujo:
+La partición final ya está decidida ([`obj3_base_de_datos.md` §3.3](obj3_base_de_datos.md#33-partición-híbrida)): 10 personas de prueba que el modelo no ve hasta la evaluación final, y validación cruzada de 5 grupos con las otras 40. Mientras haya pocas, antes de decidir, las opciones para probar el flujo eran:
 
 | Opción | A favor | En contra |
 |:--|:--|:--|
 | Dejar una persona fuera cada vez | Nunca mezcla a la misma persona en entrenamiento y prueba | Con 5 personas, pocas corridas y mucha varianza |
 | Separar por tramos dentro de cada persona | Más ejemplos de prueba | El modelo ve a la misma persona en los dos lados y el resultado sale optimista |
+
+**Decisión del autor (2026-12-26):** siempre 80 % entrenamiento y 20 % prueba, al azar, con la semilla guardada y un registro de en qué conjunto quedó cada unidad. Es la misma proporción que la final (10 de 50).
+
+**Decisión del autor (2026-12-27):** cómo se reparte cada base.
+
+| Base | Unidad | Reparto |
+|:--|:--|:--|
+| Propia | persona (todas sus filas van juntas, también el ruido de su sesión) | 80/20 contado en personas, balanceado por sexo y edad ([`obj3` §3.3](obj3_base_de_datos.md#33-partición-híbrida)); cuántas van a prueba sale de la regla de balance según cuántas personas haya |
+| LibriSpeech, MLS | hablante | su partición oficial, que no repite voces |
+| CIEMPIESS | — | solo entrenamiento (abajo) |
+| MUSAN | archivo | 80/20 dentro de cada categoría |
+
+- **Regla de balance (2026-12-27): restos mayores.** Los estratos son las combinaciones de sexo y grupo de edad, y se cuentan en personas. Primero se fija el total de prueba, round(0.2 · N). Cada estrato recibe la parte entera de su cuota, 0.2 · nᵢ, y las personas que faltan para llegar al total van a los estratos con mayor parte decimal (empates, por sorteo). Se descartó aplicar round(0.2 · nᵢ) a cada estrato por separado: con estratos de 1 a 3 personas, deja fuera de prueba a los adultos y adultos mayores. Con las 28 personas de hoy quedan 6 en prueba, 3 y 3 por sexo. **Un estrato de una sola persona nunca recibe el +1**, para que el modelo vea cada estrato en entrenamiento. Como su parte entera es 0, esa persona nunca va a prueba. La regla aplica igual al sortear validación. Si un día no alcanzan los estratos con más de una persona para completar el total, prueba queda con menos del 20 %.
+- **Validación:** por ahora, un solo grupo: 20 % de las personas que quedan tras sacar prueba (hoy, 4), con la misma regla. La validación cruzada de 5 grupos se hace al final, para no multiplicar por 5 cada entrenamiento mientras el flujo cambia.
+- **Sesiones nuevas:** las personas ya repartidas no se mueven; solo se reparten las nuevas, completando lo que le falte a cada grupo de balance. Así, las corridas siguen siendo comparables.
+- **Por revisar si se vuelve relevante:** contar personas no garantiza el 80/20 en horas. Hoy la mediana es 0.16 h de voz por persona, pero hay una con 0.58 h y otra con 0.03 h. Si las horas se desvían mucho, se revisa.
+
+**Decisión del autor (2026-12-27): CIEMPIESS solo entra en entrenamiento**, nunca en prueba. Da más español de México al modelo sin contaminar las métricas. Motivo, para reportarlo en la tesina:
+
+- No tiene identificador de hablante. En `0001M_01ALX_17DIC12`, `01ALX` es la carpeta 01 que extrajo uno de los tres capturistas (ALX, ANG, MAB), no una persona (`docs/README.txt` de la base). Al escucharlo, el autor comprobó que un mismo `01ALX` tiene por lo menos tres voces.
+- Son programas de radio (Radio IUS, UNAM) de un conductor con invitados, así que el conductor se repite en todo el corpus.
+- Su partición oficial tampoco separa hablantes: los 700 archivos de `test/ciempiess` son copias de archivos de train, de las mismas carpetas y programas ([`obj3` §4.10](obj3_base_de_datos.md#410-índice-de-las-bases-avancesobj3_base_de_datosindice_basespy)).
 
 ### 4.6 Métricas del clasificador
 
@@ -161,6 +185,7 @@ Por registrar conforme el autor avance: preparación de los datos (ventanas y et
 
 - **Lectura del audio** (`lectura.py`, hecho por Claude con la especificación del autor, 2026-12-26): una sola función para todas las bases. Lo que cambia entre ellas (ruta, formato, frecuencia y, en la base propia, `inicio_s` y `fin_s` del pedazo) viene del índice, sin un caso por base. `leer_indice()` junta los índices pedidos y los filtra por cualquier columna; `leer_audio()` devuelve la señal a 16 kHz y con el pasa-altas vigente (o sin él), con `procesamiento()` de `senal.py`. Un pedazo de la base propia se lee con 0.1 s de margen a cada lado, alineado a la rejilla de la decimación, y el margen se tira después de remuestrear y filtrar: así sale igual que si se hubiera procesado la sesión completa (diferencia máxima relativa de 4·10⁻⁸ en los 962 pedazos de P08, P13 y P28), a unos 4.5 ms por pedazo.
 - **Mezcla de voz y ruido** (`mezcla.py`, hecho por Claude con la especificación del autor, 2026-12-26): mezclas sintéticas con SNR entre −5 y 10 dB, el rango comprometido (protocolo, p. 7). La SNR es $10\log_{10}(P_\text{voz}/P_\text{ruido})$ (p. 10); el protocolo no dice cómo se mide cada potencia, y el autor eligió el **nivel de voz activa** (2026-12-26): $P_\text{voz}$ es la potencia media de las ventanas con voz (32 ms cada 10 ms, las de `cortes.py`), no la de todo el archivo, que cuenta las pausas; una ventana tiene voz si está a menos de 40 dB de la más fuerte y, si se conoce el piso de ruido, a más de 6 dB sobre él (la regla de energía de §4.3). $P_\text{ruido}$ es la potencia de todo el segmento de ruido. Así coincide con cómo el protocolo estima la SNR al evaluar, habla activa contra silencio (p. 11). El ruido se recorta al azar, o se repite, al largo de la voz y se escala; si la mezcla pasa de un pico de 0.99, las dos partes se bajan por igual, lo que conserva la SNR. Devuelve la mezcla y sus dos partes escaladas, con la voz limpia como referencia. Prueba con 40 mezclas de voz de LibriSpeech y de la base propia con ruido de MUSAN: error máximo de SNR de 2·10⁻⁶ dB, a unos 4 ms por mezcla sin contar la lectura. Para el conjunto de prueba, `snr_por_franja()` da 500 SNR por franja de 2.5 dB (§4.6) en orden al azar, para que un hablante no quede con una sola franja, y `franja_de()` dice a qué franja pertenece cada SNR. Con `GUARDAR_PRUEBA = True`, la prueba del módulo guarda sus 40 mezclas en `Datos/local/mezclas_prueba/` para escucharlas. Mezclar al vuelo es lo previsto: la lectura da de 660 a 2,300 s de audio por segundo y núcleo, según la base, y una copia a WAV de 16 kHz solo se haría si en la primera época la GPU espera datos más de un tercio del tiempo (decisión del autor, 2026-12-26).
+- **Partición de la base propia** (`particion.py`, del autor, 2026-12-28; el guardado y las correcciones de `cuotas()` y `personificador()`, de Claude a petición del autor): reparte personas con la regla de §4.5. Una fila por persona del índice (se detiene si una persona tiene más de un sexo o grupo de edad), cuotas por restos mayores con enteros, sorteo con un solo generador y orden fijo de llamadas (cuotas y sorteo de prueba; cuotas y sorteo de validación entre las que quedan). Se guarda en `Exploration/Clasificador/particiones/`: `particion_propia.csv` (solo `hablante` y `conjunto`) y `particion_propia.json` (fecha, semilla, porcentajes, regla y conteos); no se sobreescribe salvo a propósito. Primera partición (semilla 888, 28 personas): 18 de entrenamiento, 4 de validación y 6 de prueba (3 y 3 por sexo). Falta el reparto de MUSAN y de las grabaciones `ruido_lugar`, y repartir a las personas de sesiones nuevas.
 - **Registro de corridas** (`registro.py`, hecho por Claude con la especificación del autor, 2026-12-26): `guardar()` recibe las métricas por franja que calcula el autor (§4.6) y la configuración de la corrida, y escribe en `SALIDAS/clasificador/corridas/<fecha_hora>_<nombre>/` la configuración con el commit, las tablas (`metricas.csv`, `matrices.csv`, `pr.npz`) y tres figuras: métricas contra SNR, curvas de precisión contra exhaustividad por franja y matrices de confusión por franja. Rehace `resumen.csv` con todas las corridas; `comparar()` pone una métrica de varias corridas en la misma gráfica, y `fila_metodologia()` da la fila de la tabla de §6. Antes de escribir, revisa la forma de lo que recibe, para que una corrida no quede a medias.
 
 ## 6. Corridas
@@ -184,6 +209,8 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
 | 2026-12-23 | Etiquetas por ventana automáticas por energía en todas las bases (§4.3). La base propia entra por pedazos validados ([`obj3` §4.11](obj3_base_de_datos.md#411-cortes-automáticos-avancesobj3_base_de_datoscortespy)), no por tramos |
 | 2026-12-26 | Prioridad: los Obj. 4 y 5, con la meta de dejarlos cerca del 90 % en unas 3 semanas; el Obj. 3 queda en pausa con ~57 %. Los resultados provisionales se pueden presentar como avance ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias)) |
 | 2026-12-26 | SNR de las mezclas por el nivel de voz activa, de −5 a 10 dB (§5). Mezclar al vuelo; copia a WAV de 16 kHz solo si la GPU espera datos más de un tercio del tiempo. Métricas: matriz de confusión, exactitud balanceada, F1 por clase y curva PR con AP, que calcula el autor; se reportan en franjas de 2.5 dB, con 500 mezclas de prueba por franja (§4.6). Unidad de clasificación: el cuadro (§4.1) |
+| 2026-12-26 | Partición siempre 80/20, al azar, con la semilla guardada y quién quedó en cada conjunto (§4.5). La voz de fondo queda como variable de la configuración, para evaluar si se conserva en la primera versión (§4.2) |
+| 2026-12-27 | Reparto por base (§4.5): la propia por persona, contado en personas y balanceado por sexo y edad con la regla de restos mayores (un estrato de una persona nunca recibe el +1); LibriSpeech y MLS con su partición oficial; MUSAN por archivo dentro de cada categoría. Un solo grupo de validación por ahora, y validación cruzada al final. Las sesiones nuevas no mueven a las personas ya repartidas. CIEMPIESS solo en entrenamiento: no tiene identificador de hablante y su partición oficial repite programas entre train y test |
 
 ## 8. Pendientes y limitaciones
 

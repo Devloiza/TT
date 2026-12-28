@@ -27,7 +27,8 @@ Columnas comunes a todas las bases:
                     también descartar (propuesta de cortes.py o decisión al validar)
     estilo          leida, espontanea o radio; vacío si no aplica o la base no lo dice
     idioma          en, es, o el que diga la base (MUSAN speech)
-    hablante        código del hablante en la base; vacío si la base no lo trae (CIEMPIESS)
+    hablante        código del hablante en la base; vacío si la base no lo trae (CIEMPIESS). En la propia, el de
+                    la carpeta de la sesión; si sesion.json dice otro, se avisa y gana la carpeta
     sexo            h o m (hombre o mujer, como en sesion.json); vacío si la base no lo dice
     ruta            ruta relativa a Datos/, con /
     duracion_s      duración del archivo (en la base propia, del pedazo)
@@ -210,6 +211,9 @@ def filas_propia() -> list:
         info = json.loads((ses / "sesion.json").read_text(encoding="utf-8"))
         if info.get("prueba"):
             continue
+        codigo = ses.name.split("_")[0]                  # la carpeta manda: es la que coincide con asignaciones.csv
+        if info.get("codigo") != codigo:
+            print(f"  AVISO: {ses.name}/sesion.json dice codigo={info.get('codigo')!r}; se usa {codigo}, el de la carpeta")
         archivo_cortes = REVISIONES / ses.name / "cortes.csv"
         if not archivo_cortes.exists():
             print(f"  AVISO: {ses.name} no tiene cortes.csv (corre cortes.py); no entra al índice")
@@ -221,7 +225,7 @@ def filas_propia() -> list:
             validada = c.clase != ""
             filas.append(dict(nombre_original=ses.name, particion="", subconjunto=info.get("tipo_sesion", ""),
                               clase=CLASE_PROPIA.get(c.clase if validada else c.clase_propuesta, ""),
-                              estilo=ESTILO_PROPIA.get(c.tipo, ""), idioma="es", hablante=info.get("codigo", ""),
+                              estilo=ESTILO_PROPIA.get(c.tipo, ""), idioma="es", hablante=codigo,
                               sexo=info.get("sexo", ""), ruta=_rel(wav), pieza=c.pieza, tipo=c.tipo,
                               esfuerzo=c.estilo, lista="" if pd.isna(t.lista) else t.lista,
                               frase="" if pd.isna(t.frase) else t.frase, inicio_s=c.inicio_s, fin_s=c.fin_s,
