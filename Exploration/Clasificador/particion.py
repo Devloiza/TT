@@ -9,12 +9,15 @@ que queda, validación (repartir()).
       (particionador_musan(), con su propio generador). Cada artista pertenece a la fuente donde tiene más pistas;
       las pistas sin artista van a entrenamiento.
 Cada partición se guarda en particiones/ (versionada; solo el código de la unidad o archivo y su conjunto) con sus
-parámetros, y no se sobreescribe: lo ya repartido no se mueve.
+parámetros, y no se sobreescribe: lo ya repartido no se mueve. asignar_conjuntos() lleva el conjunto a cada fila del
+índice de cualquier base (LibriSpeech y MLS por su partición oficial; CIEMPIESS a entrenamiento, sin sus copias
+repetidas), leyendo las particiones guardadas.
 
 Código del autor (personificador, cuotas, ordenar, particionador). Claude, a petición del autor: corrigió y completó
 cuotas() y personificador(), escribió el guardado, generalizó cuotas() y ordenar() a cualquier estrato y unidad
 (sin cambiar su lógica), escribió repartir() con el ciclo del autor, el reparto de MUSAN (unidades_musan() y
-particionador_musan()), y documentó y optimizó el archivo conservando su estructura.
+particionador_musan()), el conjunto de cada fila (leer_particion() y asignar_conjuntos()), y documentó y optimizó
+el archivo conservando su estructura.
 '''
 import datetime
 import json
@@ -434,6 +437,84 @@ def guardar_particion(tabla:pd.DataFrame, base:str = 'propia', semilla:int = SEE
     if DEBUG:
         debug(pro, f"{archivo_csv} ({parametros[CONTEO[base]]}, semilla {semilla})")
     return archivo_csv
+
+## CONJUNTO DE CADA FILA DEL ÍNDICE
+OFICIAL = {'train': 'entrenamiento', 'dev': 'validacion', 'test': 'prueba'}   # LibriSpeech y MLS (2026-12-29)
+
+def leer_particion(base:str) -> pd.Series:
+    '''
+    Partición guardada de una base (no vuelve a sortear).
+
+    Args:
+        base (str): 'propia' o 'musan'.
+
+    Returns:
+        pd.Series: Conjunto de cada código (hablante en la propia, id en MUSAN).
+
+    Raises:
+        FileNotFoundError: Si la base todavía no tiene partición guardada.
+    '''
+    archivo_csv, _ = rutas_particion(base)
+    if not archivo_csv.exists():
+        raise FileNotFoundError(f"No existe {archivo_csv.name}: corre particion.py")
+    return pd.read_csv(archivo_csv, dtype=str, keep_default_na=False).set_index(COLUMNA_CODIGO[base])['conjunto']
+
+def asignar_conjuntos(datos:pd.DataFrame) -> pd.DataFrame:
+    '''
+    Conjunto (entrenamiento, validacion o prueba) de cada fila del índice, de cualquier base.
+
+        - Propia: el de su persona en particion_propia.csv; las grabaciones ruido_lugar (sin hablante), entrenamiento.
+        - MUSAN: el de su archivo en particion_musan.csv.
+        - LibriSpeech y MLS: su partición oficial (train, dev y test -> entrenamiento, validacion y prueba).
+        - CIEMPIESS: entrenamiento, sin las 700 copias de su test que están en la carpeta train (repetido = 1),
+          para no contarlas dos veces.
+
+    Lee las particiones guardadas: el entrenamiento siempre usa la partición versionada.
+
+    Args:
+        datos (pd.DataFrame): Índice (leer_indice()), de las bases que se quieran.
+
+    Returns:
+        pd.DataFrame: Copia del índice, sin las copias repetidas de CIEMPIESS, con la columna conjunto.
+
+    Raises:
+        ValueError: Si alguna fila se queda sin conjunto (p. ej. una persona de una sesión nueva que todavía no se
+            reparte, o un archivo que no está en la partición guardada).
+    '''
+    pro = "asignar_conjuntos"
+    if 'repetido' in datos:                     # la columna solo existe si se leyó CIEMPIESS
+        datos = datos[~((datos['base'] == 'ciempiess') & (datos['repetido'] == 1))]
+    datos = datos.copy()
+    base = datos['base']
+    conjunto = pd.Series(np.nan, index=datos.index, dtype=object)
+
+    oficial = base.isin(['librispeech', 'mls_es'])
+    conjunto[oficial] = datos.loc[oficial, 'particion'].map(OFICIAL)
+    conjunto[base == 'ciempiess'] = 'entrenamiento'
+
+    propia = base == 'propia'
+    if propia.any():
+        conjunto[propia] = datos.loc[propia, 'hablante'].map(leer_particion('propia'))
+        conjunto[propia & (datos['hablante'] == '')] = 'entrenamiento'          # ruido_lugar (2026-12-29)
+    musan = base == 'musan'
+    if musan.any():
+        conjunto[musan] = datos.loc[musan, 'id'].map(leer_particion('musan'))
+
+    faltan = conjunto.isna()
+    if faltan.any():
+        sin = datos[faltan]
+        detalle = "; ".join(f"{b}: {len(g)} filas" + (f" (personas {sorted(g['hablante'].unique())})"
+                                                       if b == 'propia' else "")
+                            for b, g in sin.groupby('base'))
+        raise ValueError(f"{pro}: filas sin conjunto ({detalle}). Si son personas o archivos nuevos, "
+                         "hay que repartirlos primero (particion.py)")
+    datos['conjunto'] = conjunto
+
+    if DEBUG:
+        tabla = datos.groupby(['base', 'conjunto']).agg(filas=('id', 'size'), horas=('duracion_s', 'sum'))
+        tabla['horas'] = (tabla['horas'] / 3600).round(2)
+        debug(pro, f"\n{tabla.unstack('conjunto')}")
+    return datos
 
 ## MAIN
 if __name__ == "__main__":

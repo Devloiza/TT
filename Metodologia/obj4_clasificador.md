@@ -4,7 +4,7 @@
 
 **Estado:** en preparación desde el 2026-11-30, en paralelo con el Obj. 3 ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), dependencias parciales). Ya hay lectura y preparación de la señal (`senal.py`, del autor, y `lectura.py`), la mezcla de voz y ruido (`mezcla.py`), el registro de corridas (`registro.py`), la partición de la base propia y de MUSAN (`particion.py`; la de la propia, del autor) y el esqueleto del flujo (`Clasificador.py`); hubo un prototipo de viabilidad de Claude, ya eliminado (§8). El objetivo no se cierra antes que el Obj. 3. Todo resultado calculado con la base incompleta es **provisional**: se puede presentar como avance, indicando que es provisional y con qué sesiones se calculó, y se rehace con la base final ([`CONTEXTO.md` §3.2](../CONTEXTO.md#32-dependencias), decisión del 2026-12-26). Desde el 2026-12-26, el Obj. 4 es prioridad junto con el Obj. 5, con el Obj. 3 en pausa.
 
-**Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, la mezcla `mezcla.py`, el registro de corridas `registro.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, la optimización y documentación de `senal.py` y de `particion.py`, y, en `particion.py`, el guardado, las correcciones de `cuotas()` y `personificador()`, la generalización de `cuotas()` y `ordenar()` a cualquier estrato y unidad, `repartir()` con el ciclo del autor y el reparto de MUSAN, a petición del autor. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
+**Autoría:** el diseño, las decisiones y el código son de los autores, salvo lo que Claude hizo con la especificación del autor: el lector `lectura.py`, la mezcla `mezcla.py`, el registro de corridas `registro.py`, las gráficas de `estadisticas_audios.py` y de `senal.py`, la optimización y documentación de `senal.py` y de `particion.py`, y, en `particion.py`, el guardado, las correcciones de `cuotas()` y `personificador()`, la generalización de `cuotas()` y `ordenar()` a cualquier estrato y unidad, `repartir()` con el ciclo del autor, el reparto de MUSAN y el conjunto de cada fila (`asignar_conjuntos()`), a petición del autor. Claude da opciones, conceptos y bibliografía verificada, y revisa el código (detalle en [`REGISTRO_IA.md`](../REGISTRO_IA.md)).
 
 ---
 
@@ -127,8 +127,8 @@ La partición final ya está decidida ([`obj3_base_de_datos.md` §3.3](obj3_base
 | Base | Unidad | Reparto |
 |:--|:--|:--|
 | Propia | persona (todas sus filas van juntas, también el ruido de su sesión) | 80/20 contado en personas, balanceado por sexo y edad ([`obj3` §3.3](obj3_base_de_datos.md#33-partición-híbrida)); cuántas van a prueba sale de la regla de balance según cuántas personas haya |
-| LibriSpeech, MLS | hablante | su partición oficial, que no repite voces |
-| CIEMPIESS | — | solo entrenamiento (abajo) |
+| LibriSpeech, MLS | hablante | su partición oficial, que no repite voces: `train`, `dev` y `test` son entrenamiento, validación y prueba (2026-12-29) |
+| CIEMPIESS | — | solo entrenamiento (abajo), sin las 700 copias de su test que están en la carpeta `train` (`repetido = 1`), para no contarlas dos veces (2026-12-29) |
 | MUSAN | archivo; en la música, el artista (2026-12-29) | 80/20 por estrato de clase y fuente (`subconjunto`), con la misma regla de restos mayores |
 | Propia, `ruido_lugar` | — | solo entrenamiento (2026-12-29): son dos grabaciones de 32 s, y prueba ya tiene el ruido de los lugares en las sesiones de sus personas |
 
@@ -203,7 +203,18 @@ Por registrar conforme el autor avance: preparación de los datos (ventanas y et
   - **Guardado** (`guardar_particion()`, de Claude a petición del autor): `Exploration/Clasificador/particiones/particion_<base>.csv`, con solo el código (`hablante` en la propia, `id` en MUSAN) y el conjunto, y `particion_<base>.json`, con fecha, semilla, porcentajes, regla y conteos; el de MUSAN también trae las unidades por conjunto y qué fracción de cada fuente quedó en prueba y en validación (`resumen_musan()`). No se sobreescribe salvo a propósito (`sobreescribir=True`).
   - **Primera partición de la propia** (semilla 888, 28 personas): 18 de entrenamiento, 4 de validación y 6 de prueba (3 y 3 por sexo).
   - **Primera partición de MUSAN** (semilla 888; 2,016 archivos en 1,433 unidades: 1,356 archivos y 77 artistas). Unidades: 917 de entrenamiento, 229 de validación y 287 de prueba. Archivos: 1,358, 317 y 341. En ruido y voz de fondo, cada fuente quedó con 19.5 a 20.2 % en prueba y unos 16 % en validación (20 % del 80 %). En la música, solo 10.5 % de las pistas quedó en prueba y 15.2 % en validación, por dos causas: Kevin MacLeod (164 pistas, 25 % de la música) y las 15 pistas sin artista van a entrenamiento, y el 20 % se cuenta en artistas, no en pistas, y cada artista tiene un número distinto de pistas (de las otras 481 pistas, 14.3 % quedó en prueba). El caso de artista dominante ocurrió en validación: Bernd Krueger (50 de las 75 pistas de hd-classical) quedó ahí, y con él 67 % de esa fuente. Se acepta (regla de §4.5); se revisa si la validación de la música resulta sesgada.
-  - **Falta:** llevar el conjunto a las filas del índice (con las grabaciones `ruido_lugar` en entrenamiento, LibriSpeech y MLS por su partición oficial y CIEMPIESS en entrenamiento) y repartir a las personas de sesiones nuevas.
+  - **Conjunto de cada fila del índice** (`asignar_conjuntos()`, de Claude a petición del autor, 2026-12-29): lee las particiones guardadas, no vuelve a sortear. La propia toma el conjunto de su persona y las grabaciones `ruido_lugar` van a entrenamiento; MUSAN, el de su archivo; LibriSpeech y MLS, su partición oficial; CIEMPIESS, entrenamiento, sin las copias repetidas. Se detiene si alguna fila queda sin conjunto, p. ej. una persona de una sesión nueva que todavía no se reparte. Resultado (índices al 2026-12-29, sin las 700 copias: 283,816 filas):
+
+    | Base | Entrenamiento | Validación | Prueba |
+    |:--|--:|--:|--:|
+    | Propia | 3,557 filas, 4.29 h | 789, 0.97 h | 1,081, 1.37 h |
+    | MUSAN | 1,358, 73.32 h | 317, 17.42 h | 341, 18.55 h |
+    | LibriSpeech | 28,539, 100.59 h | 2,703, 5.39 h | 2,620, 5.40 h |
+    | MLS | 220,701, 917.68 h | 2,408, 9.99 h | 2,385, 10.00 h |
+    | CIEMPIESS | 17,017, 17.80 h | — | — |
+
+    El ruido de las sesiones va con su persona: 757 pedazos en entrenamiento (más las 2 grabaciones `ruido_lugar`), 156 en validación y 157 en prueba. La validación y la prueba de las bases públicas son mucho más grandes que las de la propia (5 a 10 h en LibriSpeech y MLS, y unas 18 h en MUSAN, contra 1 h); hay que tenerlo en cuenta al mezclar bases en el muestreo.
+  - **Falta:** repartir a las personas de sesiones nuevas.
 - **Registro de corridas** (`registro.py`, hecho por Claude con la especificación del autor, 2026-12-26): `guardar()` recibe las métricas por franja que calcula el autor (§4.6) y la configuración de la corrida, y escribe en `SALIDAS/clasificador/corridas/<fecha_hora>_<nombre>/` la configuración con el commit, las tablas (`metricas.csv`, `matrices.csv`, `pr.npz`) y tres figuras: métricas contra SNR, curvas de precisión contra exhaustividad por franja y matrices de confusión por franja. Rehace `resumen.csv` con todas las corridas; `comparar()` pone una métrica de varias corridas en la misma gráfica, y `fila_metodologia()` da la fila de la tabla de §6. Antes de escribir, revisa la forma de lo que recibe, para que una corrida no quede a medias.
 
 ## 6. Corridas
@@ -230,6 +241,7 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
 | 2026-12-26 | Partición siempre 80/20, al azar, con la semilla guardada y quién quedó en cada conjunto (§4.5). La voz de fondo queda como variable de la configuración, para evaluar si se conserva en la primera versión (§4.2) |
 | 2026-12-27 | Reparto por base (§4.5): la propia por persona, contado en personas y balanceado por sexo y edad con la regla de restos mayores (un estrato de una persona nunca recibe el +1); LibriSpeech y MLS con su partición oficial; MUSAN por archivo dentro de cada categoría. Un solo grupo de validación por ahora, y validación cruzada al final. Las sesiones nuevas no mueven a las personas ya repartidas. CIEMPIESS solo en entrenamiento: no tiene identificador de hablante y su partición oficial repite programas entre train y test |
 | 2026-12-28 | Las personas de prueba de ahora se quedan en la prueba final; al terminar la base, se completa hasta 10 respetando el 5 y 5 por sexo (§4.5) |
+| 2026-12-29 | Conjunto de cada fila: LibriSpeech y MLS con `train`, `dev` y `test` como entrenamiento, validación y prueba; CIEMPIESS sin las 700 copias repetidas (§4.5) |
 | 2026-12-29 | MUSAN: la música por artista (cada artista en una sola fuente, la de más pistas; las pistas sin artista, a entrenamiento; "Kevin_MacLoad" es Kevin_MacLeod; los artistas dominantes se aceptan y se revisa la fracción de pistas); estratos de clase y fuente; generador propio. Las grabaciones `ruido_lugar` de la base propia, solo en entrenamiento (§4.5) |
 
 ## 8. Pendientes y limitaciones
