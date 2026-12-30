@@ -1,0 +1,56 @@
+{
+  "fecha": "2026-12-29T19:46:41",
+  "semilla": 888,
+  "p_prueba": 20,
+  "p_validacion": 20,
+  "regla": "por archivo, y en la música por artista (cada artista en la fuente donde tiene más pistas); estratos de clase y fuente; restos mayores con desempate al azar; un estrato de una unidad no recibe el +1; las pistas sin artista van a entrenamiento; validación se sortea entre lo que queda tras prueba; generador propio, default_rng([semilla, 1])",
+  "archivos": {
+    "entrenamiento": 1358,
+    "prueba": 341,
+    "validacion": 317
+  },
+  "unidades": {
+    "entrenamiento": 917,
+    "prueba": 287,
+    "validacion": 229
+  },
+  "pistas_sin_artista": 15,
+  "fraccion_por_fuente": {
+    "musica/fma": {
+      "prueba": 0.172,
+      "validacion": 0.125
+    },
+    "musica/fma-western-art": {
+      "prueba": 0.065,
+      "validacion": 0.032
+    },
+    "musica/hd-classical": {
+      "prueba": 0.067,
+      "validacion": 0.667
+    },
+    "musica/jamendo": {
+      "prueba": 0.166,
+      "validacion": 0.143
+    },
+    "musica/rfm": {
+      "prueba": 0.0,
+      "validacion": 0.0
+    },
+    "ruido/free-sound": {
+      "prueba": 0.2,
+      "validacion": 0.16
+    },
+    "ruido/sound-bible": {
+      "prueba": 0.195,
+      "validacion": 0.161
+    },
+    "voz_fondo/librivox": {
+      "prueba": 0.202,
+      "validacion": 0.162
+    },
+    "voz_fondo/us-gov": {
+      "prueba": 0.202,
+      "validacion": 0.158
+    }
+  }
+}

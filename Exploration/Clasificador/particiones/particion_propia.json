@@ -1,0 +1,12 @@
+{
+  "fecha": "2026-12-28T14:45:32",
+  "semilla": 888,
+  "p_prueba": 20,
+  "p_validacion": 20,
+  "regla": "por persona; estratos de sexo y grupo de edad; restos mayores con desempate al azar; un estrato de una persona no recibe el +1; validación se sortea entre las que quedan tras prueba",
+  "personas": {
+    "entrenamiento": 18,
+    "prueba": 6,
+    "validacion": 4
+  }
+}
