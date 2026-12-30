@@ -56,7 +56,7 @@
 
 - **10 personas de prueba**, balanceadas por sexo (5 y 5) y, en lo posible, por edad. El modelo no las ve hasta la evaluación final.
 - **Validación cruzada de 5 grupos** con las otras 40, para ajustar el modelo.
-- **Los ruidos** se separan igual, dentro de cada categoría (§5).
+- **Los ruidos** se separan igual, dentro de cada categoría (§5). Excepción (2026-12-29): las dos grabaciones `ruido_lugar` de 32 s van solo a entrenamiento ([`obj4` §4.5](obj4_clasificador.md#45-partición-mientras-hay-pocas-personas)).
 - **Las mezclas de prueba** solo usan voces y ruidos de prueba.
 
 ## 4. Voz
@@ -238,10 +238,11 @@ Utilidad hecha por Claude con la especificación del autor (2026-12-22). Recorre
 - **Bases:** `librispeech` (dev-clean, test-clean y train-clean-100), `mls_es` (Multilingual LibriSpeech, español), `ciempiess` (LDC2015S07), `musan` y `propia` (las sesiones de `Datos/BD_VOZ/`).
 - **No se descarta nada:** los archivos cortos o que no se pueden leer se quedan en el índice; los segundos, con el motivo en la columna `error`. Se filtra después, según lo que se quiera probar.
 - **`id`:** un código corto por base (`LS`, `MLS`, `CMP`, `MU`, `BV` y un número) que no cambia al regenerar. Los archivos nuevos reciben el siguiente número, y ninguno se reutiliza. El nombre original va en otra columna.
-- **Partición:** la que trae cada base (train, dev y test); MUSAN y la base propia no traen, y se decide al entrenar.
+- **Partición:** la que trae cada base (train, dev y test); MUSAN y la base propia no traen; su reparto está en [`obj4` §4.5](obj4_clasificador.md#45-partición-mientras-hay-pocas-personas) y lo guarda `particion.py` (la columna del índice queda vacía).
 - **Clases:** `voz`, `voz_fondo` (voz que no es la del hablante objetivo: `speech` de MUSAN y el conductor en las sesiones), `ruido` y `musica`. En la base propia, la clase sale de `cortes.csv` (§4.11): la validada o, mientras no la haya, la propuesta (`voz_participante` → `voz`, `voz_otra` → `voz_fondo`, `ruido` y `descartar`).
 - **Base propia** (desde el 2026-12-23): una fila por pedazo de `revisiones/<sesión>/cortes.csv`, con su clase, si ya se validó (`validado`), `contaminado`, `revisar` y la nota de `cortes.py`, más los datos de su tramo de `frases.csv` y de la persona de `sesion.json`; y una fila por grabación `ruido_*`. Sin P00 ni sesiones de prueba. Una sesión sin `cortes.csv` se avisa y no entra. Al pasar de tramos a pedazos, los `id` de `propia` se reiniciaron desde `BV00001` (nadie los había usado).
 - **Hablante de la base propia** (desde el 2026-12-27): el código del nombre de la carpeta de la sesión. Si `sesion.json` dice otro, se avisa y gana la carpeta (§4.5, precaución con los códigos).
+- **Artista de la música de MUSAN** (desde el 2026-12-29): el intérprete, cuarto campo de `ANNOTATIONS` (en la música clásica, el quinto es el compositor y no se guarda); vacío en las 15 pistas sin anotación. "Kevin_MacLoad" se corrige a Kevin_MacLeod. Sirve para repartir la música por artista ([`obj4` §4.5](obj4_clasificador.md#45-partición-mientras-hay-pocas-personas)).
 - **Sexo:** `h` o `m`, como en `sesion.json`. En las bases en inglés, `M` (*male*) pasa a `h` y `F` a `m`.
 - **CIEMPIESS:** no trae código de hablante (ALX, ANG y MAB son quienes extrajeron los audios). Los 700 archivos de `test/ciempiess` también están en la carpeta `train`: son la misma grabación, con diferencias de ±14 en int16. Las listas oficiales los ponen en test, así que su copia de train va con `particion = test` y `repetido = 1`.
 - **Velocidad:** el disco externo es mecánico (el índice se generó leyendo de él, antes de copiar las bases a C:); leer los encabezados en el orden de las carpetas tarda unos 8 ms por archivo, y en orden aleatorio, unos 28 ms. Al regenerar, solo se leen los archivos nuevos o que cambiaron de tamaño.

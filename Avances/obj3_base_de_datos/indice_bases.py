@@ -37,7 +37,8 @@ Columnas comunes a todas las bases:
     error           vacío si el archivo se leyó bien; si no, el motivo (el archivo se queda en el índice)
 
 Columnas propias de algunas bases:
-    musan       con_voz (1 si la música tiene voz), fondo (1 si free-sound lo anota como ruido de fondo, 0 si no)
+    musan       con_voz (1 si la música tiene voz), fondo (1 si free-sound lo anota como ruido de fondo, 0 si no),
+                artista (intérprete de la música, cuarto campo de ANNOTATIONS; vacío si la pista no está anotada)
     ciempiess   textgrid (alineación por palabra, si existe), repetido (1 en la copia de train de un archivo que
                 también está en test/ciempiess: es la misma grabación; las listas oficiales la ponen en test)
     propia      una fila por pedazo de revisiones/<sesión>/cortes.csv (cortes.py; desde el 2026-12-23) y una por
@@ -75,6 +76,7 @@ COMUNES = ["id", "nombre_original", "base", "particion", "subconjunto", "clase",
 TECNICAS = ["duracion_s", "fs", "canales", "bits", "formato"]
 BITS = {"PCM_U8": 8, "PCM_S8": 8, "PCM_16": 16, "PCM_24": 24, "PCM_32": 32, "FLOAT": 32, "DOUBLE": 64}
 SEXO = {"m": "h", "f": "m"}    # male/female de las bases en inglés -> hombre/mujer
+ARTISTA_CORREGIDO = {"Kevin_MacLoad": "Kevin_MacLeod"}   # errata de hd-classical (decisión del autor, 2026-12-29)
 
 # Base propia: estilo de cada tipo de tramo de frases.csv, como en estadisticas_audios.py (los demás, vacío)
 ESTILO_PROPIA = {"calibracion": "leida", "frase": "leida", "lectura": "leida", "secuencia": "leida",
@@ -179,7 +181,9 @@ def filas_musan() -> list:
         for fuente in sorted(p for p in (raiz / tipo).iterdir() if p.is_dir()):
             anot = _anotaciones_musan(fuente / "ANNOTATIONS")
             if tipo == "music":
-                extra = {c[0]: {"con_voz": int(c[2] == "Y")} for c in anot if len(c) > 2}
+                extra = {c[0]: {"con_voz": int(c[2] == "Y"),
+                                "artista": ARTISTA_CORREGIDO.get(c[3], c[3]) if len(c) > 3 else ""}
+                         for c in anot if len(c) > 2}
             elif tipo == "speech":
                 extra = {c[0]: {"sexo": SEXO.get(c[1].lower(), ""), "idioma": c[2] if len(c) > 2 else ""}
                          for c in anot if len(c) > 1}
@@ -191,7 +195,7 @@ def filas_musan() -> list:
             for a in sorted(fuente.glob("*.wav")):
                 fila = dict(nombre_original=a.stem, particion="", subconjunto=fuente.name, clase=clase, estilo="",
                             idioma="en" if fuente.name == "us-gov" else "", hablante="", sexo="", ruta=_rel(a),
-                            con_voz="", fondo="")
+                            con_voz="", fondo="", artista="")
                 fila.update(extra.get(a.stem, {}))
                 filas.append(fila)
     return filas
@@ -240,7 +244,7 @@ BASES = {
     "librispeech": (filas_librispeech, "LS", 6, []),
     "mls_es": (filas_mls_es, "MLS", 6, []),
     "ciempiess": (filas_ciempiess, "CMP", 5, ["textgrid", "repetido"]),
-    "musan": (filas_musan, "MU", 4, ["con_voz", "fondo"]),
+    "musan": (filas_musan, "MU", 4, ["con_voz", "fondo", "artista"]),
     "propia": (filas_propia, "BV", 5, ["pieza", "tipo", "esfuerzo", "lista", "frase", "inicio_s", "fin_s", "validado",
                                        "contaminado", "revisar", "nota", "marcada", "interrumpida", "repetida",
                                        "edad", "grupo_edad"]),
