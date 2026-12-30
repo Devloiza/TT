@@ -26,7 +26,19 @@
 - **Un flujo completo que se entrena con lo que haya.** Con dos grabaciones el modelo no sirve, pero muestra que el flujo hace lo que tiene que hacer: lee los datos, entrena, evalúa y guarda. A partir de ahí, lo que falta son datos.
 - **Actualizar es volver a entrenar.** Conforme crece la base, se vuelve a correr sin cambiar el código: el flujo lee de la base lo que exista en ese momento.
 - **Primera versión, con bases públicas y grabaciones propias (decisión del autor, 2026-12-21; antes, solo propias):** las bases públicas dan el volumen y las sesiones del Obj. 3 (P01 en adelante) ajustan al dominio, las dos estrategias de D7. Razón del autor: sin volumen no se puede comprobar nada; el volumen propio no basta para entrenar ([`CONTEXTO.md` R11](../CONTEXTO.md#5-riesgos-conocidos)).
-- **Base pública de voz, por elegir entrenando y comparando** (decisión del autor, 2026-12-21): inglés (LibriSpeech, la del prototipo) contra una base en español que el autor descargará. Sus resultados son provisionales, como todo lo calculado antes de cerrar el Obj. 3.
+- **Base pública de voz, por elegir entrenando y comparando** (decisión del autor, 2026-12-21): inglés (LibriSpeech, la del prototipo) contra una base en español que el autor descargará. Sus resultados son provisionales, como todo lo calculado antes de cerrar el Obj. 3. *Reemplazada el 2026-12-29 por el entrenamiento en tres etapas (abajo), que usa las dos.*
+- **Entrenamiento en tres etapas** (decisión del autor, 2026-12-29). Cada etapa parte de los pesos de la anterior y va de mucho volumen general a poco volumen del dominio:
+
+  | Etapa | Voz | Ruido | Validación (para detener el entrenamiento) | Qué aprende |
+  |:--|:--|:--|:--|:--|
+  | 1 | LibriSpeech (inglés) | MUSAN | LibriSpeech `dev` con ruido de validación de MUSAN | qué es habla, con mucho volumen (~100 h) |
+  | 2 | MLS (español) y CIEMPIESS (solo entrenamiento) | MUSAN | MLS `dev` con ruido de validación de MUSAN | el español (~935 h) |
+  | 3 | base propia: los pedazos del AT2020 y, cuando existan, las re-grabaciones con el arreglo de un subconjunto de frases ([`obj3` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo)) | el de las sesiones y MUSAN | validación de la base propia (hoy, 4 personas) | el español de México y cómo suena por el dispositivo (ajuste fino) |
+
+  La partición de §4.5 es la misma en las tres etapas, así que ninguna voz ni ruido de prueba se ve en ninguna. Razón del autor: aprovechar al máximo las bases públicas y compensar los pocos datos propios (R11). La etapa 3 es la que cumple literalmente el compromiso de entrenar con la base del Obj. 3 (§1); las etapas 1 y 2 son la estrategia de mezclas sintéticas con bases públicas (D7).
+  - **Contra el olvido** (que la etapa 3 borre lo aprendido antes, o que memorice a las pocas personas propias): siempre tasa de aprendizaje baja, pocas épocas y detención temprana por la validación propia, más **repaso** (mezclar en cada lote una fracción de voz de las etapas 1 y 2), **congelar** el codificador o las dos cosas. Cuál, por decidir (§8).
+  - **Cómo se mide:** durante el desarrollo, el modelo de cada etapa se evalúa en la validación de LibriSpeech (`dev`), la de MLS (`dev`) y la propia, con el ruido de validación de MUSAN y las mismas franjas de SNR (§4.6). Si al afinar baja mucho en LibriSpeech y MLS, olvidó; si la validación propia empeora mientras el entrenamiento mejora, sobreajusta. Las variantes se eligen así, por la validación. La prueba no se usa hasta la evaluación final ([`obj3` §3.3](obj3_base_de_datos.md#33-partición-híbrida)); ahí se reporta el modelo de cada etapa, antes y después de afinar.
+  - **Re-grabación:** las re-grabaciones (de un subconjunto fijo de frases, [`obj3` §6](obj3_base_de_datos.md#6-habla-con-ruido-re-grabación-en-el-cubículo)) heredan las etiquetas de su pedazo del AT2020 por alineación en el tiempo y el conjunto de su persona: las de una persona de prueba son de prueba. Mientras no existan, la etapa 3 usa solo los pedazos del AT2020 y sus resultados son provisionales.
 
 ## 3. Datos disponibles
 
@@ -108,6 +120,8 @@ Queda pendiente la inicialización:
 |:--|:--|:--|
 | Con los pesos publicados de GTCRN (DNS3) | En el prototipo fue la versión estable entre semillas y la que mejor resistió el ruido del lugar y el nivel bajo | Son pesos entrenados por terceros: se declara como tal ([`CONTEXTO.md` §4.2](../CONTEXTO.md#42-post-filtro-neuronal-de-un-canal-tipo-gtcrn-después-del-beamforming)). Es la más sensible a etiquetas gruesas (§4.3) |
 | Preentrenamiento propio (desde cero, con bases públicas) | Todo el entrenamiento es del equipo, que es lo preferido | En el prototipo, desde cero no superó a la red convolucional-recurrente de referencia y dependió más de la semilla. Necesita volumen (R11) |
+
+Con el entrenamiento en tres etapas (§2, 2026-12-29), la etapa 1 es un preentrenamiento propio con bases públicas; la decisión que queda es si esa etapa arranca desde cero o desde los pesos de DNS3.
 
 Sugerencia de Claude, por decidir: conservar una red convolucional-recurrente pequeña como referencia con la misma interfaz, para comparar las dos por STOI en el sistema integrado y no solo por la exactitud del clasificador.
 
@@ -243,12 +257,14 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
 | 2026-12-28 | Las personas de prueba de ahora se quedan en la prueba final; al terminar la base, se completa hasta 10 respetando el 5 y 5 por sexo (§4.5) |
 | 2026-12-29 | Conjunto de cada fila: LibriSpeech y MLS con `train`, `dev` y `test` como entrenamiento, validación y prueba; CIEMPIESS sin las 700 copias repetidas (§4.5) |
 | 2026-12-29 | MUSAN: la música por artista (cada artista en una sola fuente, la de más pistas; las pistas sin artista, a entrenamiento; "Kevin_MacLoad" es Kevin_MacLeod; los artistas dominantes se aceptan y se revisa la fracción de pistas); estratos de clase y fuente; generador propio. Las grabaciones `ruido_lugar` de la base propia, solo en entrenamiento (§4.5) |
+| 2026-12-29 | Entrenamiento en tres etapas (§2): inglés (LibriSpeech), español (MLS con su partición y CIEMPIESS solo en entrenamiento; validación con MLS `dev`) y ajuste fino con la base propia, con las re-grabaciones con el arreglo cuando existan. Reemplaza elegir una sola base pública de voz. Contra el olvido, tasa baja, pocas épocas y detención temprana, más repaso o congelamiento (por decidir), midiendo antes y después de afinar |
 
 ## 8. Pendientes y limitaciones
 
 - [ ] Las decisiones de §4.
-- [ ] Elegir la base pública de voz comparando inglés y español al entrenar (§2).
-- [ ] Agregar las grabaciones con el arreglo, cuando existan.
+- [x] ~~Elegir la base pública de voz comparando inglés y español al entrenar (§2).~~ Reemplazado el 2026-12-29 por el entrenamiento en tres etapas, que usa las dos.
+- [ ] Contra el olvido en la etapa 3 (§2): repaso, congelar el codificador o las dos cosas. Sugerencia de Claude: comparar las variantes por la validación propia y por cuánto bajan en la validación de LibriSpeech y MLS.
+- [ ] Agregar las grabaciones con el arreglo, cuando existan: alinear cada re-grabación con su pedazo del AT2020 para heredar las etiquetas, y darle el conjunto de su persona (§2).
 - [x] Conclusión del prototipo de viabilidad (Claude, a petición del autor; 2026-12-16 a 2026-12-19). Vivió en la rama `claude/viabilidad-clasificador`, que no se fusionó a `main` (eliminada el 2026-12-19, ver abajo); sus cifras no son del TT. **Conclusión: viable.**
   - Una red pequeña entrenada con LibriSpeech y MUSAN separa habla de ruido de −5 a 10 dB, se transfiere a la voz propia y funciona en las sesiones reales. Supera con claridad a un detector de energía con los 28 participantes y con 5 semillas de entrenamiento (no es azar).
   - La máscara de GTCRN preentrenada no sirve como detector: en las sesiones marca casi todo como habla.
@@ -263,8 +279,8 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
 - [ ] Medir el costo en la Raspberry Pi, si el clasificador corre ahí.
 - [ ] Al terminar, reportar todas las librerías que usa el clasificador (§4.7), incluido PyTorch, que hoy se instala fuera de `requirements.txt`.
 - [x] Prototipo eliminado el 2026-12-19: rama `claude/viabilidad-clasificador` (local y remota), su copia de trabajo, la copia de la voz en Descargas, los modelos entrenados y el entorno `~/.venvs/tt-viab` ([`REGISTRO_IA.md`](../REGISTRO_IA.md)). Quedan, sin versionar, sus tablas y figuras en `SALIDAS/viabilidad_clasificador/` (sin voz).
-- **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio.
-- **Limitación de la primera versión:** el único ruido es el del lugar de grabación (§3).
+- **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio. Las re-grabaciones entran en la etapa 3 (§2).
+- **Limitación de la primera versión:** en las grabaciones propias, el único ruido es el del lugar de grabación (§3); los demás vienen de MUSAN (§2).
 
 ## 9. Reproducir
 
