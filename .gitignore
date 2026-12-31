@@ -16,6 +16,8 @@ SALIDAS/*
 !SALIDAS/README.md
 # Configuración personal de Claude Code por máquina (la compartida es .claude/settings.json)
 .claude/settings.local.json
+# Memoria de trabajo de Claude entre máquinas: viaja por OneDrive, no por git (ver CLAUDE.md)
+MEMORIA_CLAUDE.md
 
 # LaTeX (Escrito/): auxiliares de compilación, que se regeneran desde los .tex
 Escrito/**/*.aux

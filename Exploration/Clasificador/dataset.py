@@ -9,7 +9,7 @@ from torch.utils.data import Dataset, DataLoader
 
 class Voces(Dataset):
     def __init__(self, datos:pd.DataFrame, semilla:int, conjunto:str, bases_voz:list, bases_ruido:list, SNR:tuple,
-                 p_sesion:float = 0.3):
+                 p_sesion:float = 0.3, n_por_franja: int = None):
         self.L = 8.0
         self.fs = 16000 # Hz
         self.SNR = SNR
@@ -18,7 +18,7 @@ class Voces(Dataset):
         self.voces = datos[(datos["conjunto"] == conjunto)
                             &(datos["clase"]=="voz")
                             &(datos["base"].isin(bases_voz))].reset_index(drop = True)
-        
+        if len(self.voces) == 0: raise ValueError(f"Sin voces, revisar base: conjunto {conjunto} pedidas {bases_voz}")
         self.voces["grupo"] = self.voces["base"]+":"+np.where(self.voces['base'] == "ciempiess", self.voces["subconjunto"], self.voces["hablante"])
         
         self.ruidos = datos[(datos["conjunto"] == conjunto)
@@ -51,12 +51,21 @@ class Voces(Dataset):
         self.duraciones = self.voces['duracion_s'].to_numpy()   # arreglo: leer de numpy es más rápido que .iloc
         self.semilla = semilla
         self.epoca = 0
+        self.n_por_franja = n_por_franja
+        if n_por_franja is not None:
+            rng_prueba = np.random.default_rng([semilla, 2])
+            self.snr_fijas = mezcla.snr_por_franja(rng_prueba, n_por_franja)
+            perm = rng_prueba.permutation(len(self.voces))
+            self.voz_de = perm[np.arange(len(self.snr_fijas))%len(self.voces)]
 
     def __len__(self):
-        return len(self.voces)
+        return len(self.snr_fijas) if self.n_por_franja is not None else len(self.voces)
 
-    def __getitem__(self, i):
-        rng = np.random.default_rng([self.semilla, self.epoca, i])
+    def __getitem__(self, k):
+        rng = np.random.default_rng([self.semilla, self.epoca, k])
+        
+        i = int(self.voz_de[k]) if self.n_por_franja is not None else k
+
         grupo = self.grupos[self.voces['grupo'].iloc[i]]
 
         # Arranque: pausa inicial y el ancla, que siempre es el primer pedazo
@@ -94,7 +103,7 @@ class Voces(Dataset):
             fila['fin_s'] = fila['inicio_s'] + self.L
         
         ruido = leer_audio(fila)
-        snr = mezcla.snr_aleatoria(rng, self.SNR[0], self.SNR[1])
+        snr = float(self.snr_fijas[k]) if self.n_por_franja is not None else mezcla.snr_aleatoria(rng, self.SNR[0], self.SNR[1])
 
         ## ETIQUETAS
         piso = self.pisos.get(hablante)
@@ -134,10 +143,65 @@ class Voces(Dataset):
             audio_armado = np.concatenate([audio_armado, np.zeros(self.n-len(audio_armado), np.float32)])
 
         return audio_armado
-        
+
+
+def medir_cargador(V:Dataset, num_workers:int, lotes:int = 20, batch_size:int = 32, semilla:int = 888) -> dict:
+    '''
+    Cuánto tarda el DataLoader con num_workers procesos (hecha por Claude a petición del autor, 2026-12-30).
+
+    Separa el arranque (hasta el primer lote: en Windows, cada proceso vuelve a importar este archivo, y los procesos
+    arrancan uno tras otro) de la preparación en marcha, que es lo que cuenta en una época larga. Mientras arrancan los
+    últimos procesos, los primeros ya llenan la cola (prefetch_factor = 2 lotes por proceso): esos lotes ya hechos se
+    descartan antes de medir, porque salen sin esperar y harían ver más rápida la preparación.
+
+    Args:
+        V (Dataset): El conjunto (Voces, o un Subset de él).
+        num_workers (int): Procesos que preparan los ejemplos (0: en el proceso principal).
+        lotes (int, optional): Lotes que se miden, después del primero y de los 2·num_workers ya hechos. El conjunto
+            necesita al menos (1 + 2·num_workers + lotes)·batch_size ejemplos.
+        batch_size (int, optional): Ejemplos por lote.
+        semilla (int, optional): Para el orden de los ejemplos.
+
+    Returns:
+        dict: num_workers, arranque_s (hasta el primer lote), s_por_lote y ejemplos_s de los lotes medidos.
+    '''
+    import time
+    cargador = DataLoader(V, batch_size=batch_size, shuffle=True, num_workers=num_workers,
+                          generator=torch.Generator().manual_seed(semilla))
+    t0 = time.perf_counter()
+    it = iter(cargador)
+    next(it)
+    t1 = time.perf_counter()
+    for _ in range(2 * num_workers):                         # los que ya esperaban en la cola
+        next(it)
+    t1b = time.perf_counter()
+    for _ in range(lotes):
+        next(it)
+    t2 = time.perf_counter()
+    del it                                                   # cierra los procesos antes de la siguiente medición
+    return {"num_workers": num_workers, "arranque_s": t1 - t0, "s_por_lote": (t2 - t1b) / lotes,
+            "ejemplos_s": lotes * batch_size / (t2 - t1b)}
+
+
+def comparar_num_workers(V:Dataset, valores=(0, 2, 4, 8, 12), lotes:int = 20, batch_size:int = 32) -> pd.DataFrame:
+    '''
+    medir_cargador() con cada número de procesos, en una tabla.
+    Se corre dentro de if __name__ == "__main__" (Windows); sirve igual en otra máquina (p. ej. la laptop).
+    '''
+    filas = []
+    for nw in valores:
+        r = medir_cargador(V, nw, lotes, batch_size)
+        print(f"num_workers={nw:>2}: arranque {r['arranque_s']:5.1f} s; {r['s_por_lote']:.2f} s por lote; "
+              f"{r['ejemplos_s']:6.0f} ejemplos/s")
+        filas.append(r)
+    return pd.DataFrame(filas)
+
+
 if __name__ == "__main__":
     import os
-    os.system('cls')
+    import time
+    # os.system('cls')
+    t_ini = time.time()
     SEED = 888
     SNR_ENTRENAMIENTO = (mezcla.SNR_ENTRENAMIENTO_MIN_DB,mezcla.SNR_ENTRENAMIENTO_MAX_DB)
     SNR_VALIDACION = (mezcla.SNR_MIN_DB, mezcla.SNR_MAX_DB)
@@ -155,6 +219,15 @@ if __name__ == "__main__":
     asignados = asignar_conjuntos(datos)
     
     V = Voces(asignados, SEED,'entrenamiento', bases_voz[ETAPA], bases_ruido, SNR_ENTRENAMIENTO, P_SESION)
-    # V[882]
-    # print(V[882], len(V[882]))
-    print(V[882])
+
+    P = Voces(asignados, SEED, 'prueba', bases_voz[ETAPA], bases_ruido, SNR_VALIDACION, P_SESION, n_por_franja=500)
+
+    print(len(P))
+    # cargador = DataLoader(V, batch_size=32, shuffle=True, num_workers=4, 
+    #                       generator=torch.Generator().manual_seed(SEED), persistent_workers=True)
+    # c = 0
+    # for m,e,s in cargador:
+    #     # print(m.shape, e.shape, s.shape)
+    #     c+=1
+    #     if c > 20: break
+    # print(time.time()-t_ini)
