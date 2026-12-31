@@ -123,7 +123,7 @@ Cada documento responde una pregunta distinta. Si dos se contradicen, gana el de
 | 3 | [`Metodologia/`](Metodologia/README.md) | **Cómo** se hizo cada objetivo: material, procedimiento, ecuaciones, decisiones y resultados de cada corrida (un archivo por objetivo) | Se redacta la tesina o se retoma un análisis |
 | 3 | READMEs de carpeta ([`Avances/`](Avances/README.md), [`Exploration/`](Exploration/README.md), [`Escrito/`](Escrito/README.md), [`SALIDAS/`](SALIDAS/README.md)) | Qué hay en cada carpeta y para qué sirve | Se busca un archivo |
 | — | [`CHANGELOG.md`](CHANGELOG.md) | Qué cambió entre versiones | Se corta una versión o se busca cuándo cambió algo |
-| — | [`CLAUDE.md`](CLAUDE.md) y [`.claude/agents/`](.claude/agents/) | Guía del repo para Claude Code y agentes del proyecto (`buscador`, `evaluador`, `programador`, `redactor`, `verificador`) | Se trabaja con Claude Code |
+| — | [`CLAUDE.md`](CLAUDE.md) y [`.claude/agents/`](.claude/agents/) | Guía del repo para Claude Code y agentes del proyecto (`buscador`, `evaluador`, `programador`, `redactor`, `verificador`, `versionador`) | Se trabaja con Claude Code |
 
 ---
 
@@ -206,5 +206,5 @@ Ajustar `ARCHIVO` y `MIC_ACTIVO` en `Avances/obj2_dispositivo/analisis.py` y cor
 - **Resultados a `SALIDAS/<tema>/`**, una subcarpeta por tema; nunca a la raíz, a `Avances/` ni sueltos en `SALIDAS/` ([`SALIDAS/README.md`](SALIDAS/README.md)).
 - **Python + NumPy vectorizado**, sin loops de Python por muestra en tiempo real. La decisión de no usar Rust está en [`Documentation.md` §14.1](Avances/Documentation.md#141-python-vs-rust-vs-híbrido-sept-2026).
 - **Ramas:** nadie hace commit directo a `main`. Cada tarea va en su rama, `persona/tarea` (p. ej. `arturo/portada`), y entra a `main` por **Pull Request** en GitHub. Para empezar: `git switch main`, `git pull --ff-only` y `git switch -c persona/tarea`. Para integrar: `git push -u origin persona/tarea` y abrir el PR. Comandos para copiar y pegar en [`GUIA_GIT.md`](GUIA_GIT.md); detalle en `CLAUDE.md`, "Flujo de trabajo con git".
-- **Commits** en español con prefijo convencional (`feat:`, `fix:`, `docs:`, `perf:`, `chore:`). El `CHANGELOG.md` se consolida al cortar cada versión.
+- **Commits** en español con prefijo convencional (`feat:`, `fix:`, `docs:`, `perf:`, `chore:`). Cada Pull Request que cambie el sistema trae su entrada en `[Unreleased]` del `CHANGELOG.md`; cortar la versión es decisión del autor.
 - **Mantener sincronizados** `CONTEXTO.md` §3.4 y la tabla de la [§3](#3-estado-actual) de este README cuando cambie el estado de un objetivo.

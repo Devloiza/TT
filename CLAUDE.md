@@ -61,6 +61,10 @@ El TT es trabajo académico del autor. Claude y todos los agentes **corrigen, gu
   - **Antes de cada commit** que toque documentación o estado, Claude invoca al agente `verificador`.
   - Las correcciones mecánicas que reporte (sincronizar tablas, enlaces, estados ya decididos) Claude las aplica.
   - Las que sean "decisión del autor" (alcance, `CONTEXTO.md`, contenido de la tesina) se consultan antes.
+- **`CHANGELOG.md` y versiones** (decisión del autor, 2026-12-31):
+  - Antes de abrir cada Pull Request, Claude invoca al agente `versionador`. Este propone las entradas de `[Unreleased]`, que van en la misma rama, y Claude las aplica.
+  - Los criterios están en `.claude/agents/versionador.md` y en el encabezado de `CHANGELOG.md`. Entran solo las partes del sistema final. MENOR sube cuando se cierra un objetivo o aparece una capacidad nueva de extremo a extremo; PARCHE, con correcciones y mejoras sin capacidad nueva. `1.0.0` es el sistema completo del protocolo.
+  - Cortar una versión y crear su etiqueta es decisión del autor.
 - **`REGISTRO_IA.md`** es el control interno de qué hizo el autor y en qué apoyó la IA, por si hay que declararlo; no se incluye en la tesina. Claude agrega una fila cada vez que contribuya a algo del repo y deja en blanco el aporte del autor para que el autor lo complete, salvo que el autor le pida llenarlo; entonces escribe solo lo que observó en la sesión, para que el autor lo revise. Los commits en que Claude participa llevan `Co-Authored-By: Claude`.
 
 Antecedente: en oct 2026 se eliminó `Exploration/beamforming_algorithms/`, una exploración de DAS/DOA que Claude hizo casi por completo (commit `610d0c6`). Ese caso es el origen de la regla de prototipos de viabilidad: se permiten, pero solo a petición, aislados en su rama y con fecha de eliminación.
@@ -74,7 +78,7 @@ Trabajan dos personas en el repo (Arturo y Atenea; regla acordada el 2026-10-28)
 - **Para integrar:** se sube la rama (`git push -u origin persona/tarea`) y se abre un **Pull Request en GitHub** hacia `main`. Se fusiona desde GitHub, y la otra persona puede revisarlo. Al fusionar, la rama se borra.
 - **Claude:**
   - trabaja siempre en la rama de la tarea en curso; si está en `main`, crea la rama antes de cualquier commit;
-  - sube su rama, pero abre o fusiona Pull Requests solo cuando el autor lo pide;
+  - sube su rama, pero abre o fusiona Pull Requests solo cuando el autor lo pide; antes de abrir uno, pasa el `versionador`;
   - nunca hace `push --force` ni reescribe la historia de `main`;
   - si un push se rechaza por cambios de la otra persona, integra con `git pull --rebase` sobre su propia rama y revisa los cambios ajenos antes de seguir.
 

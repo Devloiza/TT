@@ -5,6 +5,11 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto sigue [Versionamiento Semántico](https://semver.org/lang/es/).
 
+Criterios (decisión del autor, 2026-12-31; detalle en `.claude/agents/versionador.md`):
+- Entran solo las partes del sistema final: el dispositivo y su firmware, las herramientas de la base de datos, el clasificador y, cuando existan, la geometría, la DOA, el DAS y la evaluación. La tesina y la documentación interna no entran.
+- **MENOR** sube cuando se cierra un objetivo del protocolo o aparece una capacidad nueva que funciona de extremo a extremo. **PARCHE** sube con correcciones y mejoras sin capacidad nueva. `1.0.0` será el sistema completo del protocolo con la hipótesis evaluada.
+- Cada Pull Request que cambie el sistema trae su entrada en `[Unreleased]`. Cortar una versión es decisión del autor.
+
 ## [Unreleased]
 
 ### Fixed
