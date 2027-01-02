@@ -114,14 +114,14 @@ Cada una con sus opciones. Las decide el autor; al decidir, pasa a §7.
 
 **Decidido el 2026-12-19 (§7):** tipo GTCRN con salida de clasificación por cuadro. Se conservan sus bandas ERB, su codificador (convoluciones agrupadas con atención temporal) y sus dos GRU agrupados de doble vía (DPGRNN); en lugar del decodificador y la máscara, una capa de salida da la probabilidad de habla por cuadro. Razón del autor: es más robusta con SNR muy baja.
 
-Queda pendiente la inicialización:
+**Inicialización** (decisión del autor, 2027-01-01): desde cero. La etapa 1 se queda como está (§5) y se pasa a la etapa 2; la comparación con arrancar desde los pesos de DNS3 queda pendiente (§8). Las dos opciones:
 
 | Opción | A favor | En contra |
 |:--|:--|:--|
 | Con los pesos publicados de GTCRN (DNS3) | En el prototipo fue la versión estable entre semillas y la que mejor resistió el ruido del lugar y el nivel bajo | Son pesos entrenados por terceros: se declara como tal ([`CONTEXTO.md` §4.2](../CONTEXTO.md#42-post-filtro-neuronal-de-un-canal-tipo-gtcrn-después-del-beamforming)). Es la más sensible a etiquetas gruesas (§4.3) |
 | Preentrenamiento propio (desde cero, con bases públicas) | Todo el entrenamiento es del equipo, que es lo preferido | En el prototipo, desde cero no superó a la red convolucional-recurrente de referencia y dependió más de la semilla. Necesita volumen (R11) |
 
-Con el entrenamiento en tres etapas (§2, 2026-12-29), la etapa 1 es un preentrenamiento propio con bases públicas; la decisión que queda es si esa etapa arranca desde cero o desde los pesos de DNS3.
+Con el entrenamiento en tres etapas (§2, 2026-12-29), la etapa 1 es un preentrenamiento propio con bases públicas.
 
 Sugerencia de Claude, por decidir: conservar una red convolucional-recurrente pequeña como referencia con la misma interfaz, para comparar las dos por STOI en el sistema integrado y no solo por la exactitud del clasificador.
 
@@ -288,6 +288,7 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
 | 2027-01-01 | Salida del modelo (§5): aplanar los canales y las bandas de cada cuadro (529 pesos), no promediar las bandas (17 pesos), para que la capa sepa en qué banda está cada patrón |
 | 2027-01-01 | Entrenamiento (§5): no pesar las clases en la función de error, para conservar la probabilidad de habla; primero, ver cuánto mejora con más pasos |
 | 2027-01-01 | Entrenamiento (§5): el modelo se elige por la AP de «no habla», no por la exactitud balanceada; el umbral se fija al final, con validación. La etapa 1 sigue con 10 épocas, bajando la tasa de 0.003 a casi cero con `CosineAnnealingLR` |
+| 2027-01-01 | La etapa 1 se queda con las 10 épocas desde cero (§5) y sigue la etapa 2, que parte de sus pesos. La comparación con arrancar desde DNS3 queda pendiente (§4.4, §8) |
 
 ## 8. Pendientes y limitaciones
 
@@ -306,12 +307,13 @@ Todas provisionales mientras el Obj. 3 no se cierre. Cada una se guarda con `reg
   - Resiste la reverberación, el nivel de entrada y un pasa-altas de 100 Hz. Falla cuando el ruido son voces de otras personas (también son habla) y con banda telefónica.
   - Etiquetas: lo que mostró va en §4.3.
   - Costo: unos 0.2 ms por cuadro de 16 ms con un hilo de la laptop; en la Raspberry Pi no se midió.
-- [ ] Inicialización de la red (§4.4).
+- [ ] Comparar la etapa 1 desde cero con la etapa 1 desde los pesos de DNS3 (§4.4), con los mismos datos, épocas y validación. Pospuesta por decisión del autor (2027-01-01) para avanzar con la etapa 2. Si DNS3 resulta mejor, hay que repetir las etapas que sigan.
+- [ ] Etapa 2: cuánto pesa cada persona y cada base en el muestreo. En el entrenamiento de MLS, 2 de las 86 personas tienen el 56 % de los archivos y 10, el 90 % (la mayor, 74,099; la mediana, 222); CIEMPIESS es solo el 7 % de los ejemplos de la etapa (17,017 de 237,718).
 - [ ] Al terminar la base, completar la prueba hasta 10 personas con 5 y 5 por sexo, sin mover a las que ya están (§4.5).
 - [ ] Medir la sombra acústica con el arreglo (§4.8) y decidir cómo se usa la salida.
 - [ ] Regla para el hablante objetivo cuando el ruido son voces (§4.8).
 - [ ] Medir el costo en la Raspberry Pi, si el clasificador corre ahí.
-- [ ] Al terminar, reportar todas las librerías que usa el clasificador (§4.7), incluido PyTorch, que hoy se instala fuera de `requirements.txt`.
+- [ ] Al terminar, reportar todas las librerías que usa el clasificador (§4.7), incluido PyTorch, que hoy se instala fuera de `requirements.txt` (scikit-learn, que usa `entrenar.py`, ya está ahí desde el 2027-01-01).
 - [x] Prototipo eliminado el 2026-12-19: rama `claude/viabilidad-clasificador` (local y remota), su copia de trabajo, la copia de la voz en Descargas, los modelos entrenados y el entorno `~/.venvs/tt-viab` ([`REGISTRO_IA.md`](../REGISTRO_IA.md)). Quedan, sin versionar, sus tablas y figuras en `SALIDAS/viabilidad_clasificador/` (sin voz).
 - **Limitación de la primera versión:** la voz es del AT2020 a 48 kHz, pero en el sistema integrado el clasificador recibirá la señal del arreglo a 16 kHz (Obj. 6). Mientras no haya grabaciones con el arreglo, el modelo no se entrena en ese dominio. Las re-grabaciones entran en la etapa 3 (§2).
 - **Limitación de la primera versión:** en las grabaciones propias, el único ruido es el del lugar de grabación (§3); los demás vienen de MUSAN (§2).
