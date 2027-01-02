@@ -15,6 +15,18 @@ Distinción que gobierna las prioridades: lo que está en el protocolo es **comp
 - Ninguna extensión antes de cerrar el compromiso que la contiene.
 - Si una petición contradice `CONTEXTO.md`, se señala con la sección exacta y no se ejecuta hasta que el autor decida. Si la decisión cambia el alcance, primero se actualiza `CONTEXTO.md`.
 
+## Memoria de trabajo de Claude (entre máquinas)
+
+@MEMORIA_CLAUDE.md
+
+`MEMORIA_CLAUDE.md` (raíz del repo) es la memoria de Claude fuera del chat (decisión del autor, 2026-12-31). Guarda el estado de la tarea en curso, el siguiente paso, los pendientes, las decisiones abiertas y la forma de trabajar con el autor. Con ella da lo mismo trabajar desde la PC o desde la laptop.
+- **Se lee al iniciar cada conversación.** La línea `@` de arriba la carga sola.
+- Claude la actualiza al cerrar cada paso o decisión, sin esperar al final de la sesión, y también antes de que se resuma la conversación.
+- **No se versiona** (`.gitignore`): el repo es público, y su contenido cambiaría con cada rama. Llega a la otra máquina por OneDrive, como el resto de la carpeta. Si OneDrive crea una copia en conflicto, se unen las dos y se borra la copia.
+- **Es estado, no bitácora.** Lo que se cierra se borra de ahí, porque su registro ya vive en `git log`, en las corridas de `Metodologia/` y en `REGISTRO_IA.md`. Lo que cambia se reescribe en su lugar, sin agregar líneas nuevas. Se mantiene en menos de ~100 líneas, porque se carga en cada conversación.
+- Lo que ya está en `CONTEXTO.md`, `Metodologia/` o este archivo se enlaza, no se copia. No lleva datos personales de los participantes.
+- La memoria automática de Claude Code (`~/.claude/projects/.../memory/`) es local de cada máquina. Si se contradicen, vale `MEMORIA_CLAUDE.md`.
+
 ## Rol de Claude y de los agentes
 
 El TT es trabajo académico del autor. Claude y todos los agentes **corrigen, guían y apoyan, pero no hacen su trabajo**:
@@ -49,7 +61,11 @@ El TT es trabajo académico del autor. Claude y todos los agentes **corrigen, gu
   - **Antes de cada commit** que toque documentación o estado, Claude invoca al agente `verificador`.
   - Las correcciones mecánicas que reporte (sincronizar tablas, enlaces, estados ya decididos) Claude las aplica.
   - Las que sean "decisión del autor" (alcance, `CONTEXTO.md`, contenido de la tesina) se consultan antes.
-- **`REGISTRO_IA.md`** es el control interno de qué hizo el autor y en qué apoyó la IA, por si hay que declararlo; no se incluye en la tesina. Claude agrega una fila cada vez que contribuya a algo del repo y deja en blanco el aporte del autor para que el autor lo complete, salvo que el autor le pida llenarlo; entonces escribe solo lo que observó en la sesión, para que el autor lo revise. Los commits en que Claude participa llevan `Co-Authored-By: Claude`.
+- **`CHANGELOG.md` y versiones** (decisión del autor, 2026-12-31):
+  - Antes de abrir cada Pull Request, Claude invoca al agente `versionador`. Este propone las entradas de `[Unreleased]`, que van en la misma rama, y Claude las aplica.
+  - Los criterios están en `.claude/agents/versionador.md` y en el encabezado de `CHANGELOG.md`. Entran solo las partes del sistema final. MENOR sube cuando se cierra un objetivo o aparece una capacidad nueva de extremo a extremo; PARCHE, con correcciones y mejoras sin capacidad nueva. `1.0.0` es el sistema completo del protocolo.
+  - Cortar una versión y crear su etiqueta es decisión del autor.
+- **`REGISTRO_IA.md`** es el control interno de qué hizo el autor y en qué apoyó la IA, por si hay que declararlo; no se incluye en la tesina. Claude agrega una fila cada vez que contribuya a algo del repo y **siempre llena también el aporte del autor**, sin dejarlo por completar (decisión del autor, 2027-01-01: es una bitácora de referencia). Escribe solo lo que observó en la sesión o lo que consta en la documentación. Los commits en que Claude participa llevan `Co-Authored-By: Claude`.
 
 Antecedente: en oct 2026 se eliminó `Exploration/beamforming_algorithms/`, una exploración de DAS/DOA que Claude hizo casi por completo (commit `610d0c6`). Ese caso es el origen de la regla de prototipos de viabilidad: se permiten, pero solo a petición, aislados en su rama y con fecha de eliminación.
 
@@ -62,7 +78,7 @@ Trabajan dos personas en el repo (Arturo y Atenea; regla acordada el 2026-10-28)
 - **Para integrar:** se sube la rama (`git push -u origin persona/tarea`) y se abre un **Pull Request en GitHub** hacia `main`. Se fusiona desde GitHub, y la otra persona puede revisarlo. Al fusionar, la rama se borra.
 - **Claude:**
   - trabaja siempre en la rama de la tarea en curso; si está en `main`, crea la rama antes de cualquier commit;
-  - sube su rama, pero abre o fusiona Pull Requests solo cuando el autor lo pide;
+  - sube su rama, pero abre o fusiona Pull Requests solo cuando el autor lo pide; antes de abrir uno, pasa el `versionador`;
   - nunca hace `push --force` ni reescribe la historia de `main`;
   - si un push se rechaza por cambios de la otra persona, integra con `git pull --rebase` sobre su propia rama y revisa los cambios ajenos antes de seguir.
 
@@ -75,6 +91,8 @@ py -3.11 -m venv "$env:USERPROFILE\.venvs\tt"                                   
 & "$env:USERPROFILE\.venvs\tt\Scripts\python.exe" -m pip install -r requirements.txt
 & "$env:USERPROFILE\.venvs\tt\Scripts\Activate.ps1"
 ```
+
+**Modelo de Claude:** `.claude/settings.json` (versionado) usa el alias `opus`, que toma el Opus más reciente que conoce la versión instalada de Claude Code. Para usar un modelo nuevo basta actualizar la extensión de Claude Code en cada máquina. No se fija una versión concreta (p. ej. `claude-opus-5-6`), porque se quedaría atrás.
 
 En Windows, el venv va **fuera del repo**, uno por máquina. El repo está en OneDrive, y un venv guarda la ruta absoluta de su Python: sincronizado, se rompe en la otra máquina (`No Python at 'C:\Program Files\Python311\python.exe'`, nov 2026). La carpeta `venv/` del repo en Windows es la vieja; no usarla. En la Raspberry Pi no aplica: no usa OneDrive y su venv puede quedarse en `venv/` (`Documentation.md` §12.4).
 
@@ -156,7 +174,7 @@ Prototipos y herramientas de diagnóstico; no es código de producción del TT (
 - `Primeros_intentos/` — prototipos históricos de 1–4 mics; usan baudios y pines viejos.
 - `visualizar.py` — boceto que grafica posiciones de micrófonos de prueba (estaba en `Avances/`).
 - `Geometria_estadistica/` — trabajo del autor, en curso: recopilación de fuentes e imágenes de escorpiones con *slit sensilla* de varios géneros, centradas en *Heterometrus*, para hacer estadística sobre imágenes, como apoyo al Obj. 1 (geometría bioinspirada). Los enlaces vacíos del índice de `Fuentes.md` son pendientes de la recopilación, no errores. `patainador.py` es una utilidad de anotación hecha por Claude con la especificación del autor (eje del cuerpo, patas P1–P4 con lado deducido, círculo por ajuste o mínimo, dos CSV en `datos/`); `estadistica_imagenes.py` y el análisis son del autor (Claude lo revisa y corrige a petición); `graficas_patas.py` es la parte visual hecha por Claude con la especificación del autor, y `exportar_error_proyeccion.py` es una utilidad de exportación para un asesor, también de Claude. `estadistica_error.py` (histogramas del error de proyección) es del autor; Claude lo reordenó a petición. Metodología completa en `Metodologia/obj1_geometria.md`. Las fotos (`fotos/`) no se versionan.
-- `Clasificador/` — clasificador habla/ruido del Obj. 4, en preparación en paralelo con el Obj. 3 (`CONTEXTO.md` §3.2): un flujo que se entrena con las grabaciones que haya y se reentrena conforme crece la base. El código es del autor, salvo las gráficas de `estadisticas_audios.py` (avance de la base: edad y grupo de edad por sexo, y duración de tramo por tipo de habla, en `SALIDAS/base_de_datos/`), que hizo Claude con la especificación del autor, la gráfica de `senal.py` y su optimización y documentación (también de Claude, a petición del autor), y el lector homogéneo `lectura.py` (cualquier base a partir de su índice, a 16 kHz y con el pasa-altas), también de Claude con la especificación del autor, igual que la mezcla `mezcla.py` (voz y ruido a una SNR dada, por el nivel de voz activa) y el registro de corridas `registro.py` (guarda y grafica por franja de SNR las métricas que calcula el autor). La partición por persona `particion.py` es del autor; Claude escribió su guardado (en `particiones/`, versionado), corrigió y completó `cuotas()` y `personificador()`, generalizó `cuotas()` y `ordenar()` a cualquier estrato y unidad, escribió `repartir()` con el ciclo del autor, hizo el reparto de MUSAN (por archivo y, en la música, por artista) y la documentó y optimizó, a petición del autor. Lee las sesiones y las bases públicas de la carpeta de datos (`Avances/rutas_datos.py`) y guarda los modelos en su `Datos/modelos/`. Metodología en `Metodologia/obj4_clasificador.md`.
+- `Clasificador/` — clasificador habla/ruido del Obj. 4, en preparación en paralelo con el Obj. 3 (`CONTEXTO.md` §3.2): un flujo que se entrena con las grabaciones que haya y se reentrena conforme crece la base. El código es del autor, salvo las gráficas de `estadisticas_audios.py` (avance de la base: edad y grupo de edad por sexo, y duración de tramo por tipo de habla, en `SALIDAS/base_de_datos/`), que hizo Claude con la especificación del autor, la gráfica de `senal.py` y su optimización y documentación (también de Claude, a petición del autor), y el lector homogéneo `lectura.py` (cualquier base a partir de su índice, a 16 kHz y con el pasa-altas), también de Claude con la especificación del autor, igual que la mezcla `mezcla.py` (voz y ruido a una SNR dada, por el nivel de voz activa) y el registro de corridas `registro.py` (guarda y grafica por franja de SNR las métricas que calcula el autor). La partición por persona `particion.py` es del autor; Claude escribió su guardado (en `particiones/`, versionado), corrigió y completó `cuotas()` y `personificador()`, generalizó `cuotas()` y `ordenar()` a cualquier estrato y unidad, escribió `repartir()` con el ciclo del autor, hizo el reparto de MUSAN (por archivo y, en la música, por artista) y el conjunto de cada fila del índice (`asignar_conjuntos()`), y la documentó y optimizó, a petición del autor. El `Dataset` `dataset.py` es del autor; Claude optimizó su elección de pedazos, cambió su piso al silencio de referencia y escribió el ruido de sesión y las funciones de medición del `DataLoader` (`medir_cargador()` y `comparar_num_workers()`), a petición del autor. El modelo `modelo.py` (tipo GTCRN) y el ciclo de entrenamiento `entrenar.py` (en curso) son del autor, con la guía de Claude. Claude documentó y optimizó `dataset.py`, `modelo.py` y `entrenar.py`, a petición del autor. El clasificador lee las sesiones y las bases públicas de la carpeta de datos (`Avances/rutas_datos.py`) y guarda los modelos en su `Datos/modelos/`. Metodología en `Metodologia/obj4_clasificador.md`.
 
 ### Mapa de documentación
 

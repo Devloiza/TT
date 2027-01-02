@@ -9,13 +9,15 @@ Hecho por Claude con la especificación del autor (2026-12-26): SNR por el nivel
              él: la regla de energía de las etiquetas (Metodología obj4 §4.3). Sin piso, solo cuenta el rango.
     P_ruido: potencia media de todo el segmento de ruido que se usa.
 Coincide con cómo el protocolo estima la SNR al evaluar: habla activa contra silencio (p. 11), como las dos
-lecturas del sonómetro (p. 7). El rango comprometido de las mezclas es de −5 a 10 dB (p. 7).
+lecturas del sonómetro (p. 7). El rango comprometido de las mezclas es de −5 a 10 dB (p. 7), y es el de evaluación
+(las franjas); para entrenar, la SNR va de −10 a 15 dB (decisión del autor, 2026-12-29; Metodología obj4 §4.6).
 
 Uso:
     import lectura, mezcla
     rng = np.random.default_rng(0)
     voz = lectura.leer_audio(fila_voz); ruido = lectura.leer_audio(fila_ruido)
-    m = mezcla.mezclar(voz, ruido, mezcla.snr_aleatoria(rng), rng)
+    m = mezcla.mezclar(voz, ruido, mezcla.snr_aleatoria(rng), rng)     # entrenamiento: SNR de −10 a 15 dB
+    snr_prueba = mezcla.snr_por_franja(rng)                              # prueba: 500 por franja, de −5 a 10 dB
     m["mezcla"], m["voz"], m["ruido"]      # la mezcla y sus dos partes ya escaladas (referencia limpia, D10)
 '''
 import sys
@@ -26,8 +28,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Avances" / "obj3_base_de_datos"))
 import detectores as det                     # noqa: E402  nivel_db(): las mismas ventanas que cortes.py
 
-SNR_MIN_DB = -5.0      # rango de las mezclas sintéticas comprometido en el protocolo (p. 7)
+SNR_MIN_DB = -5.0      # rango de evaluación (las franjas): el comprometido en el protocolo (p. 7)
 SNR_MAX_DB = 10.0
+SNR_ENTRENAMIENTO_MIN_DB = -10.0   # rango de entrenamiento, más amplio (decisión del autor, 2026-12-29; obj4 §4.6)
+SNR_ENTRENAMIENTO_MAX_DB = 15.0
 RANGO_DB = 40.0        # una ventana con voz está a menos de esto de la más fuerte (regla de obj4 §4.3)
 UMBRAL_DB = det.ACTIVA_SOBRE_PISO_DB          # y a más de esto sobre el piso, si se conoce (6 dB)
 PICO_MAX = 0.99        # si la mezcla pasa de este pico, se bajan las dos partes por igual (la SNR no cambia)
@@ -106,8 +110,9 @@ def ajustar_largo(ruido:np.ndarray, n:int, rng:np.random.Generator = None) -> np
     return np.tile(ruido, veces)[:n]
 
 
-def snr_aleatoria(rng:np.random.Generator, minimo:float = SNR_MIN_DB, maximo:float = SNR_MAX_DB) -> float:
-    '''SNR uniforme entre minimo y maximo (por omisión, el rango del protocolo).'''
+def snr_aleatoria(rng:np.random.Generator, minimo:float = SNR_ENTRENAMIENTO_MIN_DB,
+                  maximo:float = SNR_ENTRENAMIENTO_MAX_DB) -> float:
+    '''SNR uniforme entre minimo y maximo (por omisión, el rango de entrenamiento; la prueba usa snr_por_franja).'''
     return float(rng.uniform(minimo, maximo))
 
 

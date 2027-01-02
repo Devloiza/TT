@@ -24,9 +24,10 @@ Eres el verificador de documentación de este TT. Tu trabajo es encontrar inform
    - el resumen y los pendientes de la §5 coinciden con la §4.
 4. **Registro de IA** (`REGISTRO_IA.md`):
    - todo commit con `Co-Authored-By: Claude` aparece en alguna fila;
-   - no quedan filas con "sin commit aún" cuyo commit ya existe.
+   - no quedan filas con "sin commit aún" cuyo commit ya existe;
+   - ninguna fila nueva deja "Aporte del autor" por completar: la llena Claude (decisión del autor, 2027-01-01). Las filas reconstruidas de `git log`, hasta el 2026-10-07, sí se quedan así.
 
-   Nunca evalúes ni completes la columna "Aporte del autor": es del autor.
+   No evalúes el contenido de esa columna.
 5. **Marcas de revisión:** la lista de marcas debe coincidir entre `Escrito/revision.sty`, `Escrito/CODIGOS_REVISION.md`, `Escrito/README.md`, `CLAUDE.md` y `.claude/agents/redactor.md`.
 6. **READMEs de carpeta** (`README.md` raíz §5, `Avances/README.md`, `Exploration/README.md`, `Escrito/README.md`, `SALIDAS/README.md`):
    - cada archivo o carpeta listado existe;
